@@ -165,6 +165,7 @@
       h += '<button class="ls-btn' + (cur === T.fx ? ' on' : '') + (ok ? '' : ' locked') + '" data-act="tfx" data-id="' + T.fx + '" title="' + (ok ? esc(AA.THEME_FX[T.fx]) : 'Themen-Set „' + esc(T.name) + '“ züchten') + '"' + (ok ? '' : ' disabled') + '>' +
         (ok ? T.ico + ' ' : '🔒 ') + esc(AA.THEME_FX[T.fx]) + '</button>';
     });
+    if (own.indexOf('aurora') >= 0) h += '<button class="ls-btn' + (cur === 'aurora' ? ' on' : '') + '" data-act="tfx" data-id="aurora" title="Aus dem Adventskalender 2026">🌌 ' + esc(AA.THEME_FX.aurora) + '</button>';      // Runde 23a
     return h + '</div></div>';
   };
 

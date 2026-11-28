@@ -15,7 +15,7 @@
   function S() { return AA.state; }
 
   /* ================= Schutz ================= */
-  AA.isGood = function (f) { return !!(f.v || def(f).hybrid || AA.fishClass(f).id === 'S'); };
+  AA.isGood = function (f) { return !!(f.v || def(f).hybrid || def(f).ultra || AA.fishClass(f).id === 'S'); };      // Runde 23a: ULTRA SELTEN ist immer geschützt
   AA.isKept = function (f) { return !!f.keep || (!f.kp && AA.isGood(f)); };            // noch nicht geprüft und wertvoll = geschützt
   AA.autoKeep = function (f) { if (f.kp) return false; f.kp = 1; if (AA.isGood(f)) { f.keep = true; return true; } return false; };
   AA.setKeep = function (f, on) { f.kp = 1; if (on) f.keep = true; else delete f.keep; };
@@ -62,6 +62,7 @@
   /* Warnungen vor dem Verkauf (Fisch-Karte und Übersicht) */
   AA.sellWarnings = function (f) {
     const s = S(), d = def(f), cl = AA.fishClass(f).id, out = [], o = AA.bestOrderFor ? AA.bestOrderFor(f) : null, ti = tankOf(f);
+    if (d.ultra) out.push('💎 <b>ULTRA SELTEN</b> – den gibt es nie wieder.');
     if (o && o.pay > AA.fishValue(f)) out.push('📦 <b>' + esc(o.name) + '</b> zahlt ' + fmt(o.pay) + ' Münzen – liefern statt verkaufen?');
     if (f.v && AA.VAR_BY[f.v]) out.push('✨ <b>Farbvariante ' + esc(AA.VAR_BY[f.v].name) + '</b> (' + AA.VAR_BY[f.v].rare + ') – vererbt ihre Farbe an ' + Math.round(AA.VAR.inherit1 * 100) + ' % der Eier.');
     if (d.hybrid) out.push('🧬 <b>Hybrid</b> – gibt es nur durch Kreuzen.');

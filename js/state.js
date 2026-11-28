@@ -398,6 +398,7 @@
   /* Verkaufswert: Grundpreis (Baby weniger) × Güteklasse × Farbvariante × Tageskurs (Markt, Trend, Sättigung) – js/biz.js */
   AA.fishValue = function (f) {
     const def = AA.FISH_BY[f.sp];
+    if (def.fixedValue) return def.fixedValue;        // Runde 23a: Diamant-Clownfisch – immer 100.000 Münzen
     let v = def.sell * (f.adult ? 1 : B.babyValue + (1 - B.babyValue) * Math.min(1, f.age / def.grow));
     if (f.sick) v *= B.sickValue;
     v *= AA.fishClass(f).mult * AA.varMult(f.v) * AA.marketFactor(f.sp) * AA.farmMult(f);
@@ -431,8 +432,8 @@
   };
   AA.unlocksAt = function (lvl) {
     const out = [], s = AA.state;
-    AA.FISH.forEach(function (f) { if (f.lvl === lvl && !f.hybrid) out.push(f.name); });
-    AA.DECO.forEach(function (d) { if (d.lvl === lvl && !d.fixed) out.push(d.name); });
+    AA.FISH.forEach(function (f) { if (f.lvl === lvl && !f.hybrid && !f.advent) out.push(f.name); });      // Runde 23a: Adventskalender-Sachen schaltet kein Level frei
+    AA.DECO.forEach(function (d) { if (d.lvl === lvl && !d.fixed && !d.advent && !d.trophy) out.push(d.name); });
     if (lvl > 1) {
       AA.FLOORS.forEach(function (f) { if (f.lvl === lvl) out.push(f.name); });
       AA.FOOD.forEach(function (f) { if (f.lvl === lvl) out.push(f.name); });
@@ -461,7 +462,7 @@
   };
   AA.buyFish = function (sp, name, sex, withPearls) {
     const s = AA.state, t = AA.tank(), def = AA.FISH_BY[sp];
-    if (!def) return 'unknown';
+    if (!def || def.advent) return 'unknown';         // Runde 23a: Adventskalender-Tiere gibt es nicht zu kaufen
     if (def.season && !AA.season()[def.season]) return 'season';      // Runde 18: Weihnachts-Arten nur in der Weihnachtszeit
     if (s.level < def.lvl) return 'level';
     if (!AA.livesIn(def, t)) return AA.whyNot(def, t);      // 'ocean', 'deep', 'nodeep', 'big' oder 'water'
@@ -893,7 +894,7 @@
   AA.buyDeco = function (type) {
     const s = AA.state, def = AA.DECO_BY[type];
     let t = AA.tank();
-    if (!def || def.fixed || def.trophy) return 'unknown';      // Pokale gibt es nur zu gewinnen (Runde 12)
+    if (!def || def.fixed || def.trophy || def.advent) return 'unknown';      // Pokale gibt es nur zu gewinnen (Runde 12), Adventskalender-Deko nur hinter den Türchen (Runde 23a)
     if (def.season && !AA.season()[def.season]) return 'season';      // Runde 18: Weihnachts-Deko nur in der Weihnachtszeit
     if (s.level < def.lvl) return 'level';
     if (def.unique && s.clam) return 'owned';
@@ -950,7 +951,7 @@
   AA.setWall = function (id) {
     const s = AA.state, def = AA.WALL_BY[id];
     if (!def) return 'unknown';
-    if (def.theme && s.walls.indexOf(id) < 0) return 'locked';      // Runde 19: Gold-Kulisse – nur zu verdienen (js/themes.js)
+    if ((def.theme || def.advent) && s.walls.indexOf(id) < 0) return 'locked';      // Runde 19: Gold-Kulisse – nur zu verdienen (js/themes.js); Runde 23a: Adventskalender
     if (s.walls.indexOf(id) < 0) {
       if (s.pearls < def.pearls) return 'pearls';
       AA.addPearls(-def.pearls);

@@ -887,13 +887,14 @@
     if (this.sad()) AA.drawSad(ctx, this.key(), w, h, this.d.sick, t + this.seed, this.d.hunger <= 0.02 || this.d.sick, this.d.v);   // Schmollmund, hängendes Lid, Tränen
     if (this.eyeShut || this.d.sick) AA.drawBlink(ctx, rig, w, h, this.d.v);       // Babys haben keine Augen-Daten: ihr Lach-Auge ist schon zu
     if (this.def.halo) drawHalo(ctx, this.key(), w, h, t + this.seed);              // Runde 18: Engel-Kaiserfisch
-    if (this.d.sp === 'clown' && AA.seasonNow().hats) drawHat(ctx, this.key(), w, h);      // Runde 18: Weihnachtsmütze (1. Dezember bis 6. Januar)
+    if ((this.d.sp === 'clown' || this.d.sp === 'diamondclown') && AA.seasonNow().hats) drawHat(ctx, this.key(), w, h);      // Runde 18: Weihnachtsmütze (1. Dezember bis 6. Januar)
     ctx.restore();
   };
   /* Runde 18: Weihnachtsmütze und Heiligenschein sind eigene Bilder (prop/santahat, prop/halo) über dem Kopf – darum passen sie zu jeder Farbvariante.
      HAT: [x, y] = Mitte der Krempen-Unterkante im Fischbild (Anteil von Breite/Höhe), Breite (Anteil der Fischbreite), Neigung in Grad (im Uhrzeigersinn).
      HALO: [x, y] = Mitte des Rings, Breite; der Ring schwebt langsam auf und ab (etwa 3,2 Sekunden) und leuchtet nachts stärker. */
-  const HAT = { 'fish/clown_m': [0.835, 0.319, 0.33, 14], 'fish/clown_f': [0.835, 0.318, 0.33, 14], 'fish/clown_b': [0.74, 0.30, 0.36, 14] };      // Runde 22: neues Baby-Bild – Mütze auf dem Kopf statt auf der Rückenflosse
+  const HAT = { 'fish/clown_m': [0.835, 0.319, 0.33, 14], 'fish/clown_f': [0.835, 0.318, 0.33, 14], 'fish/clown_b': [0.74, 0.30, 0.36, 14],
+    'fish/diamondclown_m': [0.835, 0.31, 0.33, 14], 'fish/diamondclown_f': [0.835, 0.31, 0.33, 14], 'fish/diamondclown_b': [0.735, 0.30, 0.36, 14] };      // Runde 23a: der Diamant-Clownfisch trägt auch Mütze      // Runde 22: neues Baby-Bild – Mütze auf dem Kopf statt auf der Rückenflosse
   const HALO = { 'fish/halofish_m': [0.76, -0.07, 0.33], 'fish/halofish_f': [0.76, -0.07, 0.33], 'fish/halofish_b': [0.62, -0.11, 0.45] };
   AA.HAT = HAT; AA.HALO = HALO;
   function drawHat(ctx, key, w, h) {

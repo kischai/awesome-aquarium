@@ -22,6 +22,17 @@
     return (glowC[col] = c);
   }
   let spotC = null, inkC = null, causC = null, causP = null;
+  const rayC = {};
+  function auroraRay(col) {                            // Runde 23a: Nordlicht – ein weicher Lichtstrahl (seitlich ausgeblendet, oben hell, nach unten weg)
+    if (rayC[col]) return rayC[col];
+    const c = mk(32, 128), g = c.getContext('2d'), v = g.createLinearGradient(0, 0, 0, 128);
+    v.addColorStop(0, 'rgba(' + col + ',0)'); v.addColorStop(0.14, 'rgba(' + col + ',1)'); v.addColorStop(0.45, 'rgba(' + col + ',0.45)'); v.addColorStop(1, 'rgba(' + col + ',0)');
+    g.fillStyle = v; g.fillRect(0, 0, 32, 128);
+    const h = g.createLinearGradient(0, 0, 32, 0);
+    h.addColorStop(0, 'rgba(0,0,0,1)'); h.addColorStop(0.5, 'rgba(0,0,0,0)'); h.addColorStop(1, 'rgba(0,0,0,1)');
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = h; g.fillRect(0, 0, 32, 128);
+    return (rayC[col] = c);
+  }
   function spot() {                                    // Sonnenkringel: heller Fleck mit hellerem Rand
     if (spotC) return spotC;
     const c = mk(128, 128), g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -471,6 +482,30 @@
           g.addColorStop(0, 'rgba(255,190,90,' + (a * 1.6).toFixed(3) + ')'); g.addColorStop(0.6, 'rgba(255,150,70,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,140,60,0)');
           ctx.fillStyle = g; ctx.beginPath();
           ctx.moveTo(p.x, top); ctx.lineTo(p.x + p.w, top); ctx.lineTo(p.x + p.w * 1.7 + sk, bot); ctx.lineTo(p.x + p.w * 0.4 + sk, bot); ctx.closePath(); ctx.fill();
+        });
+        ctx.restore();
+      }
+    },
+    aurora: {                                          // Runde 23a: Adventskalender, Türchen 21 – Nordlicht: grüne, türkise und violette Lichtvorhänge wogen oben im Wasser
+      step: function (dt) {
+        if (!st.init) {
+          st.init = true;
+          [['90,255,170', 0], ['80,215,255', 1], ['190,130,255', 2]].forEach(function (c) { P.push({ col: c[0], y: G.top + 8 + c[1] * 22, h: rnd(110, 160), k: rnd(1.1, 1.9), sp: rnd(0.18, 0.32), ph: Math.random() * TAU, f: rnd(0.15, 0.3) }); });
+        }
+        P.forEach(function (p) { p.ph += dt * p.f; });
+      },
+      glow: function (ctx, tank, t) {
+        if (tank.deep) return;
+        const night = !!AA.state.settings.night, N = 26, cw = (W + 80) / N;
+        ctx.save(); ctx.globalCompositeOperation = night ? 'lighter' : 'source-over';
+        P.forEach(function (p, j) {
+          const im = auroraRay(p.col), a = (night ? 0.5 : 0.58) * (0.75 + 0.25 * Math.sin(p.ph * 1.7)) * (j ? 0.8 : 1);
+          for (let i = 0; i < N; i++) {                // weiche senkrechte Lichtstrahlen, oben gewellt wie ein Vorhang, unterschiedlich lang
+            const u = i / N, y0 = p.y + Math.sin(u * TAU * p.k + p.ph + t * p.sp) * 20 + Math.sin(u * TAU * 2.3 - t * p.sp * 0.7 + p.ph) * 9;
+            const len = p.h * (0.5 + 0.5 * Math.abs(Math.sin(i * 1.37 + p.ph * 0.8 + t * 0.21)));
+            ctx.globalAlpha = a * (0.45 + 0.55 * Math.abs(Math.sin(i * 0.71 + t * 0.35 + p.ph)));
+            ctx.drawImage(im, -40 + (i - 0.6) * cw, y0 - 20, cw * 2.2, len + 20);
+          }
         });
         ctx.restore();
       }

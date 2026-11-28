@@ -242,7 +242,7 @@
   AA.dupPrice = function (o) { const def = AA.DECO_BY[o.type]; return def ? def.price : 0; };
   AA.dupStatus = function (o) {
     const s = S(), t = AA.tank(), def = AA.DECO_BY[o.type];
-    if (!def || def.daily || def.unique || def.fixed || def.trophy) return 'unique';      // Pokale lassen sich nicht vervielfältigen
+    if (!def || def.daily || def.unique || def.fixed || def.trophy || def.advent) return 'unique';      // Pokale und Adventskalender-Deko lassen sich nicht vervielfältigen
     if (s.level < def.lvl) return 'level';
     if (!AA.decoFits(def, t)) return 'water';
     if (!AA.decoRoom(t, def)) return def.crawl ? 'crawlfull' : 'decofull';

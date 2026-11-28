@@ -112,13 +112,14 @@
       else li.push('✨ <b>' + esc(d.name) + '</b> schlüpft nur aus Eiern: ' + esc(f.name) + ' züchten (♂ + ♀). Eltern mit dieser Farbe geben sie oft weiter, Farbfutter 🌈 verdoppelt die Chance, und das Glitzer-Ei von der Wochenkarte hilft auch.');
     }
     if (f.hybrid) li.push('🧬 Nur durch Kreuzen: <b>' + esc(AA.FISH_BY[f.hybrid[0]].name) + '</b> × <b>' + esc(AA.FISH_BY[f.hybrid[1]].name) + '</b> – ein erwachsenes ♂ der einen und ein ♀ der anderen Art im selben Becken, dann im Zuchtplaner kreuzen (ab Level ' + f.lvl + ').');
+    else if (f.advent) li.push('🎁 Gibt es nur im Adventskalender 2026: Türchen ' + f.advent + ' (verpasste Türchen lassen sich bis 6. Januar nachholen).');      // Runde 23a
     else if (f.season) li.push('🎄 Gibt es nur in der Weihnachtszeit (1. Dezember bis 6. Januar): Shop → Weihnachten.');
     else if (f.special) { li.push('⭐ Shop → Specials, für <b>' + fmt(f.pearls) + ' Perlen</b>, ab Level ' + f.lvl + '.'); go = 'special'; }
     else { li.push('🛒 Shop → Fische, ab Level ' + f.lvl + ' für <b>' + fmt(AA.priceOf ? AA.priceOf(f) : f.price) + ' Münzen</b>' + (f.pearls ? ' oder ' + fmt(f.pearls) + ' Perlen' : '') + '.'); go = 'fish'; }
-    if (f.sterile) li.push('🚫 Lässt sich nicht züchten – nur kaufen.');
+    if (f.sterile) li.push(f.advent ? '🚫 Lässt sich nicht züchten.' : '🚫 Lässt sich nicht züchten – nur kaufen.');
     const why = AA.whyNot(f, t);
     li.push(W.ico + ' Lebt im ' + W.name + (f.ocean ? ', nur im Meeresbecken' : (f.deep === 1 ? ', nur im Tiefsee-Becken' : (f.big ? ', braucht ein großes Becken' : ''))) + ' – ' + (why ? 'passt <b>nicht</b> in „' + esc(t.name) + '“.' : 'passt in „' + esc(t.name) + '“.'));
-    if (s.level < f.lvl) li.push('🔒 Du bist Level ' + s.level + ' – noch ' + (f.lvl - s.level) + (f.lvl - s.level === 1 ? ' Level.' : ' Level.'));
+    if (s.level < f.lvl && !f.advent) li.push('🔒 Du bist Level ' + s.level + ' – noch ' + (f.lvl - s.level) + (f.lvl - s.level === 1 ? ' Level.' : ' Level.'));
     const sets = (AA.THEMES || []).filter(function (T) { return (T.kind === 'region' || T.kind === 'coll') && AA.themeItems(T).indexOf(sp) >= 0; }).map(function (T) { return T.ico + ' ' + esc(T.name); });
     if (sets.length) li.push('🗺️ Gehört zu: ' + sets.join(', ') + '.');
     return '<div class="bwhere">' + li.map(function (x) { return '<div>' + x + '</div>'; }).join('') +
@@ -136,7 +137,7 @@
       return '<button class="bcard' + (b ? '' : ' unknown') + (open ? ' hasnew' : '') + (full ? ' full' : '') + '" data-act="booksp" data-id="' + f.id + '" data-q="' + esc(bnorm(f.name + ' ' + (f.hybrid ? 'hybrid' : ''))) + '">' +
         (open ? '<i class="ribbon">' + (open > 1 ? open + ' neu' : 'Neu') + '</i>' : '') + (full ? '<i class="crown" title="Set komplett: alle Farbvarianten entdeckt – jeder Fisch dieser Art ist ' + Math.round(((AA.SETBONUS || 1.1) - 1) * 100) + ' % mehr wert">👑</i>' : '') +
         '<div class="bpic' + (f.inv ? ' inv' : '') + '"><img src="' + AA.assets.thumb('fish/' + f.id + '_m', true) + '" alt=""></div><div class="bnm">' + (b ? esc(f.name) : '???') + '</div>' +
-        (b ? dots(f.id) : '<div class="blvl">' + (f.hybrid ? '🧬 ' + esc(AA.FISH_BY[f.hybrid[0]].name) + ' × ' + esc(AA.FISH_BY[f.hybrid[1]].name) : AA.WATER[AA.waterOf(f)].ico + ' ab Level ' + f.lvl) + '</div>') + '</button>';
+        (b ? dots(f.id) : '<div class="blvl">' + (f.hybrid ? '🧬 ' + esc(AA.FISH_BY[f.hybrid[0]].name) + ' × ' + esc(AA.FISH_BY[f.hybrid[1]].name) : (f.advent ? '🎁 Adventskalender' : AA.WATER[AA.waterOf(f)].ico + ' ab Level ' + f.lvl)) + '</div>') + '</button>';
     }).join('');
     const TABS = [['all', 'Alle'], ['salt', '🌊 Meerwasser'], ['fresh', '🌿 Süßwasser'], ['var', '✨ Mit Varianten'], ['hyb', '🧬 Hybride'], ['sets', '🗺️ Themen-Sets'], ['titel', '🏅 Titel']];
     const ttl = AA.titleOf ? AA.titleOf() : null;
@@ -169,8 +170,8 @@
     let owned = 0, ownedV = 0;
     s.tanks.forEach(function (t) { t.fish.forEach(function (x) { if (x.sp === sp) { owned++; if (v && x.v === v) ownedV++; } }); });
     const hy = f.hybrid ? '🧬 Hybrid aus <b>' + esc(AA.FISH_BY[f.hybrid[0]].name) + '</b> × <b>' + esc(AA.FISH_BY[f.hybrid[1]].name) + '</b> – nur durch Kreuzen (Zuchtplaner, ab Level ' + f.lvl + '), unfruchtbar. ' : '';
-    const info = !b ? (f.hybrid ? hy + 'Noch nie gezüchtet. ' + W.ico + ' ' + W.name + '.' : 'Diese Art hast du noch nie besessen. ' + W.ico + ' ' + W.name + ' · im Shop ab Level ' + f.lvl + '.') :
-      (d ? '<b>' + esc(AA.speciesName(sp, v)) + '</b> – ' + esc(d.info) + ' Gerade in deinen Becken: ' + ownedV + '.' : esc(f.info) + ' ' + hy + W.ico + ' ' + W.name + ' · ab Level ' + f.lvl + ' · gerade in deinen Becken: ' + owned + '.') + (UI.lifeBookInfo ? UI.lifeBookInfo(sp) : '');
+    const info = !b ? (f.hybrid ? hy + 'Noch nie gezüchtet. ' + W.ico + ' ' + W.name + '.' : 'Diese Art hast du noch nie besessen. ' + W.ico + ' ' + W.name + (f.advent ? ' · nur aus dem Adventskalender 2026.' : ' · im Shop ab Level ' + f.lvl + '.')) :
+      (d ? '<b>' + esc(AA.speciesName(sp, v)) + '</b> – ' + esc(d.info) + ' Gerade in deinen Becken: ' + ownedV + '.' : esc(f.info) + ' ' + hy + W.ico + ' ' + W.name + (f.advent ? ' · aus dem Adventskalender' : ' · ab Level ' + f.lvl) + ' · gerade in deinen Becken: ' + owned + '.') + (UI.lifeBookInfo ? UI.lifeBookInfo(sp) : '');
     const tiles = [''].concat(AA.variantsOf(sp).map(function (x) { return x.id; })).map(function (x) { return formTile(sp, x); }).join('');
     const idx = AA.FISH.indexOf(f), prev = AA.FISH[(idx - 1 + AA.FISH.length) % AA.FISH.length], next = AA.FISH[(idx + 1) % AA.FISH.length];
     return head('📖 ' + (b ? esc(f.name) : '???') + (d ? ' ' + varChip(v) : ''), '<div class="m-coins book"><button class="lnkbtn" data-act="booksp" data-id="' + prev.id + '" title="Vorherige Art">◀</button><small>' + (idx + 1) + ' / ' + AA.FISH.length + '</small><button class="lnkbtn" data-act="booksp" data-id="' + next.id + '" title="Nächste Art">▶</button></div>') +

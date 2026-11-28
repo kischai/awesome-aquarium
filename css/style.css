@@ -782,6 +782,10 @@ body.visiting #card .c-hint, body.visiting #card .c-tip { display: none; }
 .c-cols .sw img { max-width: 22px; max-height: 22px; }
 .c-cols .sw.on { box-shadow: 0 0 0 3px #ffd75a, 0 0 0 4px #0b3a57; }
 .tag-special { background: linear-gradient(#fff6c2, #ffd75a) !important; font-weight: 900; }
+/* Runde 23a: Diamant-Clownfisch – Badge „ULTRA SELTEN“ (Fisch-Karte, Übersicht) */
+.tag-ultra { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 900; letter-spacing: .04em; color: #3a2a6e; white-space: nowrap;
+  background: linear-gradient(100deg, #e9f7ff, #ffd9f3 30%, #fff7c9 55%, #d7f9ea 80%, #e2e6ff); box-shadow: 0 0 0 1.5px #8f7ae8 inset, 0 0 8px rgba(170,140,255,.55); animation: ultra-glint 2.4s ease-in-out infinite; }
+@keyframes ultra-glint { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.12) saturate(1.2); } }
 .sec-store { background: #fff6d6 !important; }
 .fcard.test { background: linear-gradient(#fdf6ff, #ead9fb); box-shadow: 0 3px 0 #c2a7e6; }
 body.visiting #btn-rank, body.visiting #btn-login, body.visiting #deco-head, body.visiting #store-bar { display: none !important; }

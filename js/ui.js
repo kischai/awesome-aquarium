@@ -291,19 +291,20 @@
     }).join('');
     if (UI.ecoShapes) h += UI.ecoShapes();
     /* Runde 12: Hintergründe gehören dir, sobald du sie einmal gekauft hast – in jedem Becken. Deine stehen oben, getrennt vom Rest. */
-    const isOwned = function (w) { return s.walls.indexOf(w.id) >= 0 || (!w.pearls && !w.theme); };      // Gratis-Farben gelten als vorhanden; Gold-Kulissen (Runde 19) gibt es nur zu verdienen
+    const isOwned = function (w) { return s.walls.indexOf(w.id) >= 0 || (!w.pearls && !w.theme && !w.advent); };      // Gratis-Farben gelten als vorhanden; Gold-Kulissen (Runde 19) gibt es nur zu verdienen
     const wallCard = function (w) {
       const owned = isOwned(w);
       let btn;
       if (t.wall === w.id) btn = '<button class="buy active" disabled>✓ Hängt in diesem Becken</button>';
       else if (owned) btn = '<button class="buy use" data-act="setwall" data-id="' + w.id + '">Verwenden</button>';
       else if (w.theme) btn = '<button class="buy locked" disabled>🏆 Nur zu verdienen</button>';
+      else if (w.advent) btn = '<button class="buy locked" disabled>🎁 Adventskalender</button>';      // Runde 23a
       else btn = buyBtn('setwall', w.id, w.pearls, false, 0, '', true);
       const tg = '<div class="stats">' + (owned && w.pearls ? '<span class="tag-owned" title="Einmal gekauft – in jedem Becken nutzbar">✓ Gehört dir</span>' : '') + (w.live ? '<span class="tag-special" title="Im Hintergrund ziehen Silhouetten vorbei">🎞️ Lebendig</span>' : '') +
         (w.special ? '<span class="tag-special" title="Besonders kräftige Kulisse – ein Hingucker">✨ Spezial</span>' : '') + (w.img ? '<span>🖼️ Gemalt</span>' : '') + (w.home ? '<span>' + AA.WATER[w.home].ico + ' ' + AA.WATER[w.home].name + '</span>' : '') + '</div>';
       return '<div class="card' + (owned ? ' is-owned' : '') + '"><div class="pic floor"><img data-wl="' + w.id + '" src="' + V.wallThumb(w.id) + '" alt=""></div><div class="nm">' + esc(w.name) + '</div>' + tg + btn + '</div>';
     };
-    const mineW = AA.WALLS.filter(isOwned), shopW = AA.WALLS.filter(function (w) { return !isOwned(w) && !w.theme; }), goldW = AA.WALLS.filter(function (w) { return !isOwned(w) && w.theme; });
+    const mineW = AA.WALLS.filter(isOwned), shopW = AA.WALLS.filter(function (w) { return !isOwned(w) && !w.theme && !w.advent; }), goldW = AA.WALLS.filter(function (w) { return !isOwned(w) && w.theme; });
     h += '<div class="sec">🖼️ <b>Deine Hintergründe</b> (' + mineW.length + ') – einmal mit Perlen gekauft, gehören sie dir für immer und passen in <b>jedes</b> Becken. Einfach „Verwenden“.</div>';
     h += mineW.map(wallCard).join('');
     if (shopW.length) h += '<div class="sec">Weitere Hintergründe – kosten einmalig Perlen (jedes Level und jede Medaille bringt welche)</div>' + shopW.map(wallCard).join('');
@@ -357,7 +358,7 @@
   }
   /* Runde 18: Weihnachten – alle Weihnachts-Arten, der Schneemann und die Weihnachts-Deko auf einem Reiter, solange Weihnachtszeit ist (AA.season) */
   function xmasCards() {
-    const S = AA.season(), lv = function (a, b) { return a.lvl - b.lvl; }, x = function (d) { return d.season === 'xmas'; };
+    const S = AA.season(), lv = function (a, b) { return a.lvl - b.lvl; }, x = function (d) { return d.season === 'xmas' && !d.advent; };      // Runde 23a: Adventskalender-Sachen nur hinter den Türchen
     return '<div class="sec xmas">🎄 <b>Weihnachten</b> – alles hier gibt es nur bis 6. Januar. Was du kaufst, bleibt dir für immer.' +
       (S.hats ? ' Gerade tragen alle Clownfische Weihnachtsmützen.' : ' Ab 1. Dezember tragen alle Clownfische Weihnachtsmützen.') + '</div>' +
       '<div class="sec">🐠 Fische & Tiere</div>' + AA.FISH.filter(x).sort(lv).map(fishCard).join('') +
@@ -804,7 +805,7 @@
       if (im.dataset.k !== vk) {                       // Bild in der Farbe der Variante, darunter Name und Seltenheit
         im.src = AA.assets.variantSrc(key, d.v, 160); im.dataset.k = vk; im.classList.toggle('inv', !!def.inv);
         const vd = d.v && AA.VAR_BY[d.v];
-        $('#c-var').innerHTML = vd ? UI.varChip(d.v, true) + '<small>' + vd.rare + '</small>' : '';
+        $('#c-var').innerHTML = (def.ultra ? '<span class="tag-ultra" title="Gab es nur einmal – im Adventskalender 2026">💎 ULTRA SELTEN</span>' : '') + (vd ? UI.varChip(d.v, true) + '<small>' + vd.rare + '</small>' : '');      // Runde 23a: Diamant-Clownfisch
         $('#card').classList.toggle('variant', !!vd);
       }
       const ph = AA.phase(d);

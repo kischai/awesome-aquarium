@@ -111,8 +111,8 @@
 
   /* ================= Sammelbuch-Sets und Titel ================= */
   AA.setComplete = function (sp) {
-    const b = S().book[sp]; if (!b || !b.n) return false;
-    return AA.variantsOf(sp).every(function (v) { return b.v[v.id]; });
+    const b = S().book[sp], L = AA.variantsOf(sp); if (!b || !b.n || !L.length) return false;      // Runde 23a: ohne Farbvarianten (Diamant-Clownfisch) gibt es kein Set
+    return L.every(function (v) { return b.v[v.id]; });
   };
   AA.setMult = function (sp) { return AA.setComplete(sp) ? AA.SETBONUS : 1; };
   const farm0 = AA.farmMult;
@@ -290,10 +290,10 @@
       if ((use[x.type] || 0) < (have[x.type] || 0)) { use[x.type] = (use[x.type] || 0) + 1; return; }
       if (s.level < d.lvl) { skip.push({ x: x, why: 'level', d: d }); return; }
       if (d.crawl && !AA.decoFits(d, t)) { skip.push({ x: x, why: 'water', d: d }); return; }
-      if (d.unique) { skip.push({ x: x, why: 'unique', d: d }); return; }
+      if (d.unique || d.trophy || d.advent) { skip.push({ x: x, why: 'unique', d: d }); return; }      // Runde 23a: Pokale und Adventskalender-Deko gibt es nicht zu kaufen
       buy.push({ x: x, d: d }); coins += d.price || 0;
     });
-    const wall = AA.WALL_BY[tpl.wall], wallBuy = wall && s.walls.indexOf(tpl.wall) < 0 ? wall.pearls || 0 : 0;
+    const wall = AA.WALL_BY[tpl.wall], wallBuy = wall && !wall.advent && s.walls.indexOf(tpl.wall) < 0 ? wall.pearls || 0 : 0;
     const floor = AA.FLOOR_BY[tpl.floor], floorOk = floor && s.level >= floor.lvl;
     pearls += wallBuy;
     const extra = t.deco.filter(function (o) { return !AA.DECO_BY[o.type].fixed && !AA.DECO_BY[o.type].daily; }).length - tpl.deco.length + buy.length;
@@ -306,7 +306,7 @@
     if (P.pearls && s.pearls < P.pearls) return 'pearls';
     const tpl = P.tpl;
     // Kulisse, Boden, Form
-    if (AA.WALL_BY[tpl.wall] && !(AA.WALL_BY[tpl.wall].theme && s.walls.indexOf(tpl.wall) < 0)) { if (P.wallBuy) { AA.addPearls(-P.wallBuy); s.walls.push(tpl.wall); } t.wall = tpl.wall; }
+    if (AA.WALL_BY[tpl.wall] && !((AA.WALL_BY[tpl.wall].theme || AA.WALL_BY[tpl.wall].advent) && s.walls.indexOf(tpl.wall) < 0)) { if (P.wallBuy) { AA.addPearls(-P.wallBuy); s.walls.push(tpl.wall); } t.wall = tpl.wall; }
     if (P.floorOk) t.floor = tpl.floor;
     if (tpl.shape && tpl.shape !== 'flat') t.shape = tpl.shape; else delete t.shape;
     // Deko: vorhandene Stücke an die Plätze der Vorlage, fehlende kaufen

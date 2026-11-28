@@ -458,7 +458,17 @@
     { id: 'reindeer', name: 'Tauch-Rentier', season: 'xmas', lvl: 10, water: 'both', special: true, pearlOnly: true, pearls: 12, price: 120, sell: 136, hours: 30, len: 150, speed: 34, egg: '#a0622d',
       info: 'Mit Taucherbrille und Schnorchel. Paddelt mit allen vier Beinen – das Geweih wippt mit.' },
     { id: 'polarbear', name: 'Eisbär', season: 'xmas', somersault: true, lvl: 18, water: 'salt', special: true, pearlOnly: true, pearls: 18, price: 200, sell: 226, hours: 40, len: 170, speed: 36, egg: '#eef3f8',
-      info: 'Mit rot-weißem Schal. Paddelt gemütlich mit allen vier Tatzen und schlägt ab und zu von selbst einen Purzelbaum.' }
+      info: 'Mit rot-weißem Schal. Paddelt gemütlich mit allen vier Tatzen und schlägt ab und zu von selbst einen Purzelbaum.' },
+    /* Runde 23a: Adventskalender 2026 – nur hinter den Türchen (advent: Nummer des Türchens), nie im Shop. ultra = Badge „ULTRA SELTEN“,
+       fixedValue = fester Verkaufswert (js/state.js AA.fishValue), sterile = lässt sich nicht züchten */
+    { id: 'diamondclown', name: 'Diamant-Clownfisch', season: 'xmas', advent: 5, ultra: true, sterile: true, fixedValue: 100000, home: ['anemone'], water: 'both', lvl: 1, price: 0, sell: 100000, hours: 6, len: 104, speed: 46, egg: '#dff4ff',
+      info: 'Ultra selten: ein Clownfisch wie aus Diamant geschliffen – er funkelt in allen Regenbogenfarben. Gab es nur im Adventskalender 2026, lässt sich nicht züchten und ist 100.000 Münzen wert.' },
+    { id: 'xmaspuffer', name: 'Christbaumkugel-Kugelfisch', season: 'xmas', advent: 8, water: 'both', lvl: 8, price: 80, sell: 90, hours: 20, len: 78, speed: 22, egg: '#e8202a',
+      info: 'Rund wie eine Christbaumkugel: rot mit weißen Schneeflocken und goldener Aufhängung. Aufblasen muss er sich nie – rund genug ist er schon.' },
+    { id: 'luciajelly', name: 'Lucia-Qualle', season: 'xmas', advent: 13, water: 'both', hab: 'open', jelly: true, lvl: 12, price: 100, sell: 110, hours: 24, len: 90, speed: 18, egg: '#c9a2f0',
+      info: 'Eine Qualle mit Kerzenkranz – wie die Lucia-Königin am 13. Dezember in Schweden. Pulsiert ganz sanft durchs Becken.' },
+    { id: 'xmasnarwhal', name: 'Weihnachts-Narwal', season: 'xmas', advent: 24, water: 'both', lvl: 16, price: 140, sell: 160, hours: 30, len: 170, speed: 30, egg: '#8fa4b8',
+      info: 'Der Narwal aus dem Nordmeer – mit rot-weißem Zuckerstangen-Zahn und Schal. Kam aus dem 24. Türchen.' }
   ];
   /* ---------- Runde 8: Hybride – nur durch Kreuzen zweier verwandter Arten (AA.startCross, js/life.js), nicht im Shop, unfruchtbar.
      Werte aus den Eltern: Level = höheres Eltern-Level + 2, Verkauf = (beide Verkaufspreise) × 1,6, Wachstum = Mittel × 1,1 … ---------- */
@@ -544,7 +554,8 @@
   /* Arten mit eigenen Zuchtformen: jedes Ei würfelt seine Form (roll, Gewichte; '' = Grundform) · list = Reihenfolge im Sammelbuch · plain = Name der Grundform */
   AA.FORMS = {
     carp: { roll: AA.CARP.roll, list: ['cwild', 'czeil', 'albino', 'rainbow', 'cblack'], plain: 'Schuppenkarpfen', col: '#c9a227' },
-    peacock: { roll: { '': 40, psun: 24, prubin: 16, pob: 10, pdragon: 4, albino: 4, rainbow: 2 }, list: ['psun', 'prubin', 'pob', 'pdragon', 'albino', 'rainbow'], plain: 'Rot-Blau', col: '#ff5a2a' }
+    peacock: { roll: { '': 40, psun: 24, prubin: 16, pob: 10, pdragon: 4, albino: 4, rainbow: 2 }, list: ['psun', 'prubin', 'pob', 'pdragon', 'albino', 'rainbow'], plain: 'Rot-Blau', col: '#ff5a2a' },
+    diamondclown: { roll: { '': 1 }, list: [], plain: 'Diamant', col: '#bfe8ff' }      // Runde 23a: unfruchtbar, Einzelstück – keine Farbvarianten
   };
   AA.VAR_BY = {};
   AA.VARIANTS.forEach(function (v) { AA.VAR_BY[v.id] = v; });
@@ -862,6 +873,7 @@
     { id: 'trophy_silver', name: 'Silberpokal', cat: 'prop', lvl: 1, price: 0, w: 90, sink: 4, trophy: 2, info: 'Platz 2 in der Wochen-Rangliste. Gibt es nicht zu kaufen – nur zu gewinnen.' },
     { id: 'trophy_gold', name: 'Goldpokal', cat: 'prop', lvl: 1, price: 0, w: 96, sink: 4, trophy: 1, info: 'Platz 1 in der Wochen-Rangliste! Gibt es nicht zu kaufen – nur zu gewinnen.' },
     { id: 'trophy_star', name: 'Sternenpokal', cat: 'prop', lvl: 1, price: 0, w: 92, sink: 4, trophy: 4, info: 'Für eine volle 7-Tage-Serie im Login-Kalender. Gibt es nicht zu kaufen – nur zu verdienen.' },
+    { id: 'trophy_advent', name: 'Adventskalender-Pokal 2026', cat: 'prop', lvl: 1, price: 0, w: 96, sink: 4, trophy: 6, info: 'Für alle 24 Türchen im Adventskalender 2026. Gibt es nicht zu kaufen – nur zu verdienen.' },
     { id: 'trophy_fish', name: 'Goldfisch-Statue', cat: 'prop', lvl: 1, price: 0, w: 100, sink: 4, trophy: 5, info: 'Für ein Becken mit Gold-Biotop (alle vier Punkte). Gibt es nicht zu kaufen – nur zu verdienen.' },
     // Runde 13: kleine Deko
     { id: 'scallop', name: 'Jakobsmuschel', cat: 'prop', lvl: 2, price: 12, w: 66, sink: 4, info: 'Eine kleine Muschel, aufgestellt wie ein Fächer.' },
@@ -900,7 +912,21 @@
     { id: 'snowchurch', name: 'Kirche im Schnee', cat: 'prop', season: 'xmas', lvl: 12, price: 220, w: 120, sink: 8, stone: true, glow: [0.447, 0.301, '#ffd27a', 1.0], info: 'Eine kleine Dorfkirche mit Glocke. Nachts leuchten die Fenster.' },
     { id: 'balkansled', name: 'Balkanmafia Schlitten', cat: 'prop', season: 'xmas', lvl: 15, price: 1500, w: 170, sink: 5, shine: 2, info: 'Schwarze Limo im Geschenkpapier: Blondi am Steuer, der Braunhaarige hängt hinten aus dem Fenster.' },
     { id: 'snowman', name: 'Schneemann', cat: 'critter', season: 'xmas', lvl: 4, price: 35, w: 62, sink: 2, water: 'both', crawl: ['snowman', 16], wave: [0.7386, 0.3783],
-      info: 'Gleitet über den Boden, dreht sich ab und zu um und winkt wie verrückt. Muscheln als Knöpfe, Koralle als Nase.' }
+      info: 'Gleitet über den Boden, dreht sich ab und zu um und winkt wie verrückt. Muscheln als Knöpfe, Koralle als Nase.' },
+    // Runde 23a: Adventskalender 2026 – nur hinter den Türchen (advent: Nummer), nicht zu kaufen und nicht zu vervielfältigen
+    { id: 'candyshrimp', name: 'Zuckerstangen-Garnele', cat: 'critter', season: 'xmas', advent: 2, job: 'algae', clean: 0.05, lvl: 1, price: 0, w: 76, sink: 2, water: 'both', crawl: ['walk', 15], eats: true,
+      info: 'Rot-weiß geringelt wie eine Zuckerstange, mit Stechpalme am Kopf. Stakst umher und knabbert Algen.' },
+    { id: 'santasub', name: 'Weihnachts-U-Boot', cat: 'critter', season: 'xmas', advent: 23, lvl: 1, price: 0, w: 112, sink: 2, water: 'both', crawl: ['glide', 16],
+      info: 'Der Weihnachtsmann im Mini-U-Boot, mit einem Sack voller Geschenke. Gleitet über den Grund und parkt ab und zu.' },
+    { id: 'advlights', name: 'Adventslichter-Bogen', cat: 'prop', season: 'xmas', advent: 4, lvl: 1, price: 0, w: 150, sink: 5,
+      lights: [[0.074, 0.805], [0.123, 0.709], [0.162, 0.598], [0.227, 0.511], [0.291, 0.429], [0.361, 0.355], [0.444, 0.3], [0.534, 0.3], [0.611, 0.368], [0.686, 0.419], [0.752, 0.48], [0.796, 0.575], [0.852, 0.637], [0.886, 0.735], [0.93, 0.824]],
+      info: 'Ein Korallenbogen mit Lichterkette und Stechpalme. Die Lichter funkeln der Reihe nach, nachts leuchten sie.' },
+    { id: 'nikoboot', name: 'Nikolausstiefel', cat: 'prop', season: 'xmas', advent: 6, lvl: 1, price: 0, w: 70, sink: 5,
+      info: 'Voll mit Futter, Zuckerstange und Geschenken. Bis 6. Januar füllt er sich jeden Tag neu: 10 Prisen Futter.' },
+    { id: 'gingersub', name: 'Lebkuchen-U-Boot', cat: 'prop', season: 'xmas', advent: 12, lvl: 1, price: 0, w: 140, sink: 6, bubbles: [0.745, 0.07, 2.6],
+      info: 'Aus Lebkuchen gebacken, mit Zuckerguss und Gummibärchen-Fenstern. Aus dem Zuckerstangen-Periskop steigen Blasen.' },
+    { id: 'bethstar', name: 'Stern von Bethlehem', cat: 'prop', season: 'xmas', advent: 24, lvl: 1, price: 0, w: 96, sink: 5, glow: [0.384, 0.33, '#ffd27a', 1.1], shine: 2,
+      info: 'Ein goldener Schweifstern auf einer Koralle. Funkelt oft und leuchtet nachts.' }
   ];
   AA.DECO_BY = {};
   AA.DECO.forEach(function (d) { AA.DECO_BY[d.id] = d; });
@@ -1061,6 +1087,7 @@
     { id: 'reef2', name: 'Buntes Korallenriff', pearls: 10, img: 'bg/reef2', gy: 0.67, home: 'salt', special: true, cols: ['#5beffd', '#41e8fd', '#43e3ee', '#5fd9da'], far: '#81abcd', ray: '255,255,235' },
     { id: 'olymp', name: 'Olymp', pearls: 12, img: 'bg/olymp', gy: 0.64, home: 'salt', special: true, cols: ['#d7e2aa', '#63d2ec', '#9ad6d8', '#4bb3e1'], far: '#a5cbcc', ray: '255,255,235' },
     { id: 'xmas', name: 'Weihnachten', pearls: 8, img: 'bg/xmas', gy: 0.62, special: true, cols: ['#7db7db', '#58a5de', '#55a1ec', '#2a79d9'], far: '#6aa1da', ray: '255,255,235' },
+    { id: 'xmasmarket', name: 'Weihnachtsmarkt', pearls: 0, advent: 17, img: 'bg/xmasmarket', gy: 0.62, special: true, cols: ['#7db7db', '#58a5de', '#55a1ec', '#2a79d9'], far: '#6aa1da', ray: '255,255,235' },      // Runde 23a: nur aus dem Adventskalender
     { id: 'vents', name: 'Tiefsee-Schlote', pearls: 7, img: 'bg/vents', gy: 0.56, home: 'salt', cols: ['#0256a6', '#043284', '#062b7d', '#0a236b'], far: '#253680', ray: '255,255,235' },
     { id: 'jungle', name: 'Amazonas-Dschungel', pearls: 6, img: 'bg/jungle', gy: 0.58, home: 'fresh', cols: ['#cddb34', '#cbd53b', '#beb82f', '#b89d31'], far: '#aea226', ray: '255,255,235' },
     { id: 'castlelake', name: 'Burgsee', pearls: 6, img: 'bg/castlelake', gy: 0.66, home: 'fresh', cols: ['#8defb7', '#4dd5ca', '#39c4c6', '#29aeb6'], far: '#44baad', ray: '255,255,235' },
@@ -1438,7 +1465,7 @@
   AA.THEME_FX = { sunspots: 'Sonnenkringel', colorbubbles: 'Bunte Blasen', manta: 'Manta-Schatten', rain: 'Regen', leaves: 'Treibende Blätter', blossoms: 'Kirschblüten',
     autumn: 'Herbstlaub', spray: 'Gischt', wavelight: 'Wellenlicht', plankton: 'Leuchtplankton', marinesnow: 'Meeresschnee', hearts: 'Herzchen-Blasen', sandpuffs: 'Sandwölkchen',
     sparks: 'Funken', ammonite: 'Ammoniten-Schatten', shark: 'Hai-Schatten', ink: 'Tintenwölkchen', trails: 'Leuchtspuren', whale: 'Walhai in der Ferne', snow: 'Schneeflocken', jellyglow: 'Leuchtende Quallen', champagne: 'Champagner-Perlen',
-    lakestars: 'Sternensee-Lichter', shellglint: 'Perlmutt-Glitzern', savanna: 'Savannen-Sonne' };      // Runde 20e
+    lakestars: 'Sternensee-Lichter', shellglint: 'Perlmutt-Glitzern', savanna: 'Savannen-Sonne', aurora: 'Nordlicht' };      // Runde 20e; Runde 23a: Nordlicht aus dem Adventskalender (s.fxGift)
   AA.THEME_BY = {};
   AA.THEMES.forEach(function (T) {
     AA.THEME_BY[T.id] = T;

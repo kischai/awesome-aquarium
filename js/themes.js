@@ -160,6 +160,7 @@
   AA.themeFxOwned = function () {
     const s = S(), out = [];
     AA.THEMES.forEach(function (T) { if (T.fx && ((s.themes[T.id] | 0) & 2) && out.indexOf(T.fx) < 0) out.push(T.fx); });
+    (Array.isArray(s.fxGift) ? s.fxGift : []).forEach(function (fx) { if (AA.THEME_FX[fx] && out.indexOf(fx) < 0) out.push(fx); });      // Runde 23a: Nordlicht aus dem Adventskalender
     return out;
   };
   AA.setTankFx = function (fx, t) {

@@ -45,7 +45,7 @@
   AA.rollGift = function () {
     const r = Math.random();
     if (r < 0.06) {                                   // ganz selten: ein Ei
-      const pool = AA.FISH.filter(function (f) { return !f.hybrid && !f.special && !f.ocean && !f.deep && f.lvl <= AA.state.level; });
+      const pool = AA.FISH.filter(function (f) { return !f.hybrid && !f.special && !f.advent && !f.ocean && !f.deep && f.lvl <= AA.state.level; });
       if (pool.length) return { kind: 'egg', item: AA.pick(pool).id, amount: 1 };
     }
     if (r < 0.34) { const p = giftPool(); if (p.length) return { kind: 'deco', item: AA.pick(p).id, amount: 1 }; }
