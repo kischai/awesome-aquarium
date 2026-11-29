@@ -419,6 +419,9 @@
   C.todayDone = function () { return rpc('today_done', {}, 8000).then(function (r) { C.done = r || { helped: [], gifted: [] }; C.doneDay = new Date().toISOString().slice(0, 10); return C.done; }); };
   C.sendGift = function (user, kind, item, amount) { return rpc('send_gift', { p_user: user, p_kind: kind, p_item: item || null, p_amount: amount || 1 }).then(function (r) { C.loadCounts(); return r; }); };
   C.myGifts = function () { return rpc('my_gifts', {}, 10000).then(function (l) { return Array.isArray(l) ? l : []; }); };
+  /* Runde 23p: Sonder-Geschenke (z. B. Geburtstags-Paket) – erst abholen, einbuchen und speichern, dann quittieren */
+  C.mySpecial = function () { return rpc('my_special', {}, 10000).then(function (l) { return Array.isArray(l) ? l : []; }); };
+  C.claimSpecial = function (id) { return rpc('claim_special', { p_id: id }, 10000); };
 
   /* ---------- Besuch ---------- */
   C.visitData = function () {

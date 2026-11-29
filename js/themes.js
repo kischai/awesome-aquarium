@@ -183,7 +183,7 @@
     const C = AA.cloud, s = S(), online = !!(C && C.on && C.user);
     const fr = online && Array.isArray(C.friends) ? C.friends.filter(function (f) { return f.status === 'accepted'; }) : [];
     if (T.id === 'fam_book') {                         // jede Art (ohne Saison-Tiere und Hybride) bei mindestens zwei von euch im Sammelbuch
-      const L = AA.FISH.filter(function (f) { return !f.season && !f.hybrid; }), seen = fr.map(function (f) { const o = {}; (Array.isArray(f.seen) ? f.seen : []).forEach(function (k) { o[k] = 1; }); return o; });
+      const L = AA.FISH.filter(function (f) { return !f.season && !f.hybrid && !f.bday; }), seen = fr.map(function (f) { const o = {}; (Array.isArray(f.seen) ? f.seen : []).forEach(function (k) { o[k] = 1; }); return o; });
       let have = 0; const miss = [];
       L.forEach(function (f) {
         let n = s.book[f.id] && s.book[f.id].n ? 1 : 0;

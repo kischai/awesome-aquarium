@@ -45,7 +45,7 @@
   AA.rollGift = function () {
     const r = Math.random();
     if (r < 0.06) {                                   // ganz selten: ein Ei
-      const pool = AA.FISH.filter(function (f) { return !f.hybrid && !f.special && !f.advent && !f.ocean && !f.deep && f.lvl <= AA.state.level; });
+      const pool = AA.FISH.filter(function (f) { return !f.hybrid && !f.special && !f.advent && !f.bday && !f.ocean && !f.deep && f.lvl <= AA.state.level; });
       if (pool.length) return { kind: 'egg', item: AA.pick(pool).id, amount: 1 };
     }
     if (r < 0.34) { const p = giftPool(); if (p.length) return { kind: 'deco', item: AA.pick(p).id, amount: 1 }; }
@@ -75,6 +75,96 @@
     }
     AA.addFood(10); return '10 Prisen Futter 🍽️';
   };
+  /* ================= Runde 23p: Sonder-Geschenke aus der Wolke (Geburtstags-Paket) =================
+     Ein Paket schickt nur der Entwickler per SQL an genau ein Konto (gifts.kind = 'special', item = Schlüssel unten; Migration 20261129110000).
+     Ablauf: homeTick fragt my_special → AA.applySpecial bucht ein (s.specials merkt sich den Schlüssel: nie doppelt) → speichern → claim_special.
+     Tiere ohne Platz warten in s.spWait und kommen von allein, sobald ein Becken Platz hat. Die Karte (s.spCard) erscheint, sobald kein anderes
+     Fenster offen ist – auch nach einem Neuladen. Namen stehen nicht im Code; wer es bekommt, entscheidet allein die Zeile in der Datenbank. */
+  AA.SPECIAL = {
+    papa26: { coins: 100000, pearls: 1000, fish: [['mondriandiscus', 'Piet', 'm']], deco: ['mhreplica', 'derrote', 'bohrmaschine', 'notinyhats'],
+      trophy: ['trophy_bestdad', 'Best Dad Ever – Geburtstag 2026'], card: 'bday' }
+  };
+  function spPlace(x) {                                // ein erwachsenes Einzelstück ins erste passende Becken mit Platz (das aktuelle zuerst)
+    const s = AA.state, def = AA.FISH_BY[x[0]]; if (!def) return true;
+    const order = [s.active].concat(s.tanks.map(function (t, i) { return i; }).filter(function (i) { return i !== s.active; }));
+    for (let k = 0; k < order.length; k++) {
+      const t = s.tanks[order[k]];
+      if (!t || !AA.livesIn(def, t) || AA.count(t) >= AA.cap(t)) continue;
+      const f = AA.makeFish(def.id, x[1] || def.name, x[2] || 'm');
+      f.age = def.grow; f.adult = true; f.hunger = 1; f.keep = true; f.kp = 1;
+      t.fish.push(f); s.stats.spBought[def.id] = 1;
+      AA.bookSee(def.id);
+      AA.emit('fishAdded', f, 'gift');
+      return t;
+    }
+    return null;
+  }
+  AA.applySpecial = function (key) {
+    const s = AA.state, P = AA.SPECIAL[key];
+    if (!s || !P || AA.visit) return null;
+    if (!Array.isArray(s.specials)) s.specials = [];
+    if (s.specials.indexOf(key) >= 0) return { dup: true };
+    s.specials.push(key);
+    if (P.coins) AA.addCoins(P.coins, false);
+    if (P.pearls) AA.addPearls(P.pearls);
+    s.storage = s.storage || [];
+    (P.deco || []).forEach(function (id) { if (AA.DECO_BY[id]) s.storage.push({ type: id }); });
+    if (P.trophy && AA.DECO_BY[P.trophy[0]]) {         // still ins Lager (die Karte feiert es) – zählt als Pokal
+      s.storage.push({ type: P.trophy[0] });
+      s.trophies = s.trophies || []; s.trophies.push({ id: P.trophy[0], why: P.trophy[1], at: Date.now() });
+    }
+    const out = { key: key, tanks: [], wait: [] };
+    (P.fish || []).forEach(function (x) { const t = spPlace(x); if (t) out.tanks.push(t.name); else { s.spWait = s.spWait || []; s.spWait.push(x); out.wait.push(x[0]); } });
+    if (P.card) s.spCard = { key: key, wait: out.wait.length > 0, tank: out.tanks[0] || '' };
+    AA.emit('storage'); AA.emit('hud'); AA.emit('tankChanged');
+    return out;
+  };
+  function spRetry() {                                 // wartende Tiere nachliefern
+    const s = AA.state; if (!s || !Array.isArray(s.spWait) || !s.spWait.length || AA.visit) return;
+    s.spWait = s.spWait.filter(function (x) {
+      const t = spPlace(x); if (!t) return true;
+      const d = AA.FISH_BY[x[0]];
+      UI.toast('💎 <b>' + esc(d ? d.name : x[0]) + '</b> ist da – er schwimmt jetzt in „' + esc(t.name) + '“!', 'gold'); AA.audio.play('sparkle');
+      return false;
+    });
+    AA.save();
+  }
+  function spCardHtml(c) {
+    const P = AA.SPECIAL[c.key] || {}, F = (P.fish || []).map(function (x) { return AA.FISH_BY[x[0]]; }).filter(Boolean);
+    const D = function (id) { const d = AA.DECO_BY[id]; return d ? esc(d.name) : id; };
+    const where = c.wait ? 'wartet auf einen freien Platz und kommt von allein' : (c.tank ? 'schwimmt schon in „' + esc(c.tank) + '“' : 'schwimmt schon in deinem Becken');
+    return '<div class="hero news spcard">' +
+      '<img class="sp-pic" src="' + AA.assets.src('deco/' + (P.trophy ? P.trophy[0] : 'trophy_gold')) + '" alt="">' +
+      '<div class="h2">🎂 Alles Gute zum Geburtstag, Papa! 🎉</div>' +
+      '<div class="sub">Das ganze Aquarium feiert mit dir. Dein Geburtstags-Paket gibt es genau einmal – nur für dich:</div>' +
+      '<ul>' +
+        '<li>🪙 <b>' + fmt(P.coins || 0) + ' Münzen</b> und 🦪 <b>' + fmt(P.pearls || 0) + ' Perlen</b></li>' +
+        F.map(function (f) { return '<li>🐟 <b>' + esc(f.name) + '</b> <span class="tag-ultra">💎 ULTRA SELTEN</span> – ' + where + '</li>'; }).join('') +
+        (P.trophy ? '<li>🏆 <b>„' + D(P.trophy[0]) + '“</b></li>' : '') +
+        '<li>🏍️ <b>' + D('mhreplica') + '</b> · 🚗 <b>' + D('derrote') + '</b> (GZ FM 360) · 🔧 <b>' + D('bohrmaschine') + '</b> · 🪧 <b>' + D('notinyhats') + '</b></li>' +
+      '</ul>' +
+      '<div class="sp-note">Die Deko und der Award liegen im Deko-Lager 📦 – stell sie hin, wo du willst.</div>' +
+      '<div class="sp-sign">Alles Gute zum Geburtstag – vom Developer Team 💙</div>' +
+      '<button class="btn green lg" data-act="close">Danke! 🎉</button></div>';
+  }
+  let spShowing = false;
+  function spCard() {                                  // Karte zeigen, sobald nichts anderes offen ist
+    const s = AA.state, c = s && s.spCard;
+    if (!c || spShowing || UI.modalKind || AA.visit || !AA.SPECIAL[c.key]) return;
+    spShowing = true;
+    const P = AA.SPECIAL[c.key], A = AA.assets, g = P.trophy && A.groupOf ? A.groupOf('deco/' + P.trophy[0]) : null;
+    const show = function () {
+      spShowing = false;
+      if (UI.modalKind || !AA.state || !AA.state.spCard) return;
+      delete AA.state.spCard;
+      UI.open('special', spCardHtml(c), 'small hero-m', true);
+      if (UI.confetti) { UI.confetti(90); setTimeout(function () { UI.confetti(60); }, 1400); }
+      AA.audio.play('chest'); setTimeout(function () { AA.audio.play('sparkle'); }, 500);
+      AA.save();
+    };
+    if (g && A.loadGroup) Promise.race([A.loadGroup(g), new Promise(function (r) { setTimeout(r, 4000); })]).then(show); else show();
+  }
+  AA.specialTick = function () { spRetry(); spCard(); };      // für Tests
   UI.giftBadge = function (f) {
     const id = f === 'test' ? 'test' : (f && f.user);
     if (!id || AA.visit) return '';
@@ -228,8 +318,13 @@
     if (C && C.on && C.user && !busy && Date.now() - cloudAt > 10 * 60 * 1000) {      // Familie: alle 10 Minuten nachsehen
       cloudAt = Date.now(); busy = true;
       Promise.all([C.myHelps().catch(function () { return []; }), C.myGifts().catch(function () { return []; }), C.todayDone().catch(function () { return null; }),
-        C.myHearts ? C.myHearts().catch(function () { return []; }) : Promise.resolve([])]).then(function (r) {
+        C.myHearts ? C.myHearts().catch(function () { return []; }) : Promise.resolve([]), C.mySpecial ? C.mySpecial().catch(function () { return []; }) : Promise.resolve([])]).then(function (r) {
         busy = false;
+        (r[4] || []).forEach(function (g) {            // Runde 23p: Sonder-Geschenk – einbuchen, speichern, dann quittieren
+          if (!g || g.kind !== 'special' || !AA.SPECIAL[g.item] || AA.visit || !AA.state) return;
+          AA.applySpecial(g.item); AA.save();
+          C.claimSpecial(g.id).catch(function () { /* nächstes Mal wieder – s.specials verhindert doppelt */ });
+        });
         r[0].forEach(applyHelp);
         r[1].forEach(function (g) { const txt = AA.applyGift(g); UI.awayNote('🎁 <b>' + esc(g.name) + '</b> hat dir ein Geschenk geschickt: ' + txt + '.', 'gold'); });
         (r[3] || []).forEach(function (h) { UI.awayNote('❤️ <b>' + esc(h.name) + '</b> hat ' + (h.tank ? 'deinem Becken „' + esc(h.tank) + '“' : 'deinem Becken') + ' ein Herz geschenkt!', 'love'); });      // Runde 20f
@@ -240,6 +335,7 @@
     AA.weeklyTrophy(); AA.bioTrophy();
   }
   setInterval(homeTick, 4000);
+  setInterval(function () { if (AA.ready && AA.state && AA.state.intro && !AA.visit && !AA.frozen) AA.specialTick(); }, 3000);      // Runde 23p: läuft auch in Tests (ohne Wolke nichts zu tun)
 
   /* ================= Neuigkeiten (einmal nach dem Update) ================= */
   UI.r12News = function (li) {

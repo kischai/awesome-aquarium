@@ -14,7 +14,7 @@
   AA.DAILY = { off: 0.3 };
   AA.fishOfDay = function (lvl, day) {
     const s = S(), L = lvl === undefined ? (s ? s.level : 1) : lvl;
-    const pool = AA.FISH.filter(function (f) { return !f.hybrid && !f.special && !f.season && !f.pearlOnly && f.lvl <= L && f.price >= 15; })
+    const pool = AA.FISH.filter(function (f) { return !f.hybrid && !f.special && !f.season && !f.bday && !f.pearlOnly && f.lvl <= L && f.price >= 15; })
       .sort(function (a, b) { return a.lvl - b.lvl || (a.id < b.id ? -1 : 1); });
     if (!pool.length) return null;
     const r = AA.rng(dayNum(day) * 7919 + 13);

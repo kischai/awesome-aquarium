@@ -50,7 +50,7 @@
     for (let k = 0; k < order.length; k++) {
       const t = s.tanks[order[k]];
       if (AA.count(t) >= AA.cap(t)) continue;
-      const pool = AA.FISH.filter(function (d) { return !d.hybrid && !d.advent && d.id !== 'carp' && d.lvl <= Math.max(3, s.level) && AA.livesIn(d, t); });
+      const pool = AA.FISH.filter(function (d) { return !d.hybrid && !d.advent && !d.bday && d.id !== 'carp' && d.lvl <= Math.max(3, s.level) && AA.livesIn(d, t); });
       if (!pool.length) continue;
       const want = pool.filter(function (d) { const b = s.book[d.id]; return !b || AA.variantsOf(d.id).some(function (v) { return v.tier >= 2 && !(b.v && b.v[v.id]); }); });
       const P = want.length ? want : pool, d = P[Math.floor(Math.random() * P.length)];
@@ -97,7 +97,7 @@
       list.forEach(function (q) { if (!okDeco(q[0])) return; const o = { id: 'td' + t.deco.length + t.water, type: q[0], x: q[1], z: q[2], flip: !!q[3] }; if (q[4]) o.c = q[4]; if (q[5]) o.r = q[5]; if (q[6]) o.s = q[6]; t.deco.push(o); });
     };
     const fish = function (t, n) {
-      const pool = AA.FISH.filter(function (d) { return !d.hybrid && !d.advent && d.lvl <= lvl && AA.livesIn(d, t) && !d.ocean && !d.big && !d.pred; });
+      const pool = AA.FISH.filter(function (d) { return !d.hybrid && !d.advent && !d.bday && d.lvl <= lvl && AA.livesIn(d, t) && !d.ocean && !d.big && !d.pred; });
       for (let i = 0; i < n && pool.length; i++) {
         const d = pick(pool), f = { id: 'tf' + t.water + i, sp: d.id, name: pick(AA.NAMES), sex: rnd() < 0.5 ? 'm' : 'f', age: d.grow * (0.5 + rnd()), adult: rnd() < 0.7, hunger: 0.8, starve: 0, sick: false, tricks: [], trainPh: -1, born: 0 };
         if (f.age >= d.grow) f.adult = true;
@@ -113,7 +113,7 @@
     deco(b, [['driftwood', 360, 0.35], ['spiderwood', 860, 0.3], ['amazonsword', 200, 0.6], ['vallisneria', 1100, 0.25], ['javafern', 640, 0.7], ['anubias', 980, 0.8], ['mossball', 520, 0.95], ['seiryu', 740, 0.4, false, '', -15], ['cabomba', 90, 0.3]]);
     fish(b, 9);
     const book = {};
-    AA.FISH.filter(function (d) { return !d.hybrid && !d.advent && d.lvl <= lvl; }).forEach(function (d, i) { if (i % 4 !== 3) book[d.id] = { n: 2, v: {} }; });
+    AA.FISH.filter(function (d) { return !d.hybrid && !d.advent && !d.bday && d.lvl <= lvl; }).forEach(function (d, i) { if (i % 4 !== 3) book[d.id] = { n: 2, v: {} }; });
     [a, b].forEach(function (t) { t.fish.forEach(function (f) { const e = book[f.sp] || (book[f.sp] = { n: 2, v: {} }); if (f.v) e.v[f.v] = 2; }); });
     const xp = (AA.LEVELS[lvl - 1] || 0) + 40;
     return { v: AA.SAVE_V, coins: 4200 + lvl * 150, pearls: 12, food: 140, xp: xp, level: lvl, clock: 12 * 3600, tanks: [a, b], active: 0, walls: ['aqua', a.wall, b.wall], clam: false, mateCd: {},

@@ -290,7 +290,7 @@
       if ((use[x.type] || 0) < (have[x.type] || 0)) { use[x.type] = (use[x.type] || 0) + 1; return; }
       if (s.level < d.lvl) { skip.push({ x: x, why: 'level', d: d }); return; }
       if (d.crawl && !AA.decoFits(d, t)) { skip.push({ x: x, why: 'water', d: d }); return; }
-      if (d.unique || d.trophy || d.advent) { skip.push({ x: x, why: 'unique', d: d }); return; }      // Runde 23a: Pokale und Adventskalender-Deko gibt es nicht zu kaufen
+      if (d.unique || d.trophy || d.advent || d.bday) { skip.push({ x: x, why: 'unique', d: d }); return; }      // Runde 23a: Pokale und Adventskalender-Deko gibt es nicht zu kaufen
       buy.push({ x: x, d: d }); coins += d.price || 0;
     });
     const wall = AA.WALL_BY[tpl.wall], wallBuy = wall && !wall.advent && s.walls.indexOf(tpl.wall) < 0 ? wall.pearls || 0 : 0;

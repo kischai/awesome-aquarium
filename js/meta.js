@@ -104,9 +104,11 @@
     return { xp: 20 + 6 * d.lvl, pearls: 0, coins: Math.max(5, Math.round(d.price / 2)) };
   };
   AA.bookHas = function (sp, v) { const b = S().book[sp]; return b ? (v ? b.v[v] || 0 : b.n) : 0; };
+  /* Runde 23p: Geburtstags-Stücke (bday) zeigt das Sammelbuch nur dem, der sie hat – sonst wären sie für alle anderen unerreichbar */
+  AA.bookShows = function (f) { return !!f && (!f.bday || !!(S() && S().book && S().book[f.id])); };
   AA.bookCounts = function () {
-    const bk = S().book, out = { species: 0, speciesMax: AA.FISH.length, vars: 0, varsMax: 0, open: 0, full: 0 };
-    AA.FISH.forEach(function (f) { out.varsMax += AA.variantsOf(f.id).length; });      // Runde 20e: der Kaiserbuntbarsch hat 6 Formen
+    const bk = S().book, FL = AA.FISH.filter(AA.bookShows), out = { species: 0, speciesMax: FL.length, vars: 0, varsMax: 0, open: 0, full: 0 };
+    FL.forEach(function (f) { out.varsMax += AA.variantsOf(f.id).length; });      // Runde 20e: der Kaiserbuntbarsch hat 6 Formen
     for (const sp in bk) {
       const b = bk[sp]; out.species++; if (b.n === 1) out.open++;
       let n = 0; for (const k in b.v) { n++; if (b.v[k] === 1) out.open++; }

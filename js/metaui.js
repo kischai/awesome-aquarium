@@ -113,13 +113,14 @@
     }
     if (f.hybrid) li.push('🧬 Nur durch Kreuzen: <b>' + esc(AA.FISH_BY[f.hybrid[0]].name) + '</b> × <b>' + esc(AA.FISH_BY[f.hybrid[1]].name) + '</b> – ein erwachsenes ♂ der einen und ein ♀ der anderen Art im selben Becken, dann im Zuchtplaner kreuzen (ab Level ' + f.lvl + ').');
     else if (f.advent) li.push('🎁 Gibt es nur im Adventskalender 2026: Türchen ' + f.advent + ' (verpasste Türchen lassen sich bis 6. Januar nachholen).');      // Runde 23a
+    else if (f.bday) li.push('🎂 Ein Geburtstagsgeschenk – gibt es nur einmal, nirgends zu kaufen.');      // Runde 23p
     else if (f.season) li.push('🎄 Gibt es nur in der Weihnachtszeit (1. Dezember bis 6. Januar): Shop → Weihnachten.');
     else if (f.special) { li.push('⭐ Shop → Specials, für <b>' + fmt(f.pearls) + ' Perlen</b>, ab Level ' + f.lvl + '.'); go = 'special'; }
     else { li.push('🛒 Shop → Fische, ab Level ' + f.lvl + ' für <b>' + fmt(AA.priceOf ? AA.priceOf(f) : f.price) + ' Münzen</b>' + (f.pearls ? ' oder ' + fmt(f.pearls) + ' Perlen' : '') + '.'); go = 'fish'; }
-    if (f.sterile) li.push(f.advent ? '🚫 Lässt sich nicht züchten.' : '🚫 Lässt sich nicht züchten – nur kaufen.');
+    if (f.sterile) li.push(f.advent || f.bday ? '🚫 Lässt sich nicht züchten.' : '🚫 Lässt sich nicht züchten – nur kaufen.');
     const why = AA.whyNot(f, t);
     li.push(W.ico + ' Lebt im ' + W.name + (f.ocean ? ', nur im Meeresbecken' : (f.deep === 1 ? ', nur im Tiefsee-Becken' : (f.big ? ', braucht ein großes Becken' : ''))) + ' – ' + (why ? 'passt <b>nicht</b> in „' + esc(t.name) + '“.' : 'passt in „' + esc(t.name) + '“.'));
-    if (s.level < f.lvl && !f.advent) li.push('🔒 Du bist Level ' + s.level + ' – noch ' + (f.lvl - s.level) + (f.lvl - s.level === 1 ? ' Level.' : ' Level.'));
+    if (s.level < f.lvl && !f.advent && !f.bday) li.push('🔒 Du bist Level ' + s.level + ' – noch ' + (f.lvl - s.level) + (f.lvl - s.level === 1 ? ' Level.' : ' Level.'));
     const sets = (AA.THEMES || []).filter(function (T) { return (T.kind === 'region' || T.kind === 'coll') && AA.themeItems(T).indexOf(sp) >= 0; }).map(function (T) { return T.ico + ' ' + esc(T.name); });
     if (sets.length) li.push('🗺️ Gehört zu: ' + sets.join(', ') + '.');
     return '<div class="bwhere">' + li.map(function (x) { return '<div>' + x + '</div>'; }).join('') +
@@ -131,7 +132,7 @@
   }
   function bookGrid() {
     const s = AA.state, C = AA.bookCounts();
-    const list = AA.FISH.filter(function (f) { return UI.bookTab === 'all' || (UI.bookTab === 'hyb' ? !!f.hybrid : (UI.bookTab === 'var' ? (s.book[f.id] && AA.keys(s.book[f.id].v) > 0) : AA.waterOf(f) === UI.bookTab)); });
+    const list = AA.FISH.filter(function (f) { return AA.bookShows(f) && (UI.bookTab === 'all' || (UI.bookTab === 'hyb' ? !!f.hybrid : (UI.bookTab === 'var' ? (s.book[f.id] && AA.keys(s.book[f.id].v) > 0) : AA.waterOf(f) === UI.bookTab))); });      // Runde 23p: bookShows blendet Geburtstags-Stücke aus, die man nicht hat
     const cards = list.map(function (f) {
       const b = s.book[f.id], open = b ? (b.n === 1 ? 1 : 0) + Object.keys(b.v).filter(function (k) { return b.v[k] === 1; }).length : 0, full = AA.setComplete ? AA.setComplete(f.id) : (b && AA.keys(b.v) === AA.VARIANTS.length);
       return '<button class="bcard' + (b ? '' : ' unknown') + (open ? ' hasnew' : '') + (full ? ' full' : '') + '" data-act="booksp" data-id="' + f.id + '" data-q="' + esc(bnorm(f.name + ' ' + (f.hybrid ? 'hybrid' : ''))) + '">' +
@@ -171,10 +172,10 @@
     s.tanks.forEach(function (t) { t.fish.forEach(function (x) { if (x.sp === sp) { owned++; if (v && x.v === v) ownedV++; } }); });
     const hy = f.hybrid ? '🧬 Hybrid aus <b>' + esc(AA.FISH_BY[f.hybrid[0]].name) + '</b> × <b>' + esc(AA.FISH_BY[f.hybrid[1]].name) + '</b> – nur durch Kreuzen (Zuchtplaner, ab Level ' + f.lvl + '), unfruchtbar. ' : '';
     const info = !b ? (f.hybrid ? hy + 'Noch nie gezüchtet. ' + W.ico + ' ' + W.name + '.' : 'Diese Art hast du noch nie besessen. ' + W.ico + ' ' + W.name + (f.advent ? ' · nur aus dem Adventskalender 2026.' : ' · im Shop ab Level ' + f.lvl + '.')) :
-      (d ? '<b>' + esc(AA.speciesName(sp, v)) + '</b> – ' + esc(d.info) + ' Gerade in deinen Becken: ' + ownedV + '.' : esc(f.info) + ' ' + hy + W.ico + ' ' + W.name + (f.advent ? ' · aus dem Adventskalender' : ' · ab Level ' + f.lvl) + ' · gerade in deinen Becken: ' + owned + '.') + (UI.lifeBookInfo ? UI.lifeBookInfo(sp) : '');
+      (d ? '<b>' + esc(AA.speciesName(sp, v)) + '</b> – ' + esc(d.info) + ' Gerade in deinen Becken: ' + ownedV + '.' : esc(f.info) + ' ' + hy + W.ico + ' ' + W.name + (f.advent ? ' · aus dem Adventskalender' : (f.bday ? ' · ein Geburtstagsgeschenk' : ' · ab Level ' + f.lvl)) + ' · gerade in deinen Becken: ' + owned + '.') + (UI.lifeBookInfo ? UI.lifeBookInfo(sp) : '');
     const tiles = [''].concat(AA.variantsOf(sp).map(function (x) { return x.id; })).map(function (x) { return formTile(sp, x); }).join('');
-    const idx = AA.FISH.indexOf(f), prev = AA.FISH[(idx - 1 + AA.FISH.length) % AA.FISH.length], next = AA.FISH[(idx + 1) % AA.FISH.length];
-    return head('📖 ' + (b ? esc(f.name) : '???') + (d ? ' ' + varChip(v) : ''), '<div class="m-coins book"><button class="lnkbtn" data-act="booksp" data-id="' + prev.id + '" title="Vorherige Art">◀</button><small>' + (idx + 1) + ' / ' + AA.FISH.length + '</small><button class="lnkbtn" data-act="booksp" data-id="' + next.id + '" title="Nächste Art">▶</button></div>') +
+    const FL = AA.FISH.filter(AA.bookShows), idx = Math.max(0, FL.indexOf(f)), prev = FL[(idx - 1 + FL.length) % FL.length], next = FL[(idx + 1) % FL.length];
+    return head('📖 ' + (b ? esc(f.name) : '???') + (d ? ' ' + varChip(v) : ''), '<div class="m-coins book"><button class="lnkbtn" data-act="booksp" data-id="' + prev.id + '" title="Vorherige Art">◀</button><small>' + (idx + 1) + ' / ' + FL.length + '</small><button class="lnkbtn" data-act="booksp" data-id="' + next.id + '" title="Nächste Art">▶</button></div>') +
       '<div class="bdetail"><div class="bstage' + (d ? ' t' + d.tier : '') + '">' + pics + '</div><div class="binfo">' + info + (UI.bookWhere ? whereBox(sp, v) : '') + '</div>' +
       '<div class="ftiles">' + tiles + '</div>' +
       '<div class="bfoot"><button class="btn grey" data-act="bookback">← Zur Übersicht</button><button class="btn blue" data-act="bookwhere">' + (UI.bookWhere ? '🧭 Weg ausblenden' : '🧭 Wo bekomme ich das?') + '</button><small>Farbvarianten schlüpfen nur aus Eiern. Beim Züchten: Grundchance ' + Math.round(AA.VAR.chance * 100) + ' % je Ei, mit jedem Ei ohne Mutation etwas mehr. ' +

@@ -432,8 +432,8 @@
   };
   AA.unlocksAt = function (lvl) {
     const out = [], s = AA.state;
-    AA.FISH.forEach(function (f) { if (f.lvl === lvl && !f.hybrid && !f.advent) out.push(f.name); });      // Runde 23a: Adventskalender-Sachen schaltet kein Level frei
-    AA.DECO.forEach(function (d) { if (d.lvl === lvl && !d.fixed && !d.advent && !d.trophy) out.push(d.name); });
+    AA.FISH.forEach(function (f) { if (f.lvl === lvl && !f.hybrid && !f.advent && !f.bday) out.push(f.name); });      // Runde 23a: Adventskalender-Sachen schaltet kein Level frei
+    AA.DECO.forEach(function (d) { if (d.lvl === lvl && !d.fixed && !d.advent && !d.bday && !d.trophy) out.push(d.name); });
     if (lvl > 1) {
       AA.FLOORS.forEach(function (f) { if (f.lvl === lvl) out.push(f.name); });
       AA.FOOD.forEach(function (f) { if (f.lvl === lvl) out.push(f.name); });
@@ -462,7 +462,7 @@
   };
   AA.buyFish = function (sp, name, sex, withPearls) {
     const s = AA.state, t = AA.tank(), def = AA.FISH_BY[sp];
-    if (!def || def.advent) return 'unknown';         // Runde 23a: Adventskalender-Tiere gibt es nicht zu kaufen
+    if (!def || def.advent || def.bday) return 'unknown';      // Runde 23p: Geburtstags-Paket         // Runde 23a: Adventskalender-Tiere gibt es nicht zu kaufen
     if (def.season && !AA.season()[def.season]) return 'season';      // Runde 18: Weihnachts-Arten nur in der Weihnachtszeit
     if (s.level < def.lvl) return 'level';
     if (!AA.livesIn(def, t)) return AA.whyNot(def, t);      // 'ocean', 'deep', 'nodeep', 'big' oder 'water'
@@ -894,7 +894,7 @@
   AA.buyDeco = function (type) {
     const s = AA.state, def = AA.DECO_BY[type];
     let t = AA.tank();
-    if (!def || def.fixed || def.trophy || def.advent) return 'unknown';      // Pokale gibt es nur zu gewinnen (Runde 12), Adventskalender-Deko nur hinter den Türchen (Runde 23a)
+    if (!def || def.fixed || def.trophy || def.advent || def.bday) return 'unknown';      // Pokale gibt es nur zu gewinnen (Runde 12), Adventskalender-Deko nur hinter den Türchen (Runde 23a)
     if (def.season && !AA.season()[def.season]) return 'season';      // Runde 18: Weihnachts-Deko nur in der Weihnachtszeit
     if (s.level < def.lvl) return 'level';
     if (def.unique && s.clam) return 'owned';

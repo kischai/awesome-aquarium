@@ -46,7 +46,7 @@
       m.k[f.id] = Math.round(AA.clamp(0.5 * old + 0.5 * AA.rand(0.8, 1.2), M.kMin, M.kMax) * 100) / 100;
     });
     // Trend-Arten: bevorzugt welche, die du schon kennst – sonst bringt der Trend nichts
-    const lvl = s.level, known = AA.FISH.filter(function (f) { return !f.hybrid && !f.advent && s.book && s.book[f.id] && f.lvl <= lvl; }), open = AA.FISH.filter(function (f) { return !f.hybrid && !f.advent && f.lvl <= lvl + 2; });
+    const lvl = s.level, known = AA.FISH.filter(function (f) { return !f.hybrid && !f.advent && !f.bday && s.book && s.book[f.id] && f.lvl <= lvl; }), open = AA.FISH.filter(function (f) { return !f.hybrid && !f.advent && !f.bday && f.lvl <= lvl + 2; });
     const pool = (known.length >= 3 ? known : open).slice();
     m.t = {};
     for (let i = 0; i < M.trends && pool.length; i++) { const f = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; m.t[f.id] = Math.round(AA.rand(M.tMin, M.tMax) * 100) / 100; }
@@ -112,8 +112,8 @@
   /* ---------- Kundenaufträge ---------- */
   function speciesPool() {
     const s = S(), lvl = s.level;
-    const known = AA.FISH.filter(function (f) { return !f.hybrid && !f.advent && s.book && s.book[f.id] && f.lvl <= lvl; });      // Runde 23a: keine Aufträge für Adventskalender-Tiere
-    return known.length ? known : AA.FISH.filter(function (f) { return !f.hybrid && !f.advent && f.lvl <= Math.max(1, lvl); });
+    const known = AA.FISH.filter(function (f) { return !f.hybrid && !f.advent && !f.bday && s.book && s.book[f.id] && f.lvl <= lvl; });      // Runde 23a: keine Aufträge für Adventskalender-Tiere
+    return known.length ? known : AA.FISH.filter(function (f) { return !f.hybrid && !f.advent && !f.bday && f.lvl <= Math.max(1, lvl); });
   }
   function makeOrder() {
     const s = S(), rl = AA.repLevel().i, R = AA.ORDERS;

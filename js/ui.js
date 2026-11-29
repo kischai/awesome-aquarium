@@ -198,7 +198,7 @@
   function fishCards() {
     const s = AA.state, t = AA.tank(), W = AA.WATER, card = fishCard;
     const fits = function (f) { const w = AA.waterOf(f); return w === 'both' || w === t.water; };
-    const base = AA.FISH.filter(function (f) { return !f.hybrid && !f.season && !f.special; }).sort(function (a, b) { return a.lvl - b.lvl; });      // Hybride gibt es nur durch Kreuzen, Weihnachts-Arten im Reiter „Weihnachten“, besondere Tiere im Reiter „Specials“ (Runde 19)
+    const base = AA.FISH.filter(function (f) { return !f.hybrid && !f.season && !f.special && !f.bday; }).sort(function (a, b) { return a.lvl - b.lvl; });      // Hybride gibt es nur durch Kreuzen, Weihnachts-Arten im Reiter „Weihnachten“, besondere Tiere im Reiter „Specials“ (Runde 19)
     const mine = base.filter(function (f) { return fits(f) && !AA.whyNot(f, t); }), rest = base.filter(function (f) { return !fits(f); });
     /* Arten mit passendem Wasser, die trotzdem ein anderes Becken brauchen, stehen in eigenen Gruppen darunter – mit Weg dorthin */
     const goTo = function (test, hint) { const i = s.tanks.findIndex(test); return i >= 0 ? ' <button class="lnk" data-act="gotankstore" data-id="' + i + '">→ zu „' + esc(s.tanks[i].name) + '“ wechseln</button>' : ' ' + hint; };
@@ -235,7 +235,7 @@
   function decoCards() {
     const s = AA.state;
     return '<div class="sec">Einrichten: Stück im Becken antippen, dann <b>ziehen</b> zum Verschieben (nach oben = weiter hinten), <b>↔ spiegeln</b> und die <b>Größe</b> ändern – am runden Anfasser, mit dem Regler oder den Tasten + und −. Wie weit, hängt vom Stück ab (📐). Stücke mit <b>🧱 Stellfläche</b> sind oben flach: Zieh andere Deko darauf, sie bleibt dort stehen.' + (UI.wildDecoTop ? UI.wildDecoTop() : '') + '</div>' + (UI.decorShopTop ? UI.decorShopTop() : '') +
-    AA.DECO.filter(function (d) { return !d.fixed && !d.crawl && !d.season && !d.theme; }).sort(function (a, b) { return (a.trophy ? 1 : 0) - (b.trophy ? 1 : 0) || a.lvl - b.lvl; }).map(decoCard).join('');
+    AA.DECO.filter(function (d) { return !d.fixed && !d.crawl && !d.season && !d.theme && !d.bday; }).sort(function (a, b) { return (a.trophy ? 1 : 0) - (b.trophy ? 1 : 0) || a.lvl - b.lvl; }).map(decoCard).join('');
   }
   function decoCard(d) {                               // Runde 18: eigene Funktion (auch für den Reiter „Weihnachten“)
       const s = AA.state, locked = s.level < d.lvl && !d.trophy, rg = AA.decoRange(d);
@@ -396,7 +396,7 @@
       if (x.k === 'deco' && (s.tanks.some(function (tk) { return tk.deco.some(function (o) { return o.type === x.id; }); }) || (s.storage || []).some(function (o) { return o.type === x.id; }))) return false;
     }
     if (Q.buy) {
-      if (d.trophy || (d.season && !AA.season()[d.season]) || (s.level < d.lvl && !d.trophy)) return false;
+      if (d.trophy || d.bday || (d.season && !AA.season()[d.season]) || (s.level < d.lvl && !d.trophy)) return false;
       const pr = sidPrice(x), pearls = x.k === 'fish' ? !!d.pearlOnly : !!d.pearls;
       if ((pearls ? s.pearls : s.coins) < pr) return false;
       if (x.k === 'fish' && (AA.whyNot(d, t) || AA.count(t) >= AA.cap(t))) return false;

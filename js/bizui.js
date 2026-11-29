@@ -52,7 +52,7 @@
     const s = AA.state, tr = AA.marketTrends();
     let list = AA.FISH.filter(function (f) { return s.book[f.id]; });
     const own = list.length > 0;
-    if (!own) list = AA.FISH.filter(function (f) { return f.lvl <= s.level && !f.advent; });
+    if (!own) list = AA.FISH.filter(function (f) { return f.lvl <= s.level && !f.advent && !f.bday; });
     list = list.map(function (f) { return { f: f, k: AA.marketFactor(f.id), raw: AA.marketFactor(f.id, true), ch: AA.marketChange(f.id), sat: AA.marketSat(f.id) }; }).sort(function (a, b) { return b.k - a.k; });
     const trends = tr.length ? '<div class="trends">' + tr.map(function (t) { const f = AA.FISH_BY[t.sp];
       return '<div class="trend"><img src="' + AA.assets.thumb('fish/' + t.sp + '_m') + '" alt=""><div><b>' + esc(f.name) + '</b><small>Trend heute: ' + pct(t.mult - 1) + '</small></div></div>'; }).join('') + '</div>' : '';

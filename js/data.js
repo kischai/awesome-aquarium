@@ -468,7 +468,11 @@
     { id: 'luciajelly', name: 'Lucia-Qualle', season: 'xmas', advent: 13, water: 'both', hab: 'open', jelly: true, lvl: 12, price: 100, sell: 110, hours: 24, len: 90, speed: 18, egg: '#c9a2f0',
       info: 'Eine Qualle mit Kerzenkranz – wie die Lucia-Königin am 13. Dezember in Schweden. Pulsiert ganz sanft durchs Becken.' },
     { id: 'xmasnarwhal', name: 'Weihnachts-Narwal', season: 'xmas', advent: 24, water: 'both', lvl: 16, price: 140, sell: 160, hours: 30, len: 170, speed: 30, egg: '#8fa4b8',
-      info: 'Der Narwal aus dem Nordmeer – mit rot-weißem Zuckerstangen-Zahn und Schal. Kam aus dem 24. Türchen.' }
+      info: 'Der Narwal aus dem Nordmeer – mit rot-weißem Zuckerstangen-Zahn und Schal. Kam aus dem 24. Türchen.' },
+    /* Runde 23p: Geburtstags-Paket (29.11.2026) – bday = gibt es nur als Sonder-Geschenk aus der Wolke (js/extrasui.js AA.SPECIAL), nie im Shop,
+       nicht in Aufträgen, Geschenken, Sammel-Titeln oder Level-Hinweisen; im Sammelbuch nur, wer ihn hat */
+    { id: 'mondriandiscus', name: 'Mondrian-Diskus', bday: 2026, ultra: true, sterile: true, fixedValue: 100000, water: 'both', lvl: 1, price: 0, sell: 100000, hours: 6, len: 112, speed: 30, egg: '#ffd21f',
+      info: 'Ultra selten: ein Diskus wie ein Gemälde – Rot, Gelb, Blau und Weiß in schwarzen Rahmen. Ein Geburtstagsgeschenk, das es nur einmal gibt. Lässt sich nicht züchten und ist 100.000 Münzen wert.' }
   ];
   /* ---------- Runde 8: Hybride – nur durch Kreuzen zweier verwandter Arten (AA.startCross, js/life.js), nicht im Shop, unfruchtbar.
      Werte aus den Eltern: Level = höheres Eltern-Level + 2, Verkauf = (beide Verkaufspreise) × 1,6, Wachstum = Mittel × 1,1 … ---------- */
@@ -555,7 +559,8 @@
   AA.FORMS = {
     carp: { roll: AA.CARP.roll, list: ['cwild', 'czeil', 'albino', 'rainbow', 'cblack'], plain: 'Schuppenkarpfen', col: '#c9a227' },
     peacock: { roll: { '': 40, psun: 24, prubin: 16, pob: 10, pdragon: 4, albino: 4, rainbow: 2 }, list: ['psun', 'prubin', 'pob', 'pdragon', 'albino', 'rainbow'], plain: 'Rot-Blau', col: '#ff5a2a' },
-    diamondclown: { roll: { '': 1 }, list: [], plain: 'Diamant', col: '#bfe8ff' }      // Runde 23a: unfruchtbar, Einzelstück – keine Farbvarianten
+    diamondclown: { roll: { '': 1 }, list: [], plain: 'Diamant', col: '#bfe8ff' },      // Runde 23a: unfruchtbar, Einzelstück – keine Farbvarianten
+    mondriandiscus: { roll: { '': 1 }, list: [], plain: 'Mondrian', col: '#ffd21f' }     // Runde 23p: Geburtstags-Einzelstück – keine Farbvarianten
   };
   AA.VAR_BY = {};
   AA.VARIANTS.forEach(function (v) { AA.VAR_BY[v.id] = v; });
@@ -926,7 +931,18 @@
     { id: 'gingersub', name: 'Lebkuchen-U-Boot', cat: 'prop', season: 'xmas', advent: 12, lvl: 1, price: 0, w: 140, sink: 6, bubbles: [0.745, 0.07, 2.6],
       info: 'Aus Lebkuchen gebacken, mit Zuckerguss und Gummibärchen-Fenstern. Aus dem Zuckerstangen-Periskop steigen Blasen.' },
     { id: 'bethstar', name: 'Stern von Bethlehem', cat: 'prop', season: 'xmas', advent: 24, lvl: 1, price: 0, w: 96, sink: 5, glow: [0.384, 0.33, '#ffd27a', 1.1], shine: 2,
-      info: 'Ein goldener Schweifstern auf einer Koralle. Funkelt oft und leuchtet nachts.' }
+      info: 'Ein goldener Schweifstern auf einer Koralle. Funkelt oft und leuchtet nachts.' },
+    // Runde 23p: Geburtstags-Paket – bday = nur als Sonder-Geschenk, nicht zu kaufen und nicht zu vervielfältigen
+    { id: 'trophy_bestdad', name: 'Best Dad Ever – Award 2026', cat: 'prop', bday: 2026, lvl: 1, price: 0, w: 104, sink: 4, trophy: 7, text: true,
+      info: 'Die goldene Statue für den besten Papa der Welt – mit euch beiden drauf. Zum Geburtstag 2026. Gibt es genau einmal.' },
+    { id: 'mhreplica', name: 'MH Replica', cat: 'prop', bday: 2026, lvl: 1, price: 0, w: 200, sink: 5, size: [0.5, 2.0],
+      info: 'Ein rotes Rennmotorrad mit Halbschale und Zweizylinder. Abgetaucht und trotzdem bereit für die nächste Runde.' },
+    { id: 'derrote', name: 'Der Rote', cat: 'prop', bday: 2026, lvl: 1, price: 0, w: 230, sink: 7, size: [0.5, 1.8], hide: [0, 0.32], text: true,
+      info: 'Ein roter Sportwagen, versunken im Sand – Kennzeichen GZ FM 360. Jetzt mit Seepocken, Seestern und Fischen als Beifahrer.' },
+    { id: 'bohrmaschine', name: 'Versunkene Bohrmaschine', cat: 'prop', bday: 2026, lvl: 1, price: 0, w: 100, sink: 5, size: [0.6, 2.0],
+      info: 'Ein Akkuschrauber in Türkisblau, bewachsen mit Seetang und Seepocken. Bohrt jetzt Löcher ins Wasser.' },
+    { id: 'notinyhats', name: 'Schild „No tiny hats“', cat: 'prop', bday: 2026, lvl: 1, price: 0, w: 110, sink: 6, text: true,
+      info: 'Hier gilt: keine kleinen Hüte. Punkt.' }
   ];
   AA.DECO_BY = {};
   AA.DECO.forEach(function (d) { AA.DECO_BY[d.id] = d; });
@@ -1398,13 +1414,13 @@
     { id: 'deep', name: 'Tiefsee-Entdecker', ico: '🌌', pearls: 15, info: 'Alle Tiefsee-Tiere', list: function () { return AA.BIOTOPE_BY.deep.fish; } },
     { id: 'krka', name: 'Krka-Ranger', ico: '💦', pearls: 10, info: 'Alle Tiere des Krka-Flusses', list: function () { return AA.BIOTOPE_BY.krka.fish; } },
     { id: 'adria', name: 'Adria-Taucher', ico: '🏖️', pearls: 12, info: 'Alle Tiere der Adria-Küste', list: function () { return AA.BIOTOPE_BY.adria.fish; } },
-    { id: 'special', name: 'Tierfreund', ico: '⭐', pearls: 20, info: 'Alle besonderen Tiere (Perlen-Tiere, ohne Saison-Tiere)', list: function () { return AA.FISH.filter(function (f) { return f.special && !f.season; }).map(function (f) { return f.id; }); } },      // Runde 19: Saison-Tiere (Rentier, Eisbär) zählen nicht
+    { id: 'special', name: 'Tierfreund', ico: '⭐', pearls: 20, info: 'Alle besonderen Tiere (Perlen-Tiere, ohne Saison-Tiere)', list: function () { return AA.FISH.filter(function (f) { return f.special && !f.season && !f.bday; }).map(function (f) { return f.id; }); } },      // Runde 19: Saison-Tiere (Rentier, Eisbär) zählen nicht
     { id: 'schools', name: 'Schwarm-Dirigent', ico: '🐟', pearls: 10, info: 'Alle Schwarmfische', list: function () { return AA.SCHOOL.species; } },
     { id: 'hybrid', name: 'Hybrid-Pionier', ico: '🧬', pearls: 30, info: 'Alle Hybride gezüchtet', list: function () { return AA.HYBRIDS.map(function (h) { return h.id; }); } },
-    { id: 'fresh', name: 'Süßwasser-Profi', ico: '🌿', pearls: 25, info: 'Alle Süßwasser-Arten (ohne Hybride und Saison-Tiere)', list: function () { return AA.FISH.filter(function (f) { return !f.hybrid && !f.season && f.water === 'fresh'; }).map(function (f) { return f.id; }); } },
-    { id: 'salt', name: 'Meeres-Profi', ico: '🌊', pearls: 25, info: 'Alle Meerwasser-Arten (ohne Hybride und Saison-Tiere)', list: function () { return AA.FISH.filter(function (f) { return !f.hybrid && !f.season && (f.water || 'salt') === 'salt'; }).map(function (f) { return f.id; }); } },
+    { id: 'fresh', name: 'Süßwasser-Profi', ico: '🌿', pearls: 25, info: 'Alle Süßwasser-Arten (ohne Hybride und Saison-Tiere)', list: function () { return AA.FISH.filter(function (f) { return !f.hybrid && !f.season && !f.bday && f.water === 'fresh'; }).map(function (f) { return f.id; }); } },
+    { id: 'salt', name: 'Meeres-Profi', ico: '🌊', pearls: 25, info: 'Alle Meerwasser-Arten (ohne Hybride und Saison-Tiere)', list: function () { return AA.FISH.filter(function (f) { return !f.hybrid && !f.season && !f.bday && (f.water || 'salt') === 'salt'; }).map(function (f) { return f.id; }); } },
     { id: 'colors', name: 'Farb-Fanatiker', ico: '🌈', pearls: 30, info: '10 Arten mit allen Farbvarianten', sets: 10 },
-    { id: 'all', name: 'Fisch-Enzyklopädie', ico: '📚', pearls: 60, info: 'Jede Art im Sammelbuch (ohne Saison-Tiere)', list: function () { return AA.FISH.filter(function (f) { return !f.season; }).map(function (f) { return f.id; }); } }
+    { id: 'all', name: 'Fisch-Enzyklopädie', ico: '📚', pearls: 60, info: 'Jede Art im Sammelbuch (ohne Saison-Tiere)', list: function () { return AA.FISH.filter(function (f) { return !f.season && !f.bday; }).map(function (f) { return f.id; }); } }
   ];
   AA.BIOTOPE_BY = {}; AA.BIOTOPES.forEach(function (b) { AA.BIOTOPE_BY[b.id] = b; });
 
