@@ -31,7 +31,7 @@
     if (!def || !Array.isArray(s.tanks)) return;
     let best = null, room = -1e9;
     s.tanks.forEach(function (t, i) {
-      if (!t || !Array.isArray(t.fish) || !AA.SIZES[t.size] && !t.ocean && !t.deep || !AA.livesIn(def, t)) return;
+      if (!t || !Array.isArray(t.fish) || !AA.SIZES[t.size] && !t.ocean && !t.deep && !t.prehist || !AA.livesIn(def, t)) return;
       const free = AA.cap(t) - t.fish.length - (Array.isArray(t.eggs) ? t.eggs.length : 0) + (i === s.active ? 0.5 : 0);
       if (free > room) { room = free; best = t; }
     });

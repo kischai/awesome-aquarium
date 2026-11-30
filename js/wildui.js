@@ -19,6 +19,7 @@
     if (f.glow) a.push(['✨ Leuchtet', 'Leuchtet im Dunkeln: nachts und im Tiefsee-Becken.']);
     if (f.ocean) a.push(['🦈 Meeresbecken', 'Meeresriese: lebt nur im Meeresbecken.']);
     else if (f.deep === 1) a.push(['🌌 Tiefsee', 'Tiefsee-Tier: lebt nur im Tiefsee-Becken.']);
+    else if (f.prehist) a.push(['🦕 Urzeit-Becken', 'Urzeit-Tier: lebt nur im Urzeit-Becken (ab Level ' + AA.PREHIST.lvl + ', Shop → Aquarien).']);      // Runde 23f
     else if (f.big) a.push(['📐 Großes Becken', 'Braucht Platz: erst ab ' + big() + ' Gallonen oder im Meeresbecken.']);
     if (f.deep === 2) a.push(['🌌 Auch Tiefsee', 'Darf auch ins Tiefsee-Becken.']);
     /* Runde 20e: Afrika */
@@ -38,7 +39,7 @@
   UI.wildTags = function (f) { return traits(f).map(function (x) { return '<span class="tag-wild" title="' + esc(x[1]) + '">' + x[0] + '</span>'; }).join(''); };
   /* Marken auf der Fisch-Karte (js/lifeui.js ruft das mit seiner chip-Funktion auf) */
   UI.wildChips = function (d, def, t, chip) {
-    traits(def).forEach(function (x) { if (x[0].indexOf('Meeresbecken') < 0 && x[0].indexOf('Tiefsee') < 0 && x[0].indexOf('Großes Becken') < 0) chip(x[0], esc(x[1]), def.algae && x[0].indexOf('Algen') > 0 ? 'ok' : ''); });
+    traits(def).forEach(function (x) { if (x[0].indexOf('Meeresbecken') < 0 && x[0].indexOf('Tiefsee') < 0 && x[0].indexOf('Urzeit-Becken') < 0 && x[0].indexOf('Großes Becken') < 0) chip(x[0], esc(x[1]), def.algae && x[0].indexOf('Algen') > 0 ? 'ok' : ''); });
   };
 
   /* Krabbler-Reiter: was die Fische zum Sauberhalten beitragen */
@@ -58,7 +59,20 @@
       'Mit hinein dürfen ' + also.map(function (f) { return esc(f.name); }).join(', ') + '. Alle anderen bleiben draußen: zu dunkel, zu kalt. ' +
       'Bis zu ' + D.max + ' Tiefsee-Becken, ab Level ' + AA.TANKS50.lvl + ' so viele du willst (je ' + fmt(AA.TANKS50.deep) + ' Münzen, bis ' + AA.TANKS50.max + ' Becken insgesamt).</div>' +
       (st === 'max' ? '<button class="buy active" disabled>✓ ' + AA.TANKS50.max + ' Becken – mehr geht nicht</button>' : (st === 'level' ? '<button class="buy locked" disabled>🔒 Ab Level ' + nx.lvl + '</button>' :
-        '<button class="buy' + (st === 'coins' ? ' poor' : '') + '" data-act="buydeep"' + (st === 'coins' ? ' disabled' : '') + '>🌌 ' + num + 'Tiefsee-Becken · ' + coin() + ' ' + fmt(nx.price) + '</button>')) + '</div>';
+        '<button class="buy' + (st === 'coins' ? ' poor' : '') + '" data-act="buydeep"' + (st === 'coins' ? ' disabled' : '') + '>🌌 ' + num + 'Tiefsee-Becken · ' + coin() + ' ' + fmt(nx.price) + '</button>')) + '</div>' +
+      (UI.prehistTankCard ? UI.prehistTankCard() : '');
+  };
+
+  /* ================= Shop → Aquarien: Urzeit-Becken (Runde 23f) ================= */
+  UI.prehistTankCard = function () {
+    const st = AA.prehistStatus(), P = AA.PREHIST, nx = AA.prehistNext(), n = AA.prehistCount(), num = n >= 2 ? (n + 1) + '. ' : (n ? 'Zweites ' : '');
+    const only = AA.FISH.filter(function (f) { return f.prehist && !f.hybrid; }).sort(function (a, b) { return a.lvl - b.lvl; });
+    return '<div class="card wide prehistcard"><div class="pic emoji">🦕</div><div class="nm">' + num + 'Urzeit-Becken <small class="tagline">zurück in die Zeit der Saurier' + (n ? ' · du hast ' + n : '') + '</small></div>' +
+      '<div class="info">Ein riesiges Meerwasser-Becken für ' + P.cap + ' Bewohner, mit Vulkan, Farnen und Ammoniten im Hintergrund (die Kulisse „Urzeit-Meer“ ist dabei). Nur hier leben die ' + only.length +
+      ' Urzeit-Tiere – vom ' + esc(only[0].name) + ' bis zum ' + esc(only[only.length - 1].name) + ' – und der Trilobit krabbelt über den Grund. Alle anderen bleiben draußen. ' +
+      'Jedes weitere Urzeit-Becken kostet ebenfalls ' + fmt(AA.TANKS50.prehist) + ' Münzen (bis ' + AA.TANKS50.max + ' Becken insgesamt).</div>' +
+      (st === 'max' ? '<button class="buy active" disabled>✓ ' + AA.TANKS50.max + ' Becken – mehr geht nicht</button>' : (st === 'level' ? '<button class="buy locked" disabled>🔒 Ab Level ' + nx.lvl + '</button>' :
+        '<button class="buy' + (st === 'coins' ? ' poor' : '') + '" data-act="buyprehist"' + (st === 'coins' ? ' disabled' : '') + '>🦕 ' + num + 'Urzeit-Becken · ' + coin() + ' ' + fmt(nx.price) + '</button>')) + '</div>';
   };
 
   /* ================= Deko: Prestige ================= */
@@ -77,6 +91,12 @@
       const r = AA.buyDeep();
       if (r !== true) UI.fail(r);
       else { AA.audio.play('level'); AA.save(); UI.close(); UI.toast('🌌 Dein <b>Tiefsee-Becken</b> ist da. Licht aus – jetzt können die Leuchtfische einziehen.', 'big'); }
+      return true;
+    }
+    if (act === 'buyprehist') {      // Runde 23f
+      const r = AA.buyPrehist();
+      if (r !== true) UI.fail(r);
+      else { AA.audio.play('level'); AA.save(); UI.close(); UI.toast('🦕 Dein <b>Urzeit-Becken</b> ist da. Willkommen in der Zeit der Saurier – jetzt kann der Ammonit einziehen.', 'big'); }
       return true;
     }
     return false;

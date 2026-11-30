@@ -28,6 +28,25 @@
     return true;
   };
 
+  /* ---------- Urzeit-Becken (Runde 23f) ----------
+     Wie das Tiefsee-Becken: ein riesiges Meerwasser-Becken mit eigener Kulisse, nur für Urzeit-Tiere (prehist an der Art). Das erste ab
+     Level 56 für 50.000, jedes weitere ebenso teuer (AA.TANKS50.prehist) – bis 50 Becken insgesamt. */
+  AA.prehistCount = function () { return S().tanks.filter(function (t) { return t.prehist; }).length; };
+  AA.prehistNext = function () { const n = AA.prehistCount(), P = AA.PREHIST, T = AA.TANKS50; return n < P.max ? { n: n, lvl: P.lvls[n], price: P.prices[n] } : { n: n, lvl: P.lvl, price: T.prehist, extra: true }; };
+  AA.prehistStatus = function () { const s = S(), nx = AA.prehistNext(); return !AA.tankRoom() ? 'max' : (s.level < nx.lvl ? 'level' : (s.coins < nx.price ? 'coins' : 'ok')); };
+  AA.buyPrehist = function () {
+    const s = S(), st = AA.prehistStatus(), P = AA.PREHIST, nx = AA.prehistNext();
+    if (st !== 'ok') return st;
+    AA.addCoins(-nx.price);
+    const t = AA.newTank(s.tanks.length, 'salt');
+    t.prehist = true; t.size = AA.SIZES.length - 1; t.name = AA.wideName ? AA.wideName(P.name) : P.name;
+    if (AA.WALL_BY[P.wall]) { if (s.walls.indexOf(P.wall) < 0) s.walls.push(P.wall); t.wall = P.wall; }      // die Urzeit-Kulisse gehört zum Becken dazu
+    if (AA.FLOOR_BY[P.floor] && s.level >= AA.FLOOR_BY[P.floor].lvl) t.floor = P.floor;
+    s.tanks.push(t); s.active = s.tanks.length - 1;
+    AA.emit('tankChanged');
+    return true;
+  };
+
   /* ---------- Algenbremsen unter den Fischen ----------
      Jede Art mit `algae` bremst das Veralgen um ihren Anteil – einmal je Art, egal wie viele davon im Becken schwimmen. Verschiedene Arten
      multiplizieren sich (zwei Putzerfisch-Arten: 0,9 × 0,9 = 19 % weniger). Das kommt zur Putzkolonne der Krabbler dazu. */

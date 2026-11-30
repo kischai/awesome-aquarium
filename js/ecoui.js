@@ -45,8 +45,8 @@
   }
   AA.wallDark = function (w) { const L = (lum(w.cols[0]) + lum(w.cols[3])) / 2; return 1.05 / (L + 0.05) > (L + 0.05) / 0.08; };
   /* Runde 23c: bis zu 50 Becken – Filter nach Sorte und „braucht dich“/„Brut“, Mini-Vorschau (die häufigsten Arten), kompakte Schildchen ab 13 Becken */
-  const TFILTER = [['all', 'Alle', null], ['salt', '🌊 Meer', function (t) { return t.water === 'salt' && !t.ocean && !t.deep; }], ['fresh', '🌿 Süß', function (t) { return t.water === 'fresh'; }],
-    ['ocean', '🦈 Meeresbecken', function (t) { return !!t.ocean; }], ['deep', '🌌 Tiefsee', function (t) { return !!t.deep; }],
+  const TFILTER = [['all', 'Alle', null], ['salt', '🌊 Meer', function (t) { return t.water === 'salt' && !t.ocean && !t.deep && !t.prehist; }], ['fresh', '🌿 Süß', function (t) { return t.water === 'fresh'; }],
+    ['ocean', '🦈 Meeresbecken', function (t) { return !!t.ocean; }], ['deep', '🌌 Tiefsee', function (t) { return !!t.deep; }], ['prehist', '🦕 Urzeit', function (t) { return !!t.prehist; }],
     ['need', '⚠️ Braucht dich', function (t, st) { return st.level >= 2; }], ['brood', '🐣 Brut', function (t, st) { return st.eggs > 0; }]];
   UI.tankFilter = 'all';
   function preview(t) {

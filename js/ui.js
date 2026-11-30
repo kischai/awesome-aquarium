@@ -7,7 +7,7 @@
   const PEARL = '<span class="pearl" title="Perlen"></span>';
   const ERR = { locked: 'Gibt es nicht zu kaufen – nur zu verdienen (Sammelbuch → 🗺️ Themen-Sets).', season: 'Gibt es nur in der Weihnachtszeit (bis 6. Januar).', coins: 'Nicht genug Münzen.', pearls: 'Nicht genug Perlen.', full: 'Das Becken ist voll.', level: 'Dafür brauchst du ein höheres Level.', max: 'Mehr geht nicht.',
     unknown: 'Das gibt es nicht.', water: 'Das passt nicht zum Wasser in diesem Becken.', decofull: 'In dieses Becken passt keine Deko mehr.', nofish: 'Kein passender Fisch da (erwachsen, gesund, Klasse/Farbe wie gewünscht).', crawlfull: 'Mehr Krabbler passen nicht in dieses Becken.', owned: 'Die hast du schon.',
-    ocean: 'Diese Art lebt nur im Meeresbecken.', deep: 'Diese Art lebt nur im Tiefsee-Becken.', nodeep: 'Ins Tiefsee-Becken dürfen nur Tiefsee-Tiere.', big: 'Diese Art braucht das größte Becken (125 Gallonen) oder das Meeresbecken.' };
+    ocean: 'Diese Art lebt nur im Meeresbecken.', deep: 'Diese Art lebt nur im Tiefsee-Becken.', nodeep: 'Ins Tiefsee-Becken dürfen nur Tiefsee-Tiere.', prehist: 'Diese Art lebt nur im Urzeit-Becken.', noprehist: 'Ins Urzeit-Becken dürfen nur Urzeit-Tiere.', big: 'Diese Art braucht das größte Becken (125 Gallonen) oder das Meeresbecken.' };
   function real(sec) { return sec / AA.speed(); }       // Spiel-Sekunden -> echte Sekunden beim aktuellen Tempo
 
   /* ---------- Toasts ---------- */
@@ -180,7 +180,7 @@
     else way = 'Ein ' + W.name + '-Becken gibt es im Reiter <button class="lnk" data-act="tab" data-id="tank">🏠 Aquarien</button>.';
     return '<div class="sec other">' + W.ico + ' <b>' + W.name + '-' + what + '</b> – leben nur im ' + W.name + '-Becken. ' + way + '</div>';
   }
-  const LOCK = { ocean: '🦈 Nur Meeresbecken', deep: '🌌 Nur Tiefsee-Becken', nodeep: '🌌 Kein Tiefsee-Tier', big: '📐 Nur großes Becken' };
+  const LOCK = { ocean: '🦈 Nur Meeresbecken', deep: '🌌 Nur Tiefsee-Becken', nodeep: '🌌 Kein Tiefsee-Tier', prehist: '🦕 Nur Urzeit-Becken', noprehist: '🦕 Kein Urzeit-Tier', big: '📐 Nur großes Becken' };
   function fishCard(f) {                               // Runde 18: eigene Funktion – auch der Reiter „Weihnachten“ baut damit seine Karten
       const s = AA.state, t = AA.tank(), full = AA.count(t) >= AA.cap(t), W = AA.WATER;
       const locked = s.level < f.lvl, w = AA.waterOf(f), why = AA.whyNot(f, t), wrong = !!why;
@@ -205,12 +205,14 @@
     const goTo = function (test, hint) { const i = s.tanks.findIndex(test); return i >= 0 ? ' <button class="lnk" data-act="gotankstore" data-id="' + i + '">→ zu „' + esc(s.tanks[i].name) + '“ wechseln</button>' : ' ' + hint; };
     const toTanks = 'Gibt es im Reiter <button class="lnk" data-act="tab" data-id="tank">🏠 Aquarien</button>.';
     const GROUPS = [
-      ['big', '📐 <b>Bodenhaie</b> – brauchen Platz: erst ab ' + AA.SIZES[AA.BIG_SIZE].gal + ' Gallonen oder im Meeresbecken.', function () { return goTo(function (tk) { return tk !== t && tk.water === 'salt' && !tk.deep && (tk.ocean || tk.size >= AA.BIG_SIZE); }, 'Vergrößern kannst du im Reiter <button class="lnk" data-act="tab" data-id="tank">🏠 Aquarien</button>.'); }],
+      ['big', '📐 <b>Bodenhaie</b> – brauchen Platz: erst ab ' + AA.SIZES[AA.BIG_SIZE].gal + ' Gallonen oder im Meeresbecken.', function () { return goTo(function (tk) { return tk !== t && tk.water === 'salt' && !tk.deep && !tk.prehist && (tk.ocean || tk.size >= AA.BIG_SIZE); }, 'Vergrößern kannst du im Reiter <button class="lnk" data-act="tab" data-id="tank">🏠 Aquarien</button>.'); }],
       ['ocean', '🦈 <b>Meeresriesen</b> – leben nur im Meeresbecken.', function () { return goTo(function (tk) { return tk.ocean; }, toTanks); }],
       ['deep', '🌌 <b>Tiefsee-Tiere</b> – leben nur im stockdunklen Tiefsee-Becken.', function () { return goTo(function (tk) { return tk.deep; }, toTanks); }],
-      ['nodeep', '🌊 <b>Keine Tiefsee-Tiere</b> – denen ist es hier unten zu dunkel und zu kalt.', function () { return goTo(function (tk) { return tk.water === 'salt' && !tk.deep; }, ''); }]
+      ['nodeep', '🌊 <b>Keine Tiefsee-Tiere</b> – denen ist es hier unten zu dunkel und zu kalt.', function () { return goTo(function (tk) { return tk.water === 'salt' && !tk.deep && !tk.prehist; }, ''); }],
+      ['prehist', '🦕 <b>Urzeit-Tiere</b> – leben nur im Urzeit-Becken.', function () { return goTo(function (tk) { return tk.prehist; }, toTanks); }],      // Runde 23f
+      ['noprehist', '🌊 <b>Keine Urzeit-Tiere</b> – die gehören in ein anderes Becken, hier schwimmt nur die Urzeit.', function () { return goTo(function (tk) { return tk.water === 'salt' && !tk.deep && !tk.prehist; }, ''); }]
     ];
-    let h = '<div class="sec">' + AA.tankIco(t) + ' „' + esc(t.name) + '“ ist ' + (t.deep ? 'das <b>Tiefsee-Becken</b>' : (t.ocean ? 'das <b>Meeresbecken</b>' : 'ein <b>' + W[t.water].name + '-Becken</b>')) + ' (' + AA.count(t) + ' von ' + AA.cap(t) + ' Bewohnern). Fische kommen als hungrige Babys. Frosch, Hamster, Otter & Co. für Perlen: <button class="lnk" data-act="tab" data-id="special">⭐ Specials</button></div>' +
+    let h = '<div class="sec">' + AA.tankIco(t) + ' „' + esc(t.name) + '“ ist ' + (t.deep ? 'das <b>Tiefsee-Becken</b>' : (t.ocean ? 'das <b>Meeresbecken</b>' : (t.prehist ? 'das <b>Urzeit-Becken</b>' : 'ein <b>' + W[t.water].name + '-Becken</b>'))) + ' (' + AA.count(t) + ' von ' + AA.cap(t) + ' Bewohnern). Fische kommen als hungrige Babys. Frosch, Hamster, Otter & Co. für Perlen: <button class="lnk" data-act="tab" data-id="special">⭐ Specials</button></div>' +
       (UI.fishOfDaySec ? UI.fishOfDaySec() : '') + mine.map(card).join('');
     GROUPS.forEach(function (g) {
       const l = base.filter(function (f) { return fits(f) && AA.whyNot(f, t) === g[0]; });
@@ -277,7 +279,7 @@
         '<div class="pic deco">' + tpic('deco/' + d.id) + '</div>' +
         '<div class="nm">' + esc(d.name) + '</div><div class="info">' + esc(d.info || '') + '</div>' +
         '<div class="stats"><span title="' + AA.WATER[w].name + '">' + AA.WATER[w].ico + '</span>' + tags + (UI.themeTag ? UI.themeTag(d.id) : '') + '</div>' +
-        buyBtn('buydeco', d.id, d.price, locked, d.lvl, wrong ? AA.WATER[w].ico + ' ' + AA.WATER[w].only : (full ? 'Becken voll' : '')) + '</div>';
+        buyBtn('buydeco', d.id, d.price, locked, d.lvl, wrong ? (LOCK[AA.whyNot(d, t)] || AA.WATER[w].ico + ' ' + AA.WATER[w].only) : (full ? 'Becken voll' : ''))      // Runde 23f: Tiefsee-/Urzeit-Krabbler sagen, wohin sie gehören + '</div>';
   }
   function lookCards() {
     const s = AA.state, t = AA.tank();
@@ -317,6 +319,7 @@
     let h = '<div class="card wide"><div class="pic emoji">📐</div><div class="nm">' + esc(t.name) + ' vergrößern <button class="mini" data-act="renametank" title="Becken umbenennen">✏️</button></div>';
     if (t.ocean) h += '<div class="info">Das Meeresbecken ist von Anfang an riesig: Platz für ' + AA.cap(t) + ' Bewohner.</div><button class="buy active" disabled>✓ Maximal</button>';
     else if (t.deep) h += '<div class="info">Das Tiefsee-Becken ist von Anfang an riesig: Platz für ' + AA.cap(t) + ' Bewohner.</div><button class="buy active" disabled>✓ Maximal</button>';
+    else if (t.prehist) h += '<div class="info">Das Urzeit-Becken ist von Anfang an riesig: Platz für ' + AA.cap(t) + ' Bewohner.</div><button class="buy active" disabled>✓ Maximal</button>';      // Runde 23f
     else if (t.size < AA.SIZES.length - 1) {
       const nx = AA.SIZES[t.size + 1], rq = AA.tankReqFor(s.active, t.size + 1);
       h += '<div class="info">Jetzt: ' + cur.gal + ' Gallonen für ' + cur.cap + ' Bewohner. Nächste Stufe: ' + nx.gal + ' Gallonen für <b>' + nx.cap + ' Bewohner</b> – das Becken wird dabei sichtbar größer, Fische und Deko haben mehr Platz.</div>' + buyBtn('upgradetank', '', rq.price, s.level < rq.lvl, rq.lvl);
@@ -353,7 +356,7 @@
       return h;
     }
     s.tanks.forEach(function (tk, i) {
-      h += '<div class="card wide"><div class="pic emoji">' + AA.tankIco(tk) + '</div><div class="nm">' + esc(tk.name) + ' <small class="tagline">' + (tk.ocean ? 'Meeresbecken' : (tk.deep ? 'Tiefsee-Becken' : AA.WATER[tk.water].name)) + (tk.role && AA.ROLES[tk.role] ? ' · ' + AA.ROLES[tk.role].ico + ' ' + AA.ROLES[tk.role].name : '') + '</small></div>' +
+      h += '<div class="card wide"><div class="pic emoji">' + AA.tankIco(tk) + '</div><div class="nm">' + esc(tk.name) + ' <small class="tagline">' + (AA.tankKind(tk) || AA.WATER[tk.water].name) + (tk.role && AA.ROLES[tk.role] ? ' · ' + AA.ROLES[tk.role].ico + ' ' + AA.ROLES[tk.role].name : '') + '</small></div>' +
         '<div class="info">' + AA.count(tk) + ' / ' + AA.cap(tk) + ' Bewohner · satt ' + Math.round(AA.fedAvg(tk) * 100) + ' % · sauber ' + Math.round((1 - tk.dirt) * 100) + ' %' + (tk.feeder > 0 ? ' · ⏲️ Automat' : '') + '</div>' +
         (i === s.active ? '<button class="buy active" disabled>✓ Du bist hier</button>' : '<button class="buy use" data-act="gotank" data-id="' + i + '">Ansehen</button>') + '</div>';
     });
@@ -883,7 +886,7 @@
     inp.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') inp.blur(); if (e.key === 'Escape') { inp.value = f.d.name; inp.blur(); } });
   }
   function tankChooser(kind) {
-    const s = AA.state, WHY = { ocean: ' – nur Meeresbecken', deep: ' – nur Tiefsee-Becken', nodeep: ' – kein Tiefsee-Tier', big: ' – braucht das große Becken' };
+    const s = AA.state, WHY = { ocean: ' – nur Meeresbecken', deep: ' – nur Tiefsee-Becken', nodeep: ' – kein Tiefsee-Tier', prehist: ' – nur Urzeit-Becken', noprehist: ' – kein Urzeit-Tier', big: ' – braucht das große Becken' };
     const rows = s.tanks.map(function (tk, i) {
       if (i === s.active) return '';
       const wrong = kind === 'fish' ? !AA.livesIn(AA.FISH_BY[V.sel.d.sp], tk) : !AA.decoFits(AA.DECO_BY[V.selDeco.type], tk);

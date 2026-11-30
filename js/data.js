@@ -62,21 +62,26 @@
   AA.waterOf = function (def) { return (def && def.water) || 'salt'; };
   /* Darf diese Art / dieser Krabbler in das Becken? AA.whyNot nennt den Grund, wenn nicht:
        'ocean' = Meeresriese, nur Meeresbecken · 'deep' = Tiefsee-Tier, nur Tiefsee-Becken · 'nodeep' = kein Tiefsee-Tier (ins Tiefsee-Becken dürfen nur die)
+       'prehist' = Urzeit-Tier, nur Urzeit-Becken · 'noprehist' = kein Urzeit-Tier (ins Urzeit-Becken dürfen nur die – Runde 23f)
        'big' = braucht das große Becken (125 Gallonen) oder das Meeresbecken · 'water' = falsches Wasser.  Krabbler sind nur ans Wasser gebunden. */
   AA.whyNot = function (def, t) {
     if (!def.crawl) {
       if (def.ocean && !t.ocean) return 'ocean';
       if (def.deep === 1 && !t.deep) return 'deep';
+      if (def.prehist && !t.prehist) return 'prehist';
       if (t.deep && !def.deep) return 'nodeep';
+      if (t.prehist && !def.prehist) return 'noprehist';
       if (def.big && !t.ocean && t.size < AA.BIG_SIZE) return 'big';
     }
     else if (def.deep === 1 && !t.deep) return 'deep';                // Tiefsee-Krabbler (Runde 10): nur ins Tiefsee-Becken
+    else if (def.prehist && !t.prehist) return 'prehist';             // Runde 23f: der Trilobit krabbelt nur im Urzeit-Becken
     const w = AA.waterOf(def);
     return w === 'both' || w === t.water ? null : 'water';
   };
   AA.livesIn = function (def, t) { return !AA.whyNot(def, t); };
-  AA.wide = function (t) { return !!(t.ocean || t.deep); };      // Meeres- und Tiefsee-Becken: füllen den ganzen Bildschirm, feste Größe
-  AA.tankIco = function (t) { return t.ocean ? '🦈' : (t.deep ? '🌌' : AA.WATER[t.water].ico); };
+  AA.wide = function (t) { return !!(t.ocean || t.deep || t.prehist); };      // Meeres-, Tiefsee- und Urzeit-Becken: füllen den ganzen Bildschirm, feste Größe
+  AA.tankIco = function (t) { return t.ocean ? '🦈' : (t.deep ? '🌌' : (t.prehist ? '🦕' : AA.WATER[t.water].ico)); };
+  AA.tankKind = function (t) { return t.ocean ? 'Meeresbecken' : (t.deep ? 'Tiefsee-Becken' : (t.prehist ? 'Urzeit-Becken' : '')); };      // Runde 23f
   AA.FRESH_TANK = { price: [150, 200, 300, 400], lvl: [4, 6, 9, 12] };      // die Stufen 150/175 Gallonen rechnet AA.tankReq (Runde 20f)
 
   /* ---------- Fische ----------
@@ -484,7 +489,39 @@
     /* Runde 23p: Geburtstags-Paket (29.11.2026) – bday = gibt es nur als Sonder-Geschenk aus der Wolke (js/extrasui.js AA.SPECIAL), nie im Shop,
        nicht in Aufträgen, Geschenken, Sammel-Titeln oder Level-Hinweisen; im Sammelbuch nur, wer ihn hat */
     { id: 'mondriandiscus', name: 'Mondrian-Diskus', bday: 2026, ultra: true, sterile: true, fixedValue: 100000, water: 'both', lvl: 1, price: 0, sell: 100000, hours: 6, len: 112, speed: 30, egg: '#ffd21f',
-      info: 'Ultra selten: ein Diskus wie ein Gemälde – Rot, Gelb, Blau und Weiß in schwarzen Rahmen. Ein Geburtstagsgeschenk, das es nur einmal gibt. Lässt sich nicht züchten und ist 100.000 Münzen wert.' }
+      info: 'Ultra selten: ein Diskus wie ein Gemälde – Rot, Gelb, Blau und Weiß in schwarzen Rahmen. Ein Geburtstagsgeschenk, das es nur einmal gibt. Lässt sich nicht züchten und ist 100.000 Münzen wert.' },
+    /* ---------- Runde 23f (30.11.2026): Riesen und Urzeit für Level 51–65 – auf jedem Level genau ein neues Tier (Bilder: ♂ Konzept 28.11.,
+       Babys neu gemalt, ♀ = ♂ + Wimpern). prehist = Urzeit-Tier: lebt nur im Urzeit-Becken (AA.PREHIST, ab Level 56). ---------- */
+    { id: 'orca', name: 'Orca', ocean: true, lvl: 51, price: 6000, sell: 6750, hours: 104, len: 360, speed: 50, egg: '#1d1f26', hab: 'open',
+      info: 'Der Schwertwal: schwarz-weiß, blitzgescheit und der schnellste Riese im Meer. Lebt in Familien – und hier im Meeresbecken.' },
+    { id: 'belugawhale', name: 'Beluga-Wal', ocean: true, lvl: 52, price: 6600, sell: 7430, hours: 108, len: 300, speed: 32, egg: '#e8eef2', hab: 'open',
+      info: 'Der weiße Wal mit der Knautsch-Stirn. Er pfeift und zwitschert so viel, dass man ihn „Kanarienvogel der Meere“ nennt.' },
+    { id: 'narwhal', name: 'Narwal', ocean: true, lvl: 53, price: 7300, sell: 8210, hours: 112, len: 340, speed: 34, egg: '#9aa4ae', hab: 'open',
+      info: 'Das Einhorn der Meere: Der Stoßzahn ist ein Zahn, der bis zu drei Meter lang wird – und voller Nerven steckt.' },
+    { id: 'goblinshark', name: 'Koboldhai', deep: 1, lvl: 54, price: 8000, sell: 9000, hours: 118, len: 280, speed: 26, egg: '#d8a8b4', glow: '#ffb6cf',
+      info: 'Ein rosa Hai mit Schaufel-Nase aus 1000 Metern Tiefe. Beim Zubeißen schießt sein Kiefer nach vorn – zum Glück nur beim Futter.' },
+    { id: 'spermwhale', name: 'Pottwal', ocean: true, lvl: 55, price: 9800, sell: 11000, hours: 130, len: 420, speed: 26, egg: '#4a4e5c', hab: 'open',
+      info: 'Der Riese mit dem Kasten-Kopf taucht 2000 Meter tief und hat das größte Gehirn der Welt. Moby Dick war einer.' },
+    { id: 'ammonoid', name: 'Ammonit', prehist: true, lvl: 56, price: 10500, sell: 11800, hours: 120, len: 150, speed: 16, egg: '#ff9a3c',
+      info: 'Ein Tintenfisch im Schneckenhaus – vor 66 Millionen Jahren überall im Meer. Seine Schalen findet man heute als Versteinerung.' },
+    { id: 'dunkleosteus', name: 'Dunkleosteus', prehist: true, lvl: 57, price: 11500, sell: 12900, hours: 124, len: 330, speed: 30, egg: '#9a5a32',
+      info: 'Ein Panzerfisch aus der Urzeit: Statt Zähnen hatte er scharfe Knochenplatten im Maul – einer der stärksten Bisse aller Zeiten.' },
+    { id: 'seascorpion', name: 'Seeskorpion', prehist: true, lvl: 58, price: 12700, sell: 14300, hours: 116, len: 200, speed: 20, egg: '#8a7a3a', hab: 'bottom',
+      info: 'Ein Riesen-Krebstier der Urzeit, so lang wie ein Mensch. Krabbelt über den Grund und paddelt mit zwei Ruder-Beinen.' },
+    { id: 'anomalocaris', name: 'Anomalocaris', prehist: true, lvl: 59, price: 14000, sell: 15700, hours: 120, len: 220, speed: 24, egg: '#ff6a6a',
+      info: 'Das erste Raubtier der Welt, vor über 500 Millionen Jahren: Glupschaugen auf Stielen, Greifarme vorn und Flossen-Lappen an den Seiten.' },
+    { id: 'ichthyosaur', name: 'Ichthyosaurus', prehist: true, lvl: 60, price: 15500, sell: 17400, hours: 132, len: 320, speed: 52, egg: '#6a86a8', hab: 'open',
+      info: 'Ein Fisch-Saurier: sah aus wie ein Delfin, war aber ein Reptil – mit Augen so groß wie Teller.' },
+    { id: 'archelon', name: 'Archelon', prehist: true, lvl: 61, price: 17000, sell: 19100, hours: 136, len: 300, speed: 20, egg: '#7a5a46',
+      info: 'Die größte Meeresschildkröte aller Zeiten – so groß wie ein Auto. Ihr Panzer war aus Leder, nicht aus Horn.' },
+    { id: 'plesiosaur', name: 'Plesiosaurus', prehist: true, lvl: 62, price: 19000, sell: 21400, hours: 140, len: 380, speed: 28, egg: '#2ad0a8', hab: 'open',
+      info: 'Langer Hals, vier Flossen, kleiner Kopf: Wer an das Ungeheuer von Loch Ness denkt, denkt an ihn.' },
+    { id: 'xiphactinus', name: 'Xiphactinus', prehist: true, lvl: 63, price: 21000, sell: 23600, hours: 140, len: 330, speed: 46, egg: '#8a9ab8',
+      info: 'Der Bulldoggen-Fisch: sechs Meter lang, mit Reißzähnen im Unterbiss. Man hat einen gefunden, der einen ganzen Fisch verschluckt hatte.' },
+    { id: 'mosasaur', name: 'Mosasaurus', prehist: true, lvl: 64, price: 23500, sell: 26400, hours: 144, len: 420, speed: 40, egg: '#6a8a7a', hab: 'open',
+      info: 'Eine Riesen-Echse mit Flossen und der Herrscher der Kreidezeit-Meere – bis zu 17 Meter lang.' },
+    { id: 'megalodon', name: 'Megalodon', prehist: true, lvl: 65, price: 30000, sell: 33800, hours: 150, len: 460, speed: 44, egg: '#4a5668', hab: 'open',
+      info: 'Der Boss der Urzeit: ein Hai, dreimal so lang wie der Weiße Hai, mit Zähnen so groß wie eine Hand.' }
   ];
   /* ---------- Runde 8: Hybride – nur durch Kreuzen zweier verwandter Arten (AA.startCross, js/life.js), nicht im Shop, unfruchtbar.
      Werte aus den Eltern: Level = höheres Eltern-Level + 2, Verkauf = (beide Verkaufspreise) × 1,6, Wachstum = Mittel × 1,1 … ---------- */
@@ -824,6 +861,8 @@
     { id: 'crayfish_blue', name: 'Blauer Floridakrebs', cat: 'critter', lvl: 17, price: 96, w: 104, sink: 2, job: 'food', crawl: ['walk', 12], legs: 'crayfish_blue', eats: true, water: 'fresh', info: 'Knallblau und neugierig. Frisst alles, was zu Boden sinkt.' },
     { id: 'isopod', name: 'Riesenassel', cat: 'critter', lvl: 37, price: 160, w: 100, sink: 2, job: 'food', crawl: ['walk', 9], legs: 'isopod', eats: true, deep: 1, info: 'Ein Panzer-Staubsauger aus der Tiefsee. Nur fürs Tiefsee-Becken.' },
     { id: 'seapig', name: 'Seeschwein', cat: 'critter', lvl: 39, price: 175, w: 84, sink: 2, job: 'algae', clean: 0.07, crawl: ['walk', 6], legs: 'seapig', deep: 1, info: 'Eine Seegurke mit Beinchen. Grast den Boden ab. Nur fürs Tiefsee-Becken.' },
+    { id: 'trilobite', name: 'Trilobit', cat: 'critter', lvl: 56, price: 420, w: 110, sink: 2, job: 'food', crawl: ['walk', 8], legs: 'trilobite', eats: true, prehist: true,
+      info: 'Der Urzeit-Krabbler schlechthin: 300 Millionen Jahre lang wuselte er über den Meeresgrund. Frisst liegen gebliebenes Futter – nur im Urzeit-Becken.' },      // Runde 23f
     { id: 'yeticrab', name: 'Yetikrabbe', cat: 'critter', lvl: 41, price: 190, w: 80, sink: 2, job: 'food', crawl: ['crab', 18], legs: 'yeticrab', sym: true, eats: true, deep: 1, info: 'Haarige Arme wie ein Yeti. Lebt an heißen Quellen – nur im Tiefsee-Becken.' },
     /* ---------- Runde 12: zehn hohe Pflanzen (6 Süß-, 4 Meerwasser), drei Tange fürs Meeresbecken, Steckmuschel, Pokale ---------- */
     { id: 'ulva', name: 'Meersalat', cat: 'plant', lvl: 6, price: 26, w: 110, sink: 5, home: 'salt', sway: 0.08, size: [0.5, 2.2], info: 'Dünne, gewellte Blätter in Hellgrün – sieht wirklich aus wie Salat.' },
@@ -1115,6 +1154,7 @@
     { id: 'reef2', name: 'Buntes Korallenriff', pearls: 10, img: 'bg/reef2', gy: 0.67, home: 'salt', special: true, cols: ['#5beffd', '#41e8fd', '#43e3ee', '#5fd9da'], far: '#81abcd', ray: '255,255,235' },
     { id: 'olymp', name: 'Olymp', pearls: 12, img: 'bg/olymp', gy: 0.64, home: 'salt', special: true, cols: ['#d7e2aa', '#63d2ec', '#9ad6d8', '#4bb3e1'], far: '#a5cbcc', ray: '255,255,235' },
     { id: 'xmas', name: 'Weihnachten', pearls: 8, img: 'bg/xmas', gy: 0.62, special: true, cols: ['#7db7db', '#58a5de', '#55a1ec', '#2a79d9'], far: '#6aa1da', ray: '255,255,235' },
+    { id: 'urzeit', name: 'Urzeit-Meer', pearls: 12, img: 'bg/urzeit', gy: 0.55, home: 'salt', special: true, cols: ['#99d4ad', '#8cc7a9', '#3bc6c1', '#12afc1'], far: '#5cc4b6', ray: '255,240,200' },      // Runde 23f: gehört zum Urzeit-Becken dazu
     { id: 'xmasmarket', name: 'Weihnachtsmarkt', pearls: 0, advent: 17, img: 'bg/xmasmarket', gy: 0.62, special: true, cols: ['#7db7db', '#58a5de', '#55a1ec', '#2a79d9'], far: '#6aa1da', ray: '255,255,235' },      // Runde 23a: nur aus dem Adventskalender
     { id: 'vents', name: 'Tiefsee-Schlote', pearls: 7, img: 'bg/vents', gy: 0.56, home: 'salt', cols: ['#0256a6', '#043284', '#062b7d', '#0a236b'], far: '#253680', ray: '255,255,235' },
     { id: 'jungle', name: 'Amazonas-Dschungel', pearls: 6, img: 'bg/jungle', gy: 0.58, home: 'fresh', cols: ['#cddb34', '#cbd53b', '#beb82f', '#b89d31'], far: '#aea226', ray: '255,255,235' },
@@ -1155,7 +1195,7 @@
   /* Preis und Mindest-Level für Becken idx (0 = erstes; das Bonus-Becken zählt nicht mit) in Größe size (0 = 50 Gallonen) */
   /* Runde 23c: ab Level 50 gilt nur noch eine Grenze – 50 Becken insgesamt, egal welche Sorte (normal, Süßwasser, Meeres-, Tiefsee-Becken).
      Ab dem 15. Becken: normales Becken 2.000 + 250 je weiteres normales, Meeresbecken 30.000, Tiefsee-Becken 15.000. */
-  AA.TANKS50 = { lvl: 50, max: 50, price: 2000, step: 250, ocean: 30000, deep: 15000 };
+  AA.TANKS50 = { lvl: 50, max: 50, price: 2000, step: 250, ocean: 30000, deep: 15000, prehist: 50000 };      // Runde 23f: jedes weitere Urzeit-Becken 50.000
   AA.tankReq = function (idx, size, bonus) {
     if (!bonus && idx >= AA.MAX_TANKS) {                // Runde 23c: weitere normale Becken – kaufen ab Level 50, ausbauen wie das 8. Becken
       if (!size) return { price: AA.TANKS50.price + AA.TANKS50.step * (idx - AA.MAX_TANKS), lvl: AA.TANKS50.lvl };
@@ -1331,6 +1371,10 @@
   /* Tiefsee-Becken (Runde 9): ein einziges, stockdunkles Meerwasser-Becken. Nur Tiefsee-Tiere (deep an der Art) dürfen hinein – dort leuchten sie selbst. */
   AA.DEEP = { lvl: 36, price: 9000, cap: 60, name: 'Tiefsee-Becken', wall: 'abyss', floor: 'lavasand' };      // Runde 23c: 60 Tiere (vorher 40), wie das 175-Gallonen-Becken
   AA.DEEP.max = 2; AA.DEEP.lvls = [36, 42]; AA.DEEP.prices = [9000, 15000];
+  /* Urzeit-Becken (Runde 23f, 30.11.2026): ab Level 56 für 50.000. Nur Urzeit-Tiere (prehist an der Art) und der Trilobit dürfen hinein,
+     dazu die normalen Krabbler (Putzkolonne). Die Kulisse „Urzeit-Meer“ gehört dazu. Weitere über AA.TANKS50 (je 50.000, bis 50 Becken). */
+  AA.PREHIST = { lvl: 56, price: 50000, cap: 50, name: 'Urzeit-Becken', wall: 'urzeit', floor: 'volcanic' };
+  AA.PREHIST.max = 1; AA.PREHIST.lvls = [56]; AA.PREHIST.prices = [50000];
   /* Zuchtstation: ein Becken bekommt eine Aufgabe (einmal kaufen, bleibt; pro Becken eine). */
   AA.ROLES = {
     brut: { name: 'Brutbecken', ico: '🥚', lvl: 8, price: 400, hatch: 2, info: 'Eier in diesem Becken schlüpfen doppelt so schnell.' },
@@ -1387,6 +1431,10 @@
     { id: 'malawi', name: 'Malawisee', ico: '🌅', water: 'fresh', walls: ['malawi'], floors: ['finesand', 'sand', 'whitegravel', 'riverstone'],
       deco: ['limestone', 'rock_grey', 'roundboulder', 'pebblepile', 'cave', 'crevice', 'arch', 'miniarch', 'dome', 'stepstone', 'tablerock', 'vallisneria'],
       fish: ['yellowlab', 'demasoni', 'peacock', 'venustus', 'livingstoni'] },
+    /* Runde 23f: das Urzeit-Meer – nur fürs Urzeit-Becken */
+    { id: 'urzeit', name: 'Urzeit-Meer', ico: '🦕', water: 'salt', walls: ['urzeit', 'volcano'], floors: ['volcanic', 'lavasand', 'finesand', 'sand'],
+      deco: ['ammonite', 'lavarock', 'volcano', 'basalt', 'lavatwin', 'geode', 'rock_grey', 'roundboulder', 'pebblepile', 'trilobite'],
+      fish: ['ammonoid', 'dunkleosteus', 'seascorpion', 'anomalocaris', 'ichthyosaur', 'archelon', 'plesiosaur', 'xiphactinus', 'mosasaur', 'megalodon'] },
     { id: 'tanganjika', name: 'Tanganjikasee', ico: '🐚', water: 'fresh', walls: ['tanganyika'], floors: ['tanganyika', 'finesand', 'shells', 'sand'],
       deco: ['shellpile', 'limestone', 'rock_grey', 'crevice', 'cave', 'slate', 'tiltslabs', 'limeslab', 'claycave', 'jagged', 'vallisneria'],
       fish: ['lemoncichlid', 'julie', 'burundi', 'tropheus', 'calvus', 'cuckoocat', 'frontosa'] }
@@ -1401,7 +1449,8 @@
   [['japan', ['mosstree']], ['amazon', ['coconut', 'claycave', 'mosstree']], ['river', ['claycave']], ['krka', ['mosstree']]].forEach(function (x) {
     const b = AA.BIOTOPES.find(function (q) { return q.id === x[0]; }); if (b) x[1].forEach(function (id) { if (b.deco.indexOf(id) < 0) b.deco.push(id); });
   });
-  [['reef', ['flamegoby', 'pyjama', 'rabbitfish', 'cowfish', 'titan', 'yellowangler', 'snake_laticauda', 'snake_belcher', 'snake_dubois', 'snake_platurus']], ['adria', ['moonjelly', 'compass', 'gurnard', 'sardine', 'seabass', 'redmullet', 'redgurnard']], ['amazon', ['ghostknife']], ['river', ['zander']]].forEach(function (x) {
+  [['reef', ['flamegoby', 'pyjama', 'rabbitfish', 'cowfish', 'titan', 'yellowangler', 'snake_laticauda', 'snake_belcher', 'snake_dubois', 'snake_platurus']], ['adria', ['moonjelly', 'compass', 'gurnard', 'sardine', 'seabass', 'redmullet', 'redgurnard']], ['amazon', ['ghostknife']], ['river', ['zander']],
+   ['deep', ['orca', 'belugawhale', 'narwhal', 'goblinshark', 'spermwhale']]].forEach(function (x) {      // Runde 23f: die Riesen zu den anderen Meeresriesen
     const b = AA.BIOTOPES.find(function (q) { return q.id === x[0]; }); x[1].forEach(function (id) { if (b.fish.indexOf(id) < 0) b.fish.push(id); });
   });
   /* Räuber (pred: true an der Art – unten gesetzt): Wird einer richtig hungrig (unter `hungry`), jagt er einen Fisch, der höchstens `ratio` so lang ist wie er selbst

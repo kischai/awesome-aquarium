@@ -19,11 +19,12 @@
     const c = o.contracts && typeof o.contracts === 'object' ? o.contracts : {};
     const okC = function (x) { return x && AA.FISH_BY[x.sp] && x.n > 0 && x.pay > 0 && x.weeks > 0; };
     o.contracts = { day: typeof c.day === 'number' ? c.day : -1, offers: (Array.isArray(c.offers) ? c.offers : []).filter(okC), act: (Array.isArray(c.act) ? c.act : []).filter(okC) };
-    let ocean = 0, deep = 0;
+    let ocean = 0, deep = 0, pre = 0;
     o.tanks.forEach(function (t) {
       if (t.role && !AA.ROLES[t.role]) delete t.role;
       if (t.ocean && t.water === 'salt' && ocean < Math.max(AA.OCEAN.max, AA.TANKS50.max)) { ocean++; t.ocean = true; t.size = AA.SIZES.length - 1; delete t.role; delete t.deep; } else delete t.ocean;      // Runde 23c: ab Level 50 mehr als 3
       if (t.deep && t.water === 'salt' && deep < Math.max(AA.DEEP.max, AA.TANKS50.max) && !t.ocean) { deep++; t.deep = true; t.size = AA.SIZES.length - 1; delete t.role; } else delete t.deep;      // Tiefsee-Becken (Runde 9; Runde 20f: bis zu zwei)
+      if (t.prehist && t.water === 'salt' && pre < Math.max(AA.PREHIST.max, AA.TANKS50.max) && !t.ocean && !t.deep) { pre++; t.prehist = true; t.size = AA.SIZES.length - 1; delete t.role; } else delete t.prehist;      // Urzeit-Becken (Runde 23f)
       t.fish.forEach(function (f) {
         if (f.sp !== 'salmon') { delete f.sea; delete f.msea; }
         if (!AA.FISH_BY[f.sp].caviar) delete f.cav;

@@ -8,7 +8,7 @@
   const B = AA.BAL, DAY = 86400;
   const GW = AA.ALG_W = 32, GH = AA.ALG_H = 18, GN = GW * GH;
   AA.SAVE_KEY = 'awesome-aquarium-save-v2';
-  AA.SAVE_V = 14;                                    // Stand-Nummer dieses Spiels (o.v im Spielstand); die Wolke nimmt keinen Stand von einem älteren Spiel an (Runde 23b/c: 14 – bis zu 50 Becken und Freunde-Markt; ein altes Spiel würde Becken abschneiden)
+  AA.SAVE_V = 15;                                    // Stand-Nummer dieses Spiels (o.v im Spielstand); die Wolke nimmt keinen Stand von einem älteren Spiel an (Runde 23b/c: 14 – bis zu 50 Becken und Freunde-Markt; ein altes Spiel würde Becken abschneiden)      // Runde 23f: 15 – Urzeit-Becken und 15 neue Arten (ein älteres Spiel kennt sie nicht und würde sie wegwerfen)
   AA.quiet = false;
 
   /* ---------- Algen-Muster pro Becken (weiches Rauschen, am Rand stärker) – bestimmt, wo der Schmutz zuerst wächst ---------- */
@@ -271,7 +271,7 @@
       if (!o || !Array.isArray(o.tanks) || !o.tanks.length) throw new Error('kein Becken im Spielstand');
       const gone = guest ? null : AA.dropGone(o);      // Runde 18: entfernte Deko zählen, bevor fixTank (Becken) und decorFix (Lager) sie still wegwerfen
       const gone20 = guest || o.g20 ? null : AA.dropGone20(o);      // 19.11.2026: entfernte Tiere, Krabbler und Deko (AA.GONE20) – ebenso vorher zählen
-      o.tanks = o.tanks.slice(0, Math.max(AA.MAX_TANKS + 1 + (AA.OCEAN.max || 1) + (AA.DEEP.max || 1), AA.TANKS50.max)).map(fixTank);      // Runde 23c: ab Level 50 bis zu 50 Becken. Vorher: 8 Becken + Süßwasser-Sonderangebot + bis zu 3 Meeresbecken + 2 Tiefsee-Becken (Runde 20f)
+      o.tanks = o.tanks.slice(0, Math.max(AA.MAX_TANKS + 1 + (AA.OCEAN.max || 1) + (AA.DEEP.max || 1) + (AA.PREHIST.max || 1), AA.TANKS50.max)).map(fixTank);      // Runde 23c: ab Level 50 bis zu 50 Becken. Vorher: 8 Becken + Süßwasser-Sonderangebot + bis zu 3 Meeresbecken + 2 Tiefsee-Becken (Runde 20f)
       if ((o.v | 0) < 3) { o.news = { water: migrateWater(o) }; o.v = 3; }      // Umzug + einmaliger Hinweis auf das, was neu ist (zeigt die Oberfläche)
       const ds = defaultStats(); o.stats = o.stats || {};
       for (const k in ds) if (o.stats[k] === undefined) o.stats[k] = ds[k];
@@ -345,6 +345,7 @@
       if ((o.v | 0) < 12) { bak('-vor-runde12'); o.news = o.news || {}; o.news.v12 = true; o.v = 12; }      // Runde 12: Beine, Peitschen, Sand-Wellen, Adria, Licht, Pokale, Hilfe & Geschenke
       if ((o.v | 0) < 13) { bak('-vor-runde15'); migrateTempo(o); o.news = o.news || {}; o.news.tempo = true; o.v = 13; }      // Runde 15: neues Spieltempo (AA.TEMPO)
       if ((o.v | 0) < 14) o.v = 14;                    // Runde 23b/c: nichts umzubauen – nur damit ältere Spiele diesen Stand nicht mehr überschreiben (sie kennen nur 14 Becken)
+      if ((o.v | 0) < 15) o.v = 15;                    // Runde 23f: nichts umzubauen – ältere Spiele kennen Urzeit-Becken und neue Arten nicht
       capPauses(o);                                    // Runde 16: Pausen höchstens 24 Std
       delete o.settings.speed;
       AA.ecoFix(o);
@@ -396,7 +397,7 @@
 
   /* ---------- Abfragen ---------- */
   AA.tank = function () { return AA.state.tanks[AA.state.active]; };
-  AA.cap = function (t) { return t.ocean ? AA.OCEAN.cap : (t.deep ? AA.DEEP.cap : AA.SIZES[t.size].cap); };
+  AA.cap = function (t) { return t.ocean ? AA.OCEAN.cap : (t.deep ? AA.DEEP.cap : (t.prehist ? AA.PREHIST.cap : AA.SIZES[t.size].cap)); };
   AA.count = function (t) { return t.fish.length + t.eggs.length; };
   AA.speed = function () { return AA.devSpeed || 1; };      // Runde 11: immer Echtzeit (1×). AA.devSpeed gibt es nur für Tests, nie im Spielstand
   AA.day = function () { return Math.floor(AA.state.clock / DAY); };
@@ -468,6 +469,7 @@
       }
       if (AA.oceanCount) AA.OCEAN.lvls.forEach(function (l, k) { if (l === lvl && AA.oceanCount() <= k) out.push((k ? (k + 1) + '. ' : '') + 'Meeresbecken 🦈'); });      // Runde 20f
       if (AA.deepCount) AA.DEEP.lvls.forEach(function (l, k) { if (l === lvl && AA.deepCount() <= k) out.push((k ? (k + 1) + '. ' : '') + 'Tiefsee-Becken 🌌'); });
+      if (AA.prehistCount && lvl === AA.PREHIST.lvl && !AA.prehistCount()) out.push('Urzeit-Becken 🦕');      // Runde 23f
       if (lvl === AA.TANKS50.lvl && AA.tankRoom()) out.push('bis zu ' + AA.TANKS50.max + ' Becken – jede Sorte 🏙️');      // Runde 23c
     }
     return out;
@@ -867,8 +869,8 @@
     return n;
   };
   /* Runde 11: Grenzen je Becken – Krabbler 5 (Meeres- und Tiefsee-Becken 8), Deko wächst mit der Größe (nie unter den alten 30) */
-  AA.crawlMax = function (t) { return t.deep ? (B.maxCrawlDeep || B.maxCrawlBig) : t.ocean ? B.maxCrawlBig : Math.max(B.maxCrawl, (B.crawlBySize || [])[t.size | 0] || 0); };
-  AA.decoMax = function (t) { return t.ocean ? B.decoOcean : (t.deep ? B.decoDeep : Math.max(B.maxDeco, B.decoBySize[t.size | 0] || B.maxDeco)); };
+  AA.crawlMax = function (t) { return t.deep ? (B.maxCrawlDeep || B.maxCrawlBig) : t.ocean || t.prehist ? B.maxCrawlBig : Math.max(B.maxCrawl, (B.crawlBySize || [])[t.size | 0] || 0); };
+  AA.decoMax = function (t) { return t.ocean || t.prehist ? B.decoOcean : (t.deep ? B.decoDeep : Math.max(B.maxDeco, B.decoBySize[t.size | 0] || B.maxDeco)); };
   AA.decoRoom = function (t, def) { return def.crawl ? AA.decoCount(t, true) < AA.crawlMax(t) : AA.decoCount(t, false) < AA.decoMax(t); };
   /* Algenfresser unter den Krabblern: so stark bremsen sie zusammen das Veralgen (0…B.cleanMax) */
   AA.cleanPower = function (t) {

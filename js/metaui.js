@@ -119,7 +119,7 @@
     else { li.push('🛒 Shop → Fische, ab Level ' + f.lvl + ' für <b>' + fmt(AA.priceOf ? AA.priceOf(f) : f.price) + ' Münzen</b>' + (f.pearls ? ' oder ' + fmt(f.pearls) + ' Perlen' : '') + '.'); go = 'fish'; }
     if (f.sterile) li.push(f.advent || f.bday ? '🚫 Lässt sich nicht züchten.' : '🚫 Lässt sich nicht züchten – nur kaufen.');
     const why = AA.whyNot(f, t);
-    li.push(W.ico + ' Lebt im ' + W.name + (f.ocean ? ', nur im Meeresbecken' : (f.deep === 1 ? ', nur im Tiefsee-Becken' : (f.big ? ', braucht ein großes Becken' : ''))) + ' – ' + (why ? 'passt <b>nicht</b> in „' + esc(t.name) + '“.' : 'passt in „' + esc(t.name) + '“.'));
+    li.push(W.ico + ' Lebt im ' + W.name + (f.ocean ? ', nur im Meeresbecken' : (f.deep === 1 ? ', nur im Tiefsee-Becken' : (f.prehist ? ', nur im Urzeit-Becken' : (f.big ? ', braucht ein großes Becken' : '')))) + ' – ' + (why ? 'passt <b>nicht</b> in „' + esc(t.name) + '“.' : 'passt in „' + esc(t.name) + '“.'));
     if (s.level < f.lvl && !f.advent && !f.bday) li.push('🔒 Du bist Level ' + s.level + ' – noch ' + (f.lvl - s.level) + (f.lvl - s.level === 1 ? ' Level.' : ' Level.'));
     const sets = (AA.THEMES || []).filter(function (T) { return (T.kind === 'region' || T.kind === 'coll') && AA.themeItems(T).indexOf(sp) >= 0; }).map(function (T) { return T.ico + ' ' + esc(T.name); });
     if (sets.length) li.push('🗺️ Gehört zu: ' + sets.join(', ') + '.');
