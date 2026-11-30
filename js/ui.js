@@ -257,16 +257,19 @@
   /* Krabbler: Schnecken, Seesterne, Seeigel & Co. – sie wandern von allein über den Kies */
   function crawlCards() {
     const s = AA.state, t = AA.tank(), have = AA.decoCount(t, true), cmax = AA.crawlMax(t), full = have >= cmax, cp = AA.cleanPower(t);
-    let h = '<div class="sec">Krabbler wuseln von allein über den Kies und brauchen kein Futter – Schnecken, Seesterne und Seeigel klettern auch an die Scheibe 🪟. In „' + esc(t.name) + '“ leben <b>' + have + ' von ' + cmax + '</b>' + (t.ocean || t.deep ? '' : ' (im Meeresbecken passen ' + AA.BAL.maxCrawlBig + ', im Tiefsee-Becken ' + (AA.BAL.maxCrawlDeep || AA.BAL.maxCrawlBig) + ')') + '.' +
+    let h = '<div class="sec">Krabbler wuseln von allein über den Kies und brauchen kein Futter – Schnecken, Seesterne und Seeigel klettern auch an die Scheibe 🪟. In „' + esc(t.name) + '“ leben <b>' + have + ' von ' + cmax + '</b>' + (t.ocean || t.deep || t.prehist ? '' : ' (im Meeresbecken passen ' + AA.BAL.maxCrawlBig + ', im Tiefsee-Becken ' + (AA.BAL.maxCrawlDeep || AA.BAL.maxCrawlBig) + ')') + '.' +
       (UI.lifeCrewTop ? UI.lifeCrewTop(t) : ' Algenfresser 🧽 bremsen das Veralgen' + (cp > 0 ? ' – im Moment um <b>' + Math.round(cp * 100) + ' %</b>' : '') + ' (zusammen höchstens ' + Math.round(B.cleanMax * 100) + ' %).') + (UI.wildCrewNote ? UI.wildCrewNote(t) : '') + '</div>';
-    const cr = AA.DECO.filter(function (d) { return d.crawl && !d.season; }).sort(function (a, b) { return (AA.decoFits(b, t) ? 1 : 0) - (AA.decoFits(a, t) ? 1 : 0) || a.lvl - b.lvl; });
-    let sep = false;
-    h += cr.map(function (d) {
-      const wrong = !AA.decoFits(d, t);
-      let pre = '';
-      if (wrong && !sep) { sep = true; pre = otherWaterSec('Krabbler'); }
-      return pre + crawlCard(d);
-    }).join('');
+    const cr = AA.DECO.filter(function (d) { return d.crawl && !d.season; }).sort(function (a, b) { return a.lvl - b.lvl; });
+    /* Runde 23f: erst die, die hier krabbeln dürfen; dann Tiefsee- und Urzeit-Krabbler mit eigener Überschrift (und Weg dorthin), zuletzt das andere Wasser */
+    const go = function (test) { const i = s.tanks.findIndex(test); return i >= 0 ? ' <button class="lnk" data-act="gotankstore" data-id="' + i + '">→ zu „' + esc(s.tanks[i].name) + '“ wechseln</button>' : ' Gibt es im Reiter <button class="lnk" data-act="tab" data-id="tank">🏠 Aquarien</button>.'; };
+    const BOUND = [['deep', '🌌 <b>Tiefsee-Krabbler</b> – krabbeln nur im Tiefsee-Becken.', function (tk) { return tk.deep; }], ['prehist', '🦕 <b>Urzeit-Krabbler</b> – krabbeln nur im Urzeit-Becken.', function (tk) { return tk.prehist; }]];
+    h += cr.filter(function (d) { return AA.decoFits(d, t); }).map(crawlCard).join('');
+    BOUND.forEach(function (g) {
+      const l = cr.filter(function (d) { return AA.whyNot(d, t) === g[0]; });
+      if (l.length) h += '<div class="sec other">' + g[1] + go(g[2]) + '</div>' + l.map(crawlCard).join('');
+    });
+    const ow = cr.filter(function (d) { return AA.whyNot(d, t) === 'water'; });
+    if (ow.length) h += otherWaterSec('Krabbler') + ow.map(crawlCard).join('');
     return h;
   }
   function crawlCard(d) {                              // Runde 18: eigene Funktion (auch für den Reiter „Weihnachten“)
@@ -279,7 +282,7 @@
         '<div class="pic deco">' + tpic('deco/' + d.id) + '</div>' +
         '<div class="nm">' + esc(d.name) + '</div><div class="info">' + esc(d.info || '') + '</div>' +
         '<div class="stats"><span title="' + AA.WATER[w].name + '">' + AA.WATER[w].ico + '</span>' + tags + (UI.themeTag ? UI.themeTag(d.id) : '') + '</div>' +
-        buyBtn('buydeco', d.id, d.price, locked, d.lvl, wrong ? (LOCK[AA.whyNot(d, t)] || AA.WATER[w].ico + ' ' + AA.WATER[w].only) : (full ? 'Becken voll' : ''))      // Runde 23f: Tiefsee-/Urzeit-Krabbler sagen, wohin sie gehören + '</div>';
+        buyBtn('buydeco', d.id, d.price, locked, d.lvl, wrong ? (LOCK[AA.whyNot(d, t)] || AA.WATER[w].ico + ' ' + AA.WATER[w].only) : (full ? 'Becken voll' : '')) + '</div>';      // Runde 23f: Tiefsee-/Urzeit-Krabbler sagen, wohin sie gehören
   }
   function lookCards() {
     const s = AA.state, t = AA.tank();
