@@ -296,6 +296,7 @@
     const fv = V.byId[f.id];
     if (fv) {
       if (how === 'sell' || how === 'deliver') { fv.leave(); V.floatText(fv.x, fv.y - 34, '+' + AA.fmt(v) + ' Münzen', '#ffe36e'); V.puff('coin', fv.x, fv.y, 5); if (how === 'sell') UI.coinFly(fv.x, fv.y, v); }
+      else if (how === 'market') { fv.leave(); V.floatText(fv.x, fv.y - 34, '📦 unterwegs', '#ffd0f0'); V.puff('spark', fv.x, fv.y, 8); }      // Runde 23b: Freunde-Markt
       else V.puff('spark', fv.x, fv.y, 8);
       if (V.sel === fv) V.select(null);
     }
@@ -499,6 +500,7 @@
       if (UI.cloudBoot) UI.cloudBoot(hello); else hello();      // mit Wolke: erst anmelden bzw. Besuchs-Ansicht, dann das Übliche
       AA.ready = true;
       if (AA.markWheel) setTimeout(AA.markWheel, 400);                    // Runde 20f: Punkt am Glücksrad
+      setTimeout(function () { if (UI.lvJump) UI.lvJump(); }, 1800);      // Runde 23c: Aufstieg über Level 55 beim ersten Laden
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

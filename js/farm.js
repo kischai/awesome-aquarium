@@ -22,8 +22,8 @@
     let ocean = 0, deep = 0;
     o.tanks.forEach(function (t) {
       if (t.role && !AA.ROLES[t.role]) delete t.role;
-      if (t.ocean && t.water === 'salt' && ocean < AA.OCEAN.max) { ocean++; t.ocean = true; t.size = AA.SIZES.length - 1; delete t.role; delete t.deep; } else delete t.ocean;
-      if (t.deep && t.water === 'salt' && deep < AA.DEEP.max && !t.ocean) { deep++; t.deep = true; t.size = AA.SIZES.length - 1; delete t.role; } else delete t.deep;      // Tiefsee-Becken (Runde 9; Runde 20f: bis zu zwei)
+      if (t.ocean && t.water === 'salt' && ocean < Math.max(AA.OCEAN.max, AA.TANKS50.max)) { ocean++; t.ocean = true; t.size = AA.SIZES.length - 1; delete t.role; delete t.deep; } else delete t.ocean;      // Runde 23c: ab Level 50 mehr als 3
+      if (t.deep && t.water === 'salt' && deep < Math.max(AA.DEEP.max, AA.TANKS50.max) && !t.ocean) { deep++; t.deep = true; t.size = AA.SIZES.length - 1; delete t.role; } else delete t.deep;      // Tiefsee-Becken (Runde 9; Runde 20f: bis zu zwei)
       t.fish.forEach(function (f) {
         if (f.sp !== 'salmon') { delete f.sea; delete f.msea; }
         if (!AA.FISH_BY[f.sp].caviar) delete f.cav;
@@ -101,8 +101,9 @@
   AA.hasOcean = function () { return S().tanks.some(function (t) { return t.ocean; }); };
   AA.oceanCount = function () { return S().tanks.filter(function (t) { return t.ocean; }).length; };
   /* Runde 20f: das nächste Meeresbecken (n = schon gekauft) – Preis und Level steigen; null, wenn alle drei da sind */
-  AA.oceanNext = function () { const n = AA.oceanCount(), O = AA.OCEAN; return n >= O.max ? null : { n: n, lvl: O.lvls[n], price: O.prices[n] }; };
-  AA.oceanStatus = function () { const s = S(), nx = AA.oceanNext(); return !nx ? 'owned' : (s.level < nx.lvl ? 'level' : (s.coins < nx.price ? 'coins' : 'ok')); };
+  /* Runde 23c: ab Level 50 gibt es weitere Meeresbecken für je 30.000 – bis 50 Becken insgesamt ('max') */
+  AA.oceanNext = function () { const n = AA.oceanCount(), O = AA.OCEAN, T = AA.TANKS50; return n < O.max ? { n: n, lvl: O.lvls[n], price: O.prices[n] } : { n: n, lvl: T.lvl, price: T.ocean, extra: true }; };
+  AA.oceanStatus = function () { const s = S(), nx = AA.oceanNext(); return !AA.tankRoom() ? 'max' : (s.level < nx.lvl ? 'level' : (s.coins < nx.price ? 'coins' : 'ok')); };
   /* freier Name für ein Sonder-Becken: „Meeresbecken“, dann „Meeresbecken 2“, „Meeresbecken 3“ … (umbenannte zählen nicht mit) */
   AA.wideName = function (base) { const used = {}; S().tanks.forEach(function (t) { used[t.name] = 1; }); if (!used[base]) return base; let k = 2; while (used[base + ' ' + k]) k++; return base + ' ' + k; };
   AA.buyOcean = function () {

@@ -13,8 +13,8 @@
   /* ---------- Tiefsee-Becken ---------- */
   AA.hasDeep = function () { return S().tanks.some(function (t) { return t.deep; }); };
   AA.deepCount = function () { return S().tanks.filter(function (t) { return t.deep; }).length; };
-  AA.deepNext = function () { const n = AA.deepCount(), D = AA.DEEP; return n >= D.max ? null : { n: n, lvl: D.lvls[n], price: D.prices[n] }; };      // Runde 20f: bis zu zwei
-  AA.deepStatus = function () { const s = S(), nx = AA.deepNext(); return !nx ? 'owned' : (s.level < nx.lvl ? 'level' : (s.coins < nx.price ? 'coins' : 'ok')); };
+  AA.deepNext = function () { const n = AA.deepCount(), D = AA.DEEP, T = AA.TANKS50; return n < D.max ? { n: n, lvl: D.lvls[n], price: D.prices[n] } : { n: n, lvl: T.lvl, price: T.deep, extra: true }; };      // Runde 20f: bis zu zwei; Runde 23c: ab Level 50 je 15.000 weitere
+  AA.deepStatus = function () { const s = S(), nx = AA.deepNext(); return !AA.tankRoom() ? 'max' : (s.level < nx.lvl ? 'level' : (s.coins < nx.price ? 'coins' : 'ok')); };
   AA.buyDeep = function () {
     const s = S(), st = AA.deepStatus(), D = AA.DEEP, nx = AA.deepNext();
     if (st !== 'ok') return st;

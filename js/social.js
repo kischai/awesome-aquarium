@@ -60,9 +60,9 @@
       try {
         nw = { coins: Math.max(0, Math.round(+s.coins || 0)) + (g.coins || 0), pearls: Math.max(0, Math.round(+s.pearls || 0)) + (g.pearls || 0), xp: s.xp, level: s.level, lv: 0 };
         if (g.maxLevel) {
-          const top = AA.LEVELS[AA.MAX_LEVEL - 1];
+          const top = AA.LEVELS[(AA.LV_OLD || AA.MAX_LEVEL) - 1];      // „das höchste Level“ von damals (Runde 11: 55) – Runde 23c hat 75
           if (nw.xp < top) nw.xp = top;
-          const nl = AA.levelFor(nw.xp);
+          const nl = Math.min(AA.LV_OLD || AA.MAX_LEVEL, AA.levelFor(nw.xp));      // Runde 23c: höchstens bis 55 – darüber hinaus geht es normal weiter (mit den Level-Belohnungen)
           while (nw.level < nl) { nw.level++; nw.pearls++; nw.lv++; }   // wie beim normalen Aufstieg: jedes Level eine Perle
         }
         if (!isFinite(nw.coins) || !isFinite(nw.pearls) || !isFinite(nw.xp)) return;

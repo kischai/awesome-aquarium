@@ -422,6 +422,13 @@
   /* Runde 23p: Sonder-Geschenke (z. B. Geburtstags-Paket) – erst abholen, einbuchen und speichern, dann quittieren */
   C.mySpecial = function () { return rpc('my_special', {}, 10000).then(function (l) { return Array.isArray(l) ? l : []; }); };
   C.claimSpecial = function (id) { return rpc('claim_special', { p_id: id }, 10000); };
+  /* Runde 23b: Freunde-Markt (js/market.js) */
+  C.marketOffer = function (user, fish, price, sticker, key) { return rpc('market_offer', { p_buyer: user, p_fish: fish, p_price: price | 0, p_sticker: sticker || null, p_key: key }, 15000); };
+  C.marketMine = function () { return rpc('market_mine', {}, 10000); };
+  C.marketAccept = function (id) { return rpc('market_accept', { p_id: id }, 15000); };
+  C.marketDecline = function (id) { return rpc('market_decline', { p_id: id }, 10000); };
+  C.marketCancel = function (id) { return rpc('market_cancel', { p_id: id }, 10000); };
+  C.marketDone = function (id) { return rpc('market_done', { p_id: id }, 10000); };
 
   /* ---------- Besuch ---------- */
   C.visitData = function () {

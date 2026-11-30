@@ -44,17 +44,49 @@
     return [n >> 16, (n >> 8) & 255, n & 255].reduce(function (a, v, i) { v /= 255; v = v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); return a + v * [0.2126, 0.7152, 0.0722][i]; }, 0);
   }
   AA.wallDark = function (w) { const L = (lum(w.cols[0]) + lum(w.cols[3])) / 2; return 1.05 / (L + 0.05) > (L + 0.05) / 0.08; };
+  /* Runde 23c: bis zu 50 Becken – Filter nach Sorte und „braucht dich“/„Brut“, Mini-Vorschau (die häufigsten Arten), kompakte Schildchen ab 13 Becken */
+  const TFILTER = [['all', 'Alle', null], ['salt', '🌊 Meer', function (t) { return t.water === 'salt' && !t.ocean && !t.deep; }], ['fresh', '🌿 Süß', function (t) { return t.water === 'fresh'; }],
+    ['ocean', '🦈 Meeresbecken', function (t) { return !!t.ocean; }], ['deep', '🌌 Tiefsee', function (t) { return !!t.deep; }],
+    ['need', '⚠️ Braucht dich', function (t, st) { return st.level >= 2; }], ['brood', '🐣 Brut', function (t, st) { return st.eggs > 0; }]];
+  UI.tankFilter = 'all';
+  function preview(t) {
+    const c = {}; t.fish.forEach(function (f) { c[f.sp] = (c[f.sp] || 0) + 1; });
+    const sp = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }), show = sp.slice(0, 6);
+    if (!show.length) return '<div class="t-pre empty">' + (t.eggs.length ? '🥚 nur Eier' : 'noch leer') + '</div>';
+    return '<div class="t-pre">' + show.map(function (id) { return '<img src="' + AA.assets.thumb('fish/' + id + '_b', true) + '" alt="" title="' + esc(AA.FISH_BY[id] ? AA.FISH_BY[id].name : id) + (c[id] > 1 ? ' ×' + c[id] : '') + '">'; }).join('') +
+      (sp.length > show.length ? '<i>+' + (sp.length - show.length) + '</i>' : '') + '</div>';
+  }
+  function shortWarn(st) {
+    const o = [];
+    if (st.sick) o.push(['🤒 ' + st.sick, 3, 'krank']);
+    if (st.hungry) o.push(['🍽️ ' + st.hungry, 2, 'Hunger']);
+    if (st.dirt > 0.5) o.push(['🧽 ' + Math.round(st.dirt * 100) + ' %', st.dirt > 0.8 ? 3 : 2, 'dreckig']);
+    if (st.soon) o.push(['🐣 Brut fertig', 0, 'Eier schlüpfen gleich']); else if (st.eggs) o.push(['🥚 ' + st.eggs, 0, 'Eier im Becken']);
+    if (st.caviar) o.push(['🥄 ' + st.caviar, 0, 'Kaviar bereit']);
+    if (st.mating) o.push(['❤️ ' + st.mating, 0, 'Balz läuft']);
+    if (st.n >= st.cap) o.push(['📦 voll', 1, 'Becken ist voll']);
+    return o.length ? o.map(function (x) { return '<span class="w' + x[1] + '" title="' + x[2] + '">' + x[0] + '</span>'; }).join('') : '<span class="w0 calm">🌊 ruhig</span>';
+  }
   UI.openTanks = function () {
-    const s = AA.state;
+    const s = AA.state, many = s.tanks.length > 12, F = TFILTER.find(function (x) { return x[0] === UI.tankFilter; }) || TFILTER[0];
+    const sts = s.tanks.map(function (t) { return AA.tankStatus(t); });
     const tiles = s.tanks.map(function (t, i) {
-      const st = AA.tankStatus(t), R = t.role && AA.ROLES[t.role], bio = st.bio && st.bio.tier ? st.bio : null, w = AA.WALL_BY[t.wall] || AA.WALLS[0];
+      const st = sts[i], R = t.role && AA.ROLES[t.role], bio = st.bio && st.bio.tier ? st.bio : null, w = AA.WALL_BY[t.wall] || AA.WALLS[0];
+      if (F[2] && !F[2](t, st)) return '';
       return '<button class="tile lv' + st.level + (i === s.active ? ' here' : '') + (AA.wallDark(w) ? ' dk' : '') + '" data-act="gotank" data-id="' + i + '" style="--w1:' + w.cols[0] + ';--w2:' + w.cols[3] + '">' +
-        '<div class="t-top"><span class="t-ico">' + AA.tankIco(t) + '</span><b>' + esc(t.name) + '</b>' + (i === s.active ? '<i class="t-here">hier</i>' : '') + '</div>' +
+        '<div class="t-top"><span class="t-ico">' + AA.tankIco(t) + '</span><b>' + esc(t.name) + '</b>' + (i === s.active ? '<i class="t-here">hier</i>' : '') + '</div>' + preview(t) +
         '<div class="t-sub">🐟 ' + st.n + ' / ' + st.cap + (st.young ? ' · 🍼 ' + st.young : '') + (R ? ' · ' + R.ico + ' ' + R.name : '') + (bio ? ' · ' + bio.b.ico + bio.tier.ico : '') + (UI.lifeTile ? UI.lifeTile(t) : '') + '</div>' +
         '<div class="t-bars"><span title="satt">🍽️<i class="bar hunger"><i style="width:' + Math.round(st.fed * 100) + '%"></i></i></span><span title="sauber">🫧<i class="bar clean"><i style="width:' + Math.round((1 - st.dirt) * 100) + '%"></i></i></span></div>' +
-        '<div class="t-warn">' + (st.warn.length ? st.warn.map(function (x) { return '<span class="w' + x[2] + '">' + x[0] + ' ' + x[1] + '</span>'; }).join('') : '<span class="w0 calm">🌊 Alles ruhig</span>') + '</div></button>';
+        (many ? '<div class="t-warn chips">' + shortWarn(st) + '</div>' :
+          '<div class="t-warn">' + (st.warn.length ? st.warn.map(function (x) { return '<span class="w' + x[2] + '">' + x[0] + ' ' + x[1] + '</span>'; }).join('') : '<span class="w0 calm">🌊 Alles ruhig</span>') + '</div>') + '</button>';
     }).join('');
-    UI.open('tanks', head('🗂️ Alle Becken', UI.lifeTanksHead ? UI.lifeTanksHead() : '') + '<div class="tiles">' + tiles + '</div>', 'store tanks-m');
+    const bar = s.tanks.length > 4 ? '<div class="t-filter">' + TFILTER.map(function (x) {
+      const n = x[2] ? s.tanks.filter(function (t, i) { return x[2](t, sts[i]); }).length : s.tanks.length;
+      return n || x[0] === F[0] ? '<button class="seg' + (x[0] === F[0] ? ' active' : '') + '" data-act="tfilter" data-id="' + x[0] + '">' + x[1] + ' <small>' + n + '</small></button>' : '';
+    }).join('') + '</div>' : '';
+    UI.open('tanks', head('🗂️ Alle Becken' + (s.tanks.length > 8 ? ' <small>' + s.tanks.length + (AA.big50 && AA.big50() ? ' von ' + AA.TANKS50.max : '') + '</small>' : ''), UI.lifeTanksHead ? UI.lifeTanksHead() : '') + bar +
+      '<div class="tiles' + (many ? ' many' : '') + '">' + (tiles || '<div class="t-none">Kein Becken passt zu diesem Filter.</div>') + '</div>', 'store tanks-m');
+    AA.assets.refreshImgs();
   };
   function tanksSig() { return AA.state.tanks.map(function (t) { const x = AA.tankStatus(t); return x.level + ':' + x.warn.length + ':' + x.n + ':' + Math.round(x.fed * 10) + ':' + Math.round(x.dirt * 10); }).join('|') + AA.state.active + (AA.feedAllPlan ? ':' + AA.feedAllPlan().need + ':' + AA.state.food : ''); }
 
@@ -109,6 +141,7 @@
     if (act === 'setshape') { const r = AA.setShape(id); if (r === true) { AA.audio.play('click'); UI.toast('🏔️ Boden-Form: ' + esc(AA.SHAPE_BY[id].name) + '.'); UI.openStore(); } return true; }
     if (act === 'biosel') { UI.bioSel = id; UI.openStore(); return true; }
     if (act === 'opentanks') { UI.openTanks(); return true; }
+    if (act === 'tfilter') { UI.tankFilter = id; AA.audio.play('click'); UI.openTanks(); return true; }
     if (act === 'gotank' && UI.modalKind === 'tanks') { AA.audio.play('click'); UI.close(); if (+id !== AA.state.active) AA.switchTank(+id); return true; }
     return false;
   };

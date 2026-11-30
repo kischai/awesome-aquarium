@@ -59,6 +59,7 @@
   UI.refresh = function () {
     const s = AA.state, t = AA.tank(), xp = AA.xpProgress();
     $('#lvl-num').textContent = s.level;
+    $('#lvl-badge').classList.toggle('crown', s.level >= AA.MAX_LEVEL);      // Runde 23c: Level 75 – goldener Kronen-Rahmen
     $('#xp-fill').style.width = Math.round(Math.min(1, xp.frac) * 100) + '%';
     $('#xp-text').textContent = xp.max ? 'Max-Level' : fmt(xp.cur) + ' / ' + fmt(xp.need) + ' XP';
     countTo($('#coins'), s.coins);
@@ -254,7 +255,7 @@
   /* Krabbler: Schnecken, Seesterne, Seeigel & Co. – sie wandern von allein über den Kies */
   function crawlCards() {
     const s = AA.state, t = AA.tank(), have = AA.decoCount(t, true), cmax = AA.crawlMax(t), full = have >= cmax, cp = AA.cleanPower(t);
-    let h = '<div class="sec">Krabbler wuseln von allein über den Kies und brauchen kein Futter – Schnecken, Seesterne und Seeigel klettern auch an die Scheibe 🪟. In „' + esc(t.name) + '“ leben <b>' + have + ' von ' + cmax + '</b>' + (t.ocean || t.deep ? '' : ' (im Meeres- und Tiefsee-Becken passen ' + AA.BAL.maxCrawlBig + ')') + '.' +
+    let h = '<div class="sec">Krabbler wuseln von allein über den Kies und brauchen kein Futter – Schnecken, Seesterne und Seeigel klettern auch an die Scheibe 🪟. In „' + esc(t.name) + '“ leben <b>' + have + ' von ' + cmax + '</b>' + (t.ocean || t.deep ? '' : ' (im Meeresbecken passen ' + AA.BAL.maxCrawlBig + ', im Tiefsee-Becken ' + (AA.BAL.maxCrawlDeep || AA.BAL.maxCrawlBig) + ')') + '.' +
       (UI.lifeCrewTop ? UI.lifeCrewTop(t) : ' Algenfresser 🧽 bremsen das Veralgen' + (cp > 0 ? ' – im Moment um <b>' + Math.round(cp * 100) + ' %</b>' : '') + ' (zusammen höchstens ' + Math.round(B.cleanMax * 100) + ' %).') + (UI.wildCrewNote ? UI.wildCrewNote(t) : '') + '</div>';
     const cr = AA.DECO.filter(function (d) { return d.crawl && !d.season; }).sort(function (a, b) { return (AA.decoFits(b, t) ? 1 : 0) - (AA.decoFits(a, t) ? 1 : 0) || a.lvl - b.lvl; });
     let sep = false;
@@ -326,7 +327,7 @@
       const poor = s.coins < rq.price;
       return '<button class="buy' + (poor ? ' poor' : '') + '" data-act="buytank" data-id="' + id + '"' + (poor ? ' disabled' : '') + '>' + label + ' · ' + COIN + ' ' + fmt(rq.price) + '</button>';
     };
-    if (!AA.hasBonusTank()) {
+    if (!AA.hasBonusTank() && AA.tankRoom()) {      // Runde 23c: bei 50 Becken gibt es kein weiteres mehr
       const rq = AA.newTankReq(true);
       h += '<div class="card wide"><div class="pic emoji">🌿</div><div class="nm">Süßwasser-Becken <small class="tagline">Sonderangebot</small></div>' +
         '<div class="info">Dein erstes Süßwasser-Becken: Guppys, Neons, Skalare, Goldfische & Co. leben nur hier. 50 Gallonen für 10 Bewohner, eigener Kies, eigene Deko – ausbaubar wie jedes Becken.</div>' +
@@ -337,13 +338,20 @@
     if (UI.farmTankCards) h += UI.farmTankCards();      // Zuchtstation, Meeresbecken (js/farmui.js)
     if (UI.wildTankCards) h += UI.wildTankCards();      // Tiefsee-Becken (js/wildui.js)
     h += '<div class="card wide"><div class="pic emoji">🆕</div><div class="nm">Neues Aquarium</div>';
-    const reg = AA.regularTanks();
-    if (reg < AA.MAX_TANKS) {
+    const reg = AA.regularTanks(), T50 = AA.TANKS50;
+    if (!AA.tankRoom()) h += '<div class="info">Du hast ' + T50.max + ' Becken – mehr geht nicht.</div><button class="buy active" disabled>✓ Alle ' + T50.max + ' gekauft</button>';
+    else if (reg < AA.MAX_TANKS || AA.big50()) {      // Runde 23c: ab Level 50 weitere normale Becken (2.000 + 250 je weiteres)
       const rq = AA.newTankReq(false);
-      h += '<div class="info">Ein zusätzliches Becken (50 Gallonen, 10 Bewohner) mit eigenem Kies und eigener Deko – du entscheidest beim Kauf, ob Meer- oder Süßwasser. Du hast ' + reg + ' von ' + AA.MAX_TANKS + '.</div>' +
+      h += '<div class="info">Ein zusätzliches Becken (50 Gallonen, 10 Bewohner) mit eigenem Kies und eigener Deko – du entscheidest beim Kauf, ob Meer- oder Süßwasser. ' +
+        (reg < AA.MAX_TANKS ? 'Du hast ' + reg + ' von ' + AA.MAX_TANKS + '.' : 'Becken ' + (s.tanks.length + 1) + ' von höchstens ' + T50.max + '.') + '</div>' +
         '<div class="two">' + tankBtn('salt', '🌊 Meerwasser', rq) + (s.level < rq.lvl ? '' : tankBtn('fresh', '🌿 Süßwasser', rq)) + '</div>';
-    } else h += '<div class="info">Du hast alle ' + AA.MAX_TANKS + ' Becken.</div><button class="buy active" disabled>✓ Alle gekauft</button>';
+    } else h += '<div class="info">Du hast alle ' + AA.MAX_TANKS + ' normalen Becken. Ab <b>Level ' + T50.lvl + '</b> gehen bis zu ' + T50.max + ' Becken – jede Sorte, ab ' + fmt(T50.price) + ' Münzen.</div><button class="buy locked" disabled>🔒 Ab Level ' + T50.lvl + '</button>';
     h += '</div>';
+    if (s.tanks.length > 8) {      // Runde 23c: bei vielen Becken die Übersicht statt einer langen Liste
+      h += '<div class="card wide"><div class="pic emoji">🗂️</div><div class="nm">Deine ' + s.tanks.length + ' Becken</div><div class="info">Alle auf einen Blick – mit Vorschau, Filter und den Schildchen für Hunger, Schmutz und Brut.</div>' +
+        '<button class="buy use" data-act="opentanks">🗂️ Becken-Übersicht</button></div>';
+      return h;
+    }
     s.tanks.forEach(function (tk, i) {
       h += '<div class="card wide"><div class="pic emoji">' + AA.tankIco(tk) + '</div><div class="nm">' + esc(tk.name) + ' <small class="tagline">' + (tk.ocean ? 'Meeresbecken' : (tk.deep ? 'Tiefsee-Becken' : AA.WATER[tk.water].name)) + (tk.role && AA.ROLES[tk.role] ? ' · ' + AA.ROLES[tk.role].ico + ' ' + AA.ROLES[tk.role].name : '') + '</small></div>' +
         '<div class="info">' + AA.count(tk) + ' / ' + AA.cap(tk) + ' Bewohner · satt ' + Math.round(AA.fedAvg(tk) * 100) + ' % · sauber ' + Math.round((1 - tk.dirt) * 100) + ' %' + (tk.feeder > 0 ? ' · ⏲️ Automat' : '') + '</div>' +
@@ -736,6 +744,7 @@
       '<div class="c-btns"><button class="btn blue" id="c-train" data-act="train">🎓 Trainieren</button><button class="btn pink" id="c-breed" data-act="breed">❤ Paaren</button></div>' +
       '<div class="c-btns"><button class="btn green" id="c-sell" data-act="sell">Verkaufen</button>' + (multi ? '<button class="btn grey" data-act="movefish" title="In ein anderes Becken setzen">⇄ Umsetzen</button>' : '') + '</div>' +
       '<div class="c-btns hidden" id="c-deliver-row"><button class="btn violet" id="c-deliver" data-act="deliver">📦 Liefern</button></div>' +
+      (UI.marketBtnHtml ? UI.marketBtnHtml() : '') +      // Runde 23b: Freunde-Markt (js/marketui.js)
       '<div class="c-btns hidden" id="c-farm-row"><button class="btn gold" id="c-caviar" data-act="caviar">🥄 Kaviar</button><button class="btn violet hidden" id="c-contract" data-act="cdeliver">📜 Vertrag</button></div>' +
       '<div class="c-hint" id="c-hint"></div>';
   }
@@ -904,6 +913,7 @@
         '<div class="row end"><button class="btn grey" data-act="close">Behalten</button><button class="btn green" data-act="sellyes">Verkaufen</button></div></div>', 'small');
     }
     else if (act === 'deliver' && f) UI.deliverFish(b.dataset.id, f.d);
+    else if (act === 'mkoffer' && f && UI.openMarketOffer) { AA.audio.play('click'); UI.openMarketOffer(f.d); }      // Runde 23b: Freunde-Markt
     else if ((act === 'caviar' || act === 'cdeliver') && f && UI.farmClick) UI.farmClick(act, b.dataset.id, b);
     else if (act === 'train' && f) { const r = AA.train.start(f.d); if (!r.ok) UI.toast('⚠️ Training geht gerade nicht.', 'warn'); }
     else if (act === 'breed' && f) {
@@ -978,6 +988,7 @@
       if (ask && UI.costly(ask[1], ask[2]) && (ask[2] ? s.pearls : s.coins) >= ask[1]) { UI.askBuy(act, id, ask[0], ask[1], ask[2]); return; }
     }
     if (UI.cloudClick && UI.cloudClick(act, id, b)) return;       // Anmelden, Profil, Freunde, Besuch (js/cloudui.js) – sperrt im Besuch alles außer „Schließen“
+    if (UI.marketClick && UI.marketClick(act, id, b)) return;     // Runde 23b: Freunde-Markt (js/marketui.js)
     if (UI.wildClick && UI.wildClick(act, id, b)) return;         // Tiefsee-Becken (js/wildui.js)
     if (UI.socialClick && UI.socialClick(act, id, b)) return;     // Runde 11: Profil, Musik (js/socialui.js)
     if (UI.familyClick && UI.familyClick(act, id, b)) return;     // Runde 10: Rangliste, Login-Kalender, Testfreund, Deko-Modus aus dem Shop (js/familyui.js)
@@ -1103,12 +1114,36 @@
     AA.on('selection', UI.buildCard);
     AA.on('decoSelection', UI.buildCard);
     AA.on('medals', function (n, more) { $('#medal-dot').classList.toggle('hidden', n === 0); if (more && !AA.quiet) { UI.toast('🏅 Medaille verdient – bei den Erfolgen abholen!', 'gold'); AA.audio.play('sparkle'); } });
+    /* Runde 23c: beim ersten Laden nach dem Update – gesammelte XP auf Level 55 zählen jetzt (Belohnungen bucht js/state.js beim Laden) */
+    UI.lvJump = function () {
+      const s = AA.state, J = s && !AA.visit && s.lvJump;
+      if (!J) return;
+      if (UI.modalKind && UI.modalKind !== 'welcome') { setTimeout(UI.lvJump, 2500); return; }
+      delete s.lvJump;
+      const crown = J.to >= AA.MAX_LEVEL;
+      UI.toast((crown ? '👑' : '🎉') + ' <b>Level ' + (J.to > J.from + 1 ? (J.from + 1) + '–' + J.to : J.to) + '!</b> Deine gesammelten XP zählen jetzt: +' + fmt(J.pearls) + ' Perlen, +' + fmt(J.coins) + ' Münzen' +
+        (crown ? '<br><small>Das höchste Level – Titel „Herrscher der Meere“ und der goldene Kronen-Rahmen gehören dir.</small>' : ''), 'big');
+      AA.audio.play('level');
+      if (AA.checkTitles) AA.checkTitles();
+      AA.save(); UI.refresh();
+    };
+    /* Runde 23c: mehrere Level auf einmal (z. B. viel XP gesammelt, als Level 55 noch das höchste war) = eine Meldung statt einer Flut */
+    let lvUp = [];
     AA.on('levelup', function (lvl) {
       if (AA.quiet) return;
-      const un = AA.unlocksAt(lvl);
-      UI.toast('🎉 <b>Level ' + lvl + '!</b> +1 Perle' + (un.length ? '<br><small>Neu: ' + un.map(esc).join(', ') + '</small>' : ''), 'big');
-      AA.audio.play('level');
-      if (UI.modalKind === 'store') UI.openStore();
+      lvUp.push(lvl);
+      if (lvUp.length > 1) return;
+      setTimeout(function () {
+        const L = lvUp; lvUp = [];
+        let un = [], coins = 0, pearls = L.length;
+        L.forEach(function (l) { un = un.concat(AA.unlocksAt(l)); const b = AA.levelBonus && AA.levelBonus(l); if (b) { coins += b.coins; pearls += b.pearls; } });
+        const top = L[L.length - 1], crown = top >= AA.MAX_LEVEL;
+        UI.toast((crown ? '👑' : '🎉') + ' <b>Level ' + (L.length > 1 ? L[0] + '–' + top : top) + '!</b> +' + pearls + (pearls === 1 ? ' Perle' : ' Perlen') + (coins ? ', +' + fmt(coins) + ' Münzen' : '') +
+          (crown ? '<br><small>Das höchste Level – Titel „Herrscher der Meere“ und der goldene Kronen-Rahmen gehören dir.</small>' : '') +
+          (un.length ? '<br><small>Neu: ' + un.slice(0, 8).map(esc).join(', ') + (un.length > 8 ? ' …' : '') + '</small>' : ''), 'big');
+        AA.audio.play('level');
+        if (UI.modalKind === 'store') UI.openStore();
+      }, 0);
     });
     AA.on('newDay', function () { if (!AA.quiet) UI.toast('☀️ Neuer Tag: Schatzkiste, 🎁 Geschenk, 🧭 Schatzsuche – und 📋 drei neue Aufträge.', 'gold'); });
     if (UI.cloudInit) UI.cloudInit();                  // Freunde, Konto, Besuch (js/cloudui.js)

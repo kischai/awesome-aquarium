@@ -15,6 +15,7 @@
   /* Launch: Gesicht eines Spielers – sein Profilfoto (nur für ihn selbst und Freunde ladbar), sonst sein Fisch */
   function face(p, cls) {
     if (p && p.gold > 0) cls = (cls ? cls + ' ' : '') + 'gold';      // Runde 19: Goldrahmen – mindestens ein Themen-Set ausgestellt
+    if (p && p.level >= AA.MAX_LEVEL) cls = (cls ? cls + ' ' : '') + 'gold crown';      // Runde 23c: Level 75 – Kronen-Rahmen
     if (!p || !(p.photo > 0) || !p.user || !C.on) return av(p && p.avatar, cls);
     const url = C.photoUrl(p.user, p.photo), fk = 'fish/' + (AA.FISH_BY[p.avatar] ? p.avatar : 'clown') + '_b';
     return '<img class="av photo' + (url ? ' ready' : '') + (cls ? ' ' + cls : '') + '" data-ph="' + esc(p.user + ':' + p.photo) + '" src="' + (url || AA.assets.thumb(fk)) + '" alt="">';
@@ -32,7 +33,7 @@
     });
   }
   UI.fillPhotos = function () { applyPhotos(); fillPhotos(); };
-  function me() { return C.profile ? { user: C.user && C.user.id, photo: C.profile.photo, avatar: C.profile.avatar, gold: AA.themeGoldCount && AA.state && !AA.visit ? AA.themeGoldCount() : 0 } : null; }
+  function me() { return C.profile ? { user: C.user && C.user.id, photo: C.profile.photo, avatar: C.profile.avatar, gold: AA.themeGoldCount && AA.state && !AA.visit ? AA.themeGoldCount() : 0, level: AA.state && !AA.visit ? AA.state.level : 0 } : null; }
   function err(msg) { const e = $('#cl-err'); if (e) { e.innerHTML = msg || ''; e.classList.toggle('hidden', !msg); } if (msg) AA.audio.play('error'); }
   function busy(on, sel) { gate.busy = !!on; document.querySelectorAll('#modal ' + (sel || '.btn')).forEach(function (b) { b.disabled = !!on; }); }
   /* Fehlermeldungen von Supabase Auth in Klartext */
@@ -565,6 +566,7 @@
     let h = '';
     const nIn = C.requests();      // Runde 20a: eingehende Anfragen als eine Karte ganz vorne, ausgehende stehen im Profil unter „Gesendet“
     if (!AA.visit && C.user && nIn) h += '<button class="fcard reqs" data-fb="reqs"><span class="fc-ico">📨</span><b>Anfragen (' + nIn + ')</b><small>antippen zum Antworten</small></button>';
+    if (!AA.visit && C.user && UI.marketBarCard) h += UI.marketBarCard();      // Runde 23b: Freunde-Markt
     if (AA.visit) h += '<button class="fcard home" data-fb="home"><span class="fc-ico">🏠</span><b>Nach Hause</b><small>zu deinem Aquarium</small></button>';
     else if (C.profile) h += '<button class="fcard me" data-fb="profile">' + face(me()) + '<b>' + esc(C.profile.name) + '</b><small>Profil &amp; Code</small></button>';
     C.friends.forEach(function (f) {
@@ -583,7 +585,7 @@
   }
   function refreshBar() {
     const bar = $('#friends-bar'); if (!bar) return;
-    const n = C.requests(), bd = $('#friends-badge');
+    const n = C.requests() + (UI.marketBadge && !AA.visit ? UI.marketBadge() : 0), bd = $('#friends-badge');      // Runde 23b: + neue Angebote
     if (bd) { bd.textContent = n; bd.classList.toggle('hidden', !n); }
     const show = AA.visit ? true : barOpen;
     bar.classList.toggle('hidden', !show);
@@ -594,9 +596,11 @@
     const t2 = $('#fb-track'); if (t2) { t2.scrollLeft = x; const over = t2.scrollWidth > t2.clientWidth + 4; bar.classList.toggle('scrolls', over); }
     UI.fillPhotos();
   }
+  UI.friendsOpen = function () { return barOpen; };
   UI.toggleFriends = function (on) {
     barOpen = on === undefined ? !barOpen : !!on;
     refreshBar();
+    if (barOpen && AA.market && AA.market.online()) AA.market.refresh();      // Runde 23b: Angebote nachsehen
     if (barOpen && C.on && C.user && Date.now() - C.friendsAt > 20000) C.loadFriends().catch(function () { /* egal */ });
   };
   UI.refreshFriends = refreshBar;
@@ -609,6 +613,7 @@
     else if (k === 'profile') UI.openProfile();
     else if (k === 'add') UI.openFind();
     else if (k === 'reqs') UI.openRequests();
+    else if (k === 'market') { if (UI.openMarket) UI.openMarket(AA.market && AA.market.incomingOpen() ? 'in' : 'out'); }      // Runde 23b
     else if (k === 'login') { after = null; UI.openLogin(); }
     else if (k === 'gift') { if (UI.giftFriend) UI.giftFriend(id === 'test' ? 'test' : byId(id)); }      // Runde 12: Geschenk (js/extrasui.js)
     else if (k === 'visit') visit(byId(id));

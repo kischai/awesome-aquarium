@@ -8,7 +8,7 @@
   const B = AA.BAL, DAY = 86400;
   const GW = AA.ALG_W = 32, GH = AA.ALG_H = 18, GN = GW * GH;
   AA.SAVE_KEY = 'awesome-aquarium-save-v2';
-  AA.SAVE_V = 13;                                    // Stand-Nummer dieses Spiels (o.v im Spielstand); die Wolke nimmt keinen Stand von einem älteren Spiel an
+  AA.SAVE_V = 14;                                    // Stand-Nummer dieses Spiels (o.v im Spielstand); die Wolke nimmt keinen Stand von einem älteren Spiel an (Runde 23b/c: 14 – bis zu 50 Becken und Freunde-Markt; ein altes Spiel würde Becken abschneiden)
   AA.quiet = false;
 
   /* ---------- Algen-Muster pro Becken (weiches Rauschen, am Rand stärker) – bestimmt, wo der Schmutz zuerst wächst ---------- */
@@ -271,7 +271,7 @@
       if (!o || !Array.isArray(o.tanks) || !o.tanks.length) throw new Error('kein Becken im Spielstand');
       const gone = guest ? null : AA.dropGone(o);      // Runde 18: entfernte Deko zählen, bevor fixTank (Becken) und decorFix (Lager) sie still wegwerfen
       const gone20 = guest || o.g20 ? null : AA.dropGone20(o);      // 19.11.2026: entfernte Tiere, Krabbler und Deko (AA.GONE20) – ebenso vorher zählen
-      o.tanks = o.tanks.slice(0, AA.MAX_TANKS + 1 + (AA.OCEAN.max || 1) + (AA.DEEP.max || 1)).map(fixTank);      // 8 Becken + Süßwasser-Sonderangebot + bis zu 3 Meeresbecken + 2 Tiefsee-Becken (Runde 20f)
+      o.tanks = o.tanks.slice(0, Math.max(AA.MAX_TANKS + 1 + (AA.OCEAN.max || 1) + (AA.DEEP.max || 1), AA.TANKS50.max)).map(fixTank);      // Runde 23c: ab Level 50 bis zu 50 Becken. Vorher: 8 Becken + Süßwasser-Sonderangebot + bis zu 3 Meeresbecken + 2 Tiefsee-Becken (Runde 20f)
       if ((o.v | 0) < 3) { o.news = { water: migrateWater(o) }; o.v = 3; }      // Umzug + einmaliger Hinweis auf das, was neu ist (zeigt die Oberfläche)
       const ds = defaultStats(); o.stats = o.stats || {};
       for (const k in ds) if (o.stats[k] === undefined) o.stats[k] = ds[k];
@@ -301,7 +301,17 @@
       o.level = AA.levelFor(o.xp);
       if (!guest && !o.r16) {                          // Runde 16, einmalig: flachere Level-Kurve ab Level 31 – wer dadurch aufsteigt, bekommt je Level eine Perle wie sonst auch.
         o.r16 = 1;                                     // Merker: ein noch offenes altes Spiel (alte Kurve) kann das Level wieder zurückrechnen – dann gibt es die Perlen nicht ein zweites Mal
-        if (was >= 31 && o.level > was) { o.pearls += o.level - was; o.news = o.news || {}; o.news.curve = { from: was, to: o.level }; }
+        const top16 = Math.min(o.level, AA.LV_OLD || o.level);      // Runde 23c: was über 55 hinausgeht, bucht der Block darunter
+        if (was >= 31 && top16 > was) { o.pearls += top16 - was; o.news = o.news || {}; o.news.curve = { from: was, to: top16 }; }
+      }
+      if (!guest && !o.r23c) {                         // Runde 23c, einmalig: wer schon auf Level 55 (bisher das höchste) XP gesammelt hat, steigt jetzt beim Laden
+        o.r23c = 1;                                    // auf – und bekommt alles, was der Aufstieg sonst bringt: je Level eine Perle, ab 56 Münzen und Perlen (AA.levelBonus)
+        if (was >= AA.LV_OLD && o.level > was) {
+          let c = 0, p = 0;
+          for (let l = was + 1; l <= o.level; l++) { p++; const b = AA.levelBonus(l); if (b) { c += b.coins; p += b.pearls; } }
+          o.coins = Math.max(0, Math.round(+o.coins || 0)) + c; o.pearls = Math.max(0, Math.round(+o.pearls || 0)) + p;
+          o.lvJump = { from: was, to: o.level, coins: c, pearls: p };      // die Oberfläche zeigt es einmal an (js/ui.js) und vergibt den Titel
+        }
       }
       o.clock = Math.max(0, +o.clock || 0);
       o.daily = o.daily || { day: Math.floor(o.clock / DAY), chest: false, hunts: 0, gift: false };
@@ -334,6 +344,7 @@
       }
       if ((o.v | 0) < 12) { bak('-vor-runde12'); o.news = o.news || {}; o.news.v12 = true; o.v = 12; }      // Runde 12: Beine, Peitschen, Sand-Wellen, Adria, Licht, Pokale, Hilfe & Geschenke
       if ((o.v | 0) < 13) { bak('-vor-runde15'); migrateTempo(o); o.news = o.news || {}; o.news.tempo = true; o.v = 13; }      // Runde 15: neues Spieltempo (AA.TEMPO)
+      if ((o.v | 0) < 14) o.v = 14;                    // Runde 23b/c: nichts umzubauen – nur damit ältere Spiele diesen Stand nicht mehr überschreiben (sie kennen nur 14 Becken)
       capPauses(o);                                    // Runde 16: Pausen höchstens 24 Std
       delete o.settings.speed;
       AA.ecoFix(o);
@@ -421,7 +432,13 @@
     const s = AA.state;
     s.xp += Math.round(n);
     const nl = AA.levelFor(s.xp);
-    while (s.level < nl) { s.level++; s.pearls++; AA.emit('levelup', s.level); }   // jedes Level bringt eine Perle
+    while (s.level < nl) {                           // jedes Level bringt eine Perle
+      s.level++; s.pearls++;
+      const b = AA.levelBonus && AA.levelBonus(s.level);      // Runde 23c: ab Level 56 dazu Münzen und Perlen
+      if (b) { AA.addCoins(b.coins); s.pearls += b.pearls; }
+      AA.emit('levelup', s.level);
+    }
+    if (s.level >= AA.MAX_LEVEL && AA.checkTitles) AA.checkTitles();      // Runde 23c: Titel „Herrscher der Meere“
     AA.emit('hud');
   };
   AA.xpProgress = function () {
@@ -451,6 +468,7 @@
       }
       if (AA.oceanCount) AA.OCEAN.lvls.forEach(function (l, k) { if (l === lvl && AA.oceanCount() <= k) out.push((k ? (k + 1) + '. ' : '') + 'Meeresbecken 🦈'); });      // Runde 20f
       if (AA.deepCount) AA.DEEP.lvls.forEach(function (l, k) { if (l === lvl && AA.deepCount() <= k) out.push((k ? (k + 1) + '. ' : '') + 'Tiefsee-Becken 🌌'); });
+      if (lvl === AA.TANKS50.lvl && AA.tankRoom()) out.push('bis zu ' + AA.TANKS50.max + ' Becken – jede Sorte 🏙️');      // Runde 23c
     }
     return out;
   };
@@ -849,7 +867,7 @@
     return n;
   };
   /* Runde 11: Grenzen je Becken – Krabbler 5 (Meeres- und Tiefsee-Becken 8), Deko wächst mit der Größe (nie unter den alten 30) */
-  AA.crawlMax = function (t) { return (t.ocean || t.deep) ? B.maxCrawlBig : Math.max(B.maxCrawl, (B.crawlBySize || [])[t.size | 0] || 0); };
+  AA.crawlMax = function (t) { return t.deep ? (B.maxCrawlDeep || B.maxCrawlBig) : t.ocean ? B.maxCrawlBig : Math.max(B.maxCrawl, (B.crawlBySize || [])[t.size | 0] || 0); };
   AA.decoMax = function (t) { return t.ocean ? B.decoOcean : (t.deep ? B.decoDeep : Math.max(B.maxDeco, B.decoBySize[t.size | 0] || B.maxDeco)); };
   AA.decoRoom = function (t, def) { return def.crawl ? AA.decoCount(t, true) < AA.crawlMax(t) : AA.decoCount(t, false) < AA.decoMax(t); };
   /* Algenfresser unter den Krabblern: so stark bremsen sie zusammen das Veralgen (0…B.cleanMax) */
@@ -986,11 +1004,14 @@
   AA.ladderIdx = function (i) { let n = 0; for (let k = 0; k < i; k++) if (!AA.state.tanks[k].bonus && !AA.wide(AA.state.tanks[k])) n++; return n; };
   AA.tankReqFor = function (i, size) { const t = AA.state.tanks[i]; return AA.tankReq(AA.ladderIdx(i), size, !!(t && t.bonus)); };
   AA.newTankReq = function (bonus) { return bonus ? AA.tankReq(0, 0, true) : AA.tankReq(AA.regularTanks(), 0); };
+  /* Runde 23c: ab Level 50 zählt nur noch die Gesamtzahl (50). Darunter die alte Leiter: 8 normale + Süßwasser-Angebot + 3 Meeres- + 2 Tiefsee-Becken. */
+  AA.big50 = function () { return AA.state.level >= AA.TANKS50.lvl; };
+  AA.tankRoom = function () { return AA.state.tanks.length < AA.TANKS50.max; };
   AA.buyTank = function (water, bonus) {
     const s = AA.state;
     water = water === 'fresh' ? 'fresh' : 'salt';
+    if (!AA.tankRoom()) return 'max';
     if (bonus) { if (water !== 'fresh' || AA.hasBonusTank()) return 'owned'; }
-    else if (AA.regularTanks() >= AA.MAX_TANKS) return 'max';
     const rq = AA.newTankReq(!!bonus);
     if (s.level < rq.lvl) return 'level';
     if (s.coins < rq.price) return 'coins';

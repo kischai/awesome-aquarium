@@ -120,6 +120,7 @@
   AA.setsDone = function () { let n = 0; AA.FISH.forEach(function (f) { if (AA.setComplete(f.id)) n++; }); return n; };
   AA.titleProgress = function (T) {
     if (T.sets) return { have: Math.min(T.sets, AA.setsDone()), total: T.sets };
+    if (T.lv) return { have: Math.min(T.lv, S().level | 0), total: T.lv };      // Runde 23c: Titel fürs höchste Level
     const list = T.list(); let have = 0;
     list.forEach(function (sp) { if (AA.bookHas(sp)) have++; });
     return { have: have, total: list.length };

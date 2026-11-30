@@ -11,8 +11,9 @@
   const As = AA.assets;
   const store = new Map(), info = new Map(), thumbs = new Map();
   /* Merkspeicher: Ein volles Becken (40 Tiere) braucht im schlimmsten Fall 4 Bilder je Tier (Körper, krank getönt, trauriges Pflaster, dessen
-     getönte Fassung) = 160. Darunter würde bei jedem Bild neu umgefärbt (gemessen: 257 statt 20 ms je Bild) – darum 200. */
-  const MAX = 200, MAX_INFO = 48, MAX_THUMB = 400;
+     getönte Fassung) = 160. Darunter würde bei jedem Bild neu umgefärbt (gemessen: 257 statt 20 ms je Bild) – darum 200.
+     Runde 23c: Meeresbecken 70, Tiefsee 60 Tiere – also 300. */
+  const MAX = 300, MAX_INFO = 48, MAX_THUMB = 400;
   function lruGet(m, k) { const v = m.get(k); if (v !== undefined) { m.delete(k); m.set(k, v); } return v; }
   function lruPut(m, k, v, max) { m.set(k, v); if (m.size > max) m.delete(m.keys().next().value); return v; }
 

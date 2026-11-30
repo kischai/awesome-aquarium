@@ -10,8 +10,19 @@
   AA.LEVELS = [0, 105, 225, 360, 520, 700, 915, 1160, 1435, 1760, 2130, 2560, 3050, 3620, 4275, 5030, 5895, 6895, 8050, 9380,
     10910, 12675, 14710, 17055, 19755, 22865, 26450, 30580, 35340, 40825, 47140,
     53770, 60730, 68040, 75715, 83775, 92240, 101125, 110455, 120250, 130535, 141335, 152675, 164585, 177090, 190220,
-    204005, 218480, 233680, 249640, 266395, 283990, 302465, 321860, 342225];
+    204005, 218480, 233680, 249640, 266395, 283990, 302465, 321860, 342225,
+    /* Runde 23c: Level 56–75 wie ab Level 32 – jedes Level braucht 5 % mehr XP als das vorige (auf 5 gerundet); trifft die Ankerpunkte aus dem
+       Konzept genau: 60 = 460.405, 65 = 611.260, 70 = 803.790, 75 = 1.049.520 */
+    363610, 386065, 409645, 434405, 460405, 487705, 516370, 546470, 578075, 611260,
+    646105, 682690, 721105, 761440, 803790, 848260, 894955, 943985, 995465, 1049520];
   AA.MAX_LEVEL = AA.LEVELS.length;
+  /* Runde 23c: Bis die neuen Tiere kommen (Runden 23f/g), bringt jedes Level ab 56 Münzen und Perlen obendrauf (zusätzlich zur einen Perle je Level).
+     Level 75: der Titel „Herrscher der Meere“ (AA.TITLES, lv) und der goldene Kronen-Rahmen um das Gesicht. */
+  AA.LV_OLD = 55;
+  AA.levelBonus = function (l) {
+    if (l <= AA.LV_OLD || l > AA.MAX_LEVEL) return null;
+    return l === AA.MAX_LEVEL ? { coins: 75000, pearls: 25 } : { coins: 1000 * (l - 50), pearls: 5 };
+  };
   AA.levelFor = function (xp) { let l = 1; while (l < AA.MAX_LEVEL && xp >= AA.LEVELS[l]) l++; return l; };
 
   AA.BAL = {
@@ -32,9 +43,10 @@
     trainTries: 3,
     feederKeep: 0.75,            // der Futterautomat hält die Fische mindestens so satt
     maxDeco: 36,                 // Deko-Teile pro Becken (Grundwert) – Runde 11: wächst mit der Größe, nie darunter (AA.decoMax)
-    decoBySize: [36, 42, 48, 54, 60, 66], decoOcean: 72, decoDeep: 60,      // Runde 14: je Größe +20 % (vorher 30/35/40/45, Meer 60, Tiefsee 50); Runde 20f: 150/175 Gal. 60/66
+    decoBySize: [36, 42, 48, 54, 60, 66], decoOcean: 72, decoDeep: 72,      // Runde 23c: Tiefsee 60 → 72. Runde 14: je Größe +20 % (vorher 30/35/40/45, Meer 60, Tiefsee 50); Runde 20f: 150/175 Gal. 60/66
     crawlBySize: [5, 5, 5, 5, 6, 7],   // Runde 20f: Krabbler je Größe (150 Gal. 6, 175 Gal. 7)
     maxCrawl: 5, maxCrawlBig: 8, // Krabbler pro Becken; Meeres- und Tiefsee-Becken 8 (Runde 11, vorher 10 überall)
+    maxCrawlDeep: 10,            // Runde 23c: Tiefsee-Becken 10
     cleanMax: 0.6                // so stark können sie das Veralgen höchstens bremsen
   };
 
@@ -1141,7 +1153,14 @@
   AA.BIG_SIZE = 3;
   AA.MAX_TANKS = 8;                                   // dazu kommt das Sonderangebot Süßwasser-Becken (bonus) – also höchstens 9
   /* Preis und Mindest-Level für Becken idx (0 = erstes; das Bonus-Becken zählt nicht mit) in Größe size (0 = 50 Gallonen) */
+  /* Runde 23c: ab Level 50 gilt nur noch eine Grenze – 50 Becken insgesamt, egal welche Sorte (normal, Süßwasser, Meeres-, Tiefsee-Becken).
+     Ab dem 15. Becken: normales Becken 2.000 + 250 je weiteres normales, Meeresbecken 30.000, Tiefsee-Becken 15.000. */
+  AA.TANKS50 = { lvl: 50, max: 50, price: 2000, step: 250, ocean: 30000, deep: 15000 };
   AA.tankReq = function (idx, size, bonus) {
+    if (!bonus && idx >= AA.MAX_TANKS) {                // Runde 23c: weitere normale Becken – kaufen ab Level 50, ausbauen wie das 8. Becken
+      if (!size) return { price: AA.TANKS50.price + AA.TANKS50.step * (idx - AA.MAX_TANKS), lvl: AA.TANKS50.lvl };
+      return AA.tankReq(AA.MAX_TANKS - 1, size);
+    }
     if (size >= 4) {                                    // Runde 20f: die großen Stufen – ab Level 20 (150 Gal.) bzw. 26 (175 Gal.), spätere Becken wie gehabt später
       const k = size - 4;
       return { price: [1500, 3000][k] + [250, 500][k] * (bonus ? 0 : idx), lvl: Math.max([20, 26][k] + (bonus ? 2 : 0), bonus ? 0 : 7 * idx + 2 * size) };
@@ -1310,7 +1329,7 @@
   /* Runde 20f (Damian, 19.11.2026): bis zu 3 Meeresbecken und 2 Tiefsee-Becken – jedes weitere später und teurer */
   AA.OCEAN.max = 3; AA.OCEAN.lvls = [40, 44, 48]; AA.OCEAN.prices = [15000, 22000, 30000];
   /* Tiefsee-Becken (Runde 9): ein einziges, stockdunkles Meerwasser-Becken. Nur Tiefsee-Tiere (deep an der Art) dürfen hinein – dort leuchten sie selbst. */
-  AA.DEEP = { lvl: 36, price: 9000, cap: 40, name: 'Tiefsee-Becken', wall: 'abyss', floor: 'lavasand' };
+  AA.DEEP = { lvl: 36, price: 9000, cap: 60, name: 'Tiefsee-Becken', wall: 'abyss', floor: 'lavasand' };      // Runde 23c: 60 Tiere (vorher 40), wie das 175-Gallonen-Becken
   AA.DEEP.max = 2; AA.DEEP.lvls = [36, 42]; AA.DEEP.prices = [9000, 15000];
   /* Zuchtstation: ein Becken bekommt eine Aufgabe (einmal kaufen, bleibt; pro Becken eine). */
   AA.ROLES = {
@@ -1420,7 +1439,8 @@
     { id: 'fresh', name: 'Süßwasser-Profi', ico: '🌿', pearls: 25, info: 'Alle Süßwasser-Arten (ohne Hybride und Saison-Tiere)', list: function () { return AA.FISH.filter(function (f) { return !f.hybrid && !f.season && !f.bday && f.water === 'fresh'; }).map(function (f) { return f.id; }); } },
     { id: 'salt', name: 'Meeres-Profi', ico: '🌊', pearls: 25, info: 'Alle Meerwasser-Arten (ohne Hybride und Saison-Tiere)', list: function () { return AA.FISH.filter(function (f) { return !f.hybrid && !f.season && !f.bday && (f.water || 'salt') === 'salt'; }).map(function (f) { return f.id; }); } },
     { id: 'colors', name: 'Farb-Fanatiker', ico: '🌈', pearls: 30, info: '10 Arten mit allen Farbvarianten', sets: 10 },
-    { id: 'all', name: 'Fisch-Enzyklopädie', ico: '📚', pearls: 60, info: 'Jede Art im Sammelbuch (ohne Saison-Tiere)', list: function () { return AA.FISH.filter(function (f) { return !f.season && !f.bday; }).map(function (f) { return f.id; }); } }
+    { id: 'all', name: 'Fisch-Enzyklopädie', ico: '📚', pearls: 60, info: 'Jede Art im Sammelbuch (ohne Saison-Tiere)', list: function () { return AA.FISH.filter(function (f) { return !f.season && !f.bday; }).map(function (f) { return f.id; }); } },
+    { id: 'lv75', name: 'Herrscher der Meere', ico: '👑', pearls: 75, info: 'Level 75 erreicht – das höchste Level, dazu der goldene Kronen-Rahmen', lv: 75 }      // Runde 23c
   ];
   AA.BIOTOPE_BY = {}; AA.BIOTOPES.forEach(function (b) { AA.BIOTOPE_BY[b.id] = b; });
 

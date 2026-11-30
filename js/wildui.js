@@ -51,12 +51,13 @@
 
   /* ================= Shop → Aquarien: Tiefsee-Becken ================= */
   UI.wildTankCards = function () {
-    const st = AA.deepStatus(), D = AA.DEEP, nx = AA.deepNext(), dn = AA.deepCount(), num = dn ? 'Zweites ' : '';
+    const st = AA.deepStatus(), D = AA.DEEP, nx = AA.deepNext(), dn = AA.deepCount(), num = dn >= 2 ? (dn + 1) + '. ' : (dn ? 'Zweites ' : '');
     const only = AA.FISH.filter(function (f) { return f.deep === 1 && !f.hybrid; }), also = AA.FISH.filter(function (f) { return f.deep === 2 && !f.hybrid; });
-    return '<div class="card wide deepcard"><div class="pic emoji">🌌</div><div class="nm">' + num + 'Tiefsee-Becken <small class="tagline">stockdunkel – hier leuchten die Bewohner selbst' + (dn ? ' · du hast ' + dn + ' von ' + D.max : '') + '</small></div>' +
+    return '<div class="card wide deepcard"><div class="pic emoji">🌌</div><div class="nm">' + num + 'Tiefsee-Becken <small class="tagline">stockdunkel – hier leuchten die Bewohner selbst' + (dn ? ' · du hast ' + dn : '') + '</small></div>' +
       '<div class="info">Ein riesiges, finsteres Meerwasser-Becken für ' + D.cap + ' Bewohner. Nur hier leben die ' + only.length + ' Tiefsee-Arten – vom Laternenfisch bis zum Quastenflosser. ' +
-      'Mit hinein dürfen ' + also.map(function (f) { return esc(f.name); }).join(', ') + '. Alle anderen bleiben draußen: zu dunkel, zu kalt.</div>' +
-      (st === 'owned' ? '<button class="buy active" disabled>✓ Beide gekauft</button>' : (st === 'level' ? '<button class="buy locked" disabled>🔒 Ab Level ' + nx.lvl + '</button>' :
+      'Mit hinein dürfen ' + also.map(function (f) { return esc(f.name); }).join(', ') + '. Alle anderen bleiben draußen: zu dunkel, zu kalt. ' +
+      'Bis zu ' + D.max + ' Tiefsee-Becken, ab Level ' + AA.TANKS50.lvl + ' so viele du willst (je ' + fmt(AA.TANKS50.deep) + ' Münzen, bis ' + AA.TANKS50.max + ' Becken insgesamt).</div>' +
+      (st === 'max' ? '<button class="buy active" disabled>✓ ' + AA.TANKS50.max + ' Becken – mehr geht nicht</button>' : (st === 'level' ? '<button class="buy locked" disabled>🔒 Ab Level ' + nx.lvl + '</button>' :
         '<button class="buy' + (st === 'coins' ? ' poor' : '') + '" data-act="buydeep"' + (st === 'coins' ? ' disabled' : '') + '>🌌 ' + num + 'Tiefsee-Becken · ' + coin() + ' ' + fmt(nx.price) + '</button>')) + '</div>';
   };
 
