@@ -95,11 +95,11 @@
     I.eye = unrle(vm.e, W, H);                        // Babys: Augenscheibe. Erwachsene: Kreise aus dem Rig
     I.eyes.forEach(function (e) { disc(I.eye, W, H, e[0], e[1], e[2] * 1.09); });   // 1,09 = so groß malt auch das Lid (tools/sad.py)
     I.mouth = unrle(vm.m, W, H);
-    // Pflaster „traurig“: dort ist der Mund gespiegelt (Erwachsene), das Lid reicht etwas über das Auge hinaus, die Baby-Augenscheibe ist umgedreht
+    // Pflaster „traurig“: dort ist der Mund gebogen (Erwachsene), das Lid reicht etwas über das Auge hinaus, die Baby-Augenscheibe ist umgedreht
     I.eyeS = new Uint8Array(W * H);
     if (vm.e) { const s = vm.e[0] * 2 + vm.e[1] - 1; I.eyeS = unrle(vm.e, W, H, s); }
     I.eyes.forEach(function (e) { disc(I.eyeS, W, H, e[0], e[1], e[2] * 1.09); });
-    I.mouthS = vm.m && vm.fy !== undefined ? unrle(vm.mf || vm.m, W, H, vm.fy) : new Uint8Array(W * H);
+    I.mouthS = vm.ms ? unrle(vm.ms, W, H) : (vm.m && vm.fy !== undefined ? unrle(vm.mf || vm.m, W, H, vm.fy) : new Uint8Array(W * H));      // 30.11.2026: ms = gebogener Mund (tools/sad.py); fy = alte Spiegelachse
     const lc = /^#[0-9a-f]{6}$/i.test(rig.lid || '') ? parseInt(rig.lid.slice(1), 16) : -1;
     I.lid = lc < 0 ? null : [(lc >> 16) & 255, (lc >> 8) & 255, lc & 255];
     // Helligkeit des Körpers (Median): bei fast schwarzen Arten vorher aufhellen
