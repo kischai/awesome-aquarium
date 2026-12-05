@@ -490,6 +490,13 @@
        nicht in Aufträgen, Geschenken, Sammel-Titeln oder Level-Hinweisen; im Sammelbuch nur, wer ihn hat */
     { id: 'mondriandiscus', name: 'Mondrian-Diskus', bday: 2026, ultra: true, sterile: true, fixedValue: 100000, water: 'both', lvl: 1, price: 0, sell: 100000, hours: 6, len: 112, speed: 30, egg: '#ffd21f',
       info: 'Ultra selten: ein Diskus wie ein Gemälde – Rot, Gelb, Blau und Weiß in schwarzen Rahmen. Ein Geburtstagsgeschenk, das es nur einmal gibt. Lässt sich nicht züchten und ist 100.000 Münzen wert.' },
+    /* Runde 23s: Geburtstags-Paket für Mama (05.12.2026) im Sissi-Stil – wie Runde 23p: bday = nur als Sonder-Geschenk aus der Wolke, sonst unsichtbar */
+    { id: 'sissi', name: 'Prinzessin von Österreich', bday: 2026, ultra: true, sterile: true, fixedValue: 100000, water: 'both', lvl: 1, price: 0, sell: 100000, hours: 6, len: 112, speed: 32, egg: '#f4ecf6',
+      info: 'Ultra selten: die Sonderedition der Prinzessin von Burundi in Porzellanweiß, mit Diamantsternen auf den Flossen wie im Haar von Kaiserin Sisi. Ein Geburtstagsgeschenk, das es nur einmal gibt. Lässt sich nicht züchten und ist 100.000 Münzen wert.' },
+    { id: 'franz', name: 'Prinz von Österreich', bday: 2026, ultra: true, sterile: true, fixedValue: 100000, water: 'both', lvl: 1, price: 0, sell: 100000, hours: 6, len: 120, speed: 32, egg: '#dfeefb',
+      info: 'Ultra selten: Sissis Prinz in den Farben der Uniform von Kaiser Franz Joseph – weißer Rock, rote Flossen, goldener Kragen und der berühmte Kaiserbart. Ein Geburtstagsgeschenk, das es nur einmal gibt. Lässt sich nicht züchten und ist 100.000 Münzen wert.' },
+    { id: 'lipizzaner', name: 'Lipizzaner-Seepferdchen', bday: 2026, ultra: true, sterile: true, fixedValue: 100000, water: 'both', lvl: 1, price: 0, sell: 100000, hours: 6, len: 62, speed: 27, egg: '#eef0f2',
+      info: 'Ultra selten: ein schneeweißes Seepferdchen mit silberner Mähne – wie die Lipizzaner der Spanischen Hofreitschule in Wien. Ein Geburtstagsgeschenk, das es nur einmal gibt. Lässt sich nicht züchten und ist 100.000 Münzen wert.' },
     /* ---------- Runde 23f (30.11.2026): Riesen und Urzeit für Level 51–65 – auf jedem Level genau ein neues Tier (Bilder: ♂ Konzept 28.11.,
        Babys neu gemalt, ♀ = ♂ + Wimpern). prehist = Urzeit-Tier: lebt nur im Urzeit-Becken (AA.PREHIST, ab Level 56). ---------- */
     { id: 'orca', name: 'Orca', ocean: true, lvl: 51, price: 6000, sell: 6750, hours: 104, len: 360, speed: 50, egg: '#1d1f26', hab: 'open',
@@ -502,7 +509,7 @@
       info: 'Ein rosa Hai mit Schaufel-Nase aus 1000 Metern Tiefe. Beim Zubeißen schießt sein Kiefer nach vorn – zum Glück nur beim Futter.' },
     { id: 'spermwhale', name: 'Pottwal', ocean: true, lvl: 55, price: 9800, sell: 11000, hours: 130, len: 420, speed: 26, egg: '#4a4e5c', hab: 'open',
       info: 'Der Riese mit dem Kasten-Kopf taucht 2000 Meter tief und hat das größte Gehirn der Welt. Moby Dick war einer.' },
-    { id: 'ammonoid', name: 'Ammonit', prehist: true, lvl: 56, price: 10500, sell: 11800, hours: 120, len: 150, speed: 16, egg: '#ff9a3c',
+    { id: 'ammonoid', name: 'Ammonit', prehist: true, lvl: 56, price: 10500, sell: 11800, hours: 120, len: 150, speed: 16, egg: '#ff9a3c', sway: true,      // Runde 23g: Schale starr, Tentakel bewegen sich (tools/rig.py 'rigid'), dazu wiegt er sich sacht
       info: 'Ein Tintenfisch im Schneckenhaus – vor 66 Millionen Jahren überall im Meer. Seine Schalen findet man heute als Versteinerung.' },
     { id: 'dunkleosteus', name: 'Dunkleosteus', prehist: true, lvl: 57, price: 11500, sell: 12900, hours: 124, len: 330, speed: 30, egg: '#9a5a32',
       info: 'Ein Panzerfisch aus der Urzeit: Statt Zähnen hatte er scharfe Knochenplatten im Maul – einer der stärksten Bisse aller Zeiten.' },
@@ -609,7 +616,10 @@
     carp: { roll: AA.CARP.roll, list: ['cwild', 'czeil', 'albino', 'rainbow', 'cblack'], plain: 'Schuppenkarpfen', col: '#c9a227' },
     peacock: { roll: { '': 40, psun: 24, prubin: 16, pob: 10, pdragon: 4, albino: 4, rainbow: 2 }, list: ['psun', 'prubin', 'pob', 'pdragon', 'albino', 'rainbow'], plain: 'Rot-Blau', col: '#ff5a2a' },
     diamondclown: { roll: { '': 1 }, list: [], plain: 'Diamant', col: '#bfe8ff' },      // Runde 23a: unfruchtbar, Einzelstück – keine Farbvarianten
-    mondriandiscus: { roll: { '': 1 }, list: [], plain: 'Mondrian', col: '#ffd21f' }     // Runde 23p: Geburtstags-Einzelstück – keine Farbvarianten
+    mondriandiscus: { roll: { '': 1 }, list: [], plain: 'Mondrian', col: '#ffd21f' },     // Runde 23p: Geburtstags-Einzelstück – keine Farbvarianten
+    sissi: { roll: { '': 1 }, list: [], plain: 'Porzellanweiß', col: '#f4ecf6' },          // Runde 23s: Geburtstags-Einzelstücke – keine Farbvarianten
+    franz: { roll: { '': 1 }, list: [], plain: 'Kaiserlich', col: '#dfeefb' },
+    lipizzaner: { roll: { '': 1 }, list: [], plain: 'Schneeweiß', col: '#eef0f2' }
   };
   AA.VAR_BY = {};
   AA.VARIANTS.forEach(function (v) { AA.VAR_BY[v.id] = v; });
@@ -993,7 +1003,18 @@
     { id: 'bohrmaschine', name: 'Versunkene Bohrmaschine', cat: 'prop', bday: 2026, lvl: 1, price: 0, w: 100, sink: 5, size: [0.6, 2.0],
       info: 'Ein Akkuschrauber in Türkisblau, bewachsen mit Seetang und Seepocken. Bohrt jetzt Löcher ins Wasser.' },
     { id: 'notinyhats', name: 'Schild „No tiny hats“', cat: 'prop', bday: 2026, lvl: 1, price: 0, w: 110, sink: 6, text: true,
-      info: 'Hier gilt: keine kleinen Hüte. Punkt.' }
+      info: 'Hier gilt: keine kleinen Hüte. Punkt.' },
+    // Runde 23s: Geburtstags-Paket für Mama – bday = nur als Sonder-Geschenk, nicht zu kaufen und nicht zu vervielfältigen
+    { id: 'trophy_bestmom', name: 'Beste Mama der Welt – Award 2026', cat: 'prop', bday: 2026, lvl: 1, price: 0, w: 104, sink: 4, trophy: 7, text: true,
+      info: 'Der goldene Award für die beste Mama der Welt – mit euch beiden drauf. Zum Geburtstag 2026. Gibt es genau einmal.' },
+    { id: 'schoenbrunn', name: 'Schloss Schönbrunn', cat: 'prop', bday: 2026, lvl: 1, price: 0, w: 240, sink: 6, size: [0.5, 2.0], hide: [0, 0.2],
+      info: 'Das Sommerschloss von Kaiserin Sisi in Schönbrunner Gelb – mit Freitreppe und einem Tor, durch das die Fische schwimmen.' },
+    { id: 'sissigrotte', name: 'Sissis Grotte', cat: 'rock', bday: 2026, lvl: 1, price: 0, w: 200, sink: 7, size: [0.5, 2.7], hide: [0, 0.24],
+      info: 'Eine Grotte aus rosa geädertem Marmor mit goldenem Bogen, Veilchen am Eingang und einem Diamantstern darüber.' },
+    { id: 'kaiserfarn', name: 'Kaiserinnen-Farn', cat: 'plant', bday: 2026, lvl: 1, price: 0, w: 130, sway: 0.04, sink: 5,
+      info: 'Ein buschiger, sattgrüner Farn, der sich sanft in der Strömung wiegt.' },
+    { id: 'porzellankrabbe', name: 'Porzellankrabbe', cat: 'critter', bday: 2026, lvl: 1, price: 0, w: 78, sink: 2, job: 'food', crawl: ['crab', 24], legs: 'porzellankrabbe', sym: true, eats: true, water: 'both',
+      info: 'Weiß wie Wiener Porzellan, mit rosa Tupfen. Fächelt mit gefiederten Armen Futter aus dem Wasser und räumt Futterreste weg.' }
   ];
   AA.DECO_BY = {};
   AA.DECO.forEach(function (d) { AA.DECO_BY[d.id] = d; });
@@ -1156,6 +1177,7 @@
     { id: 'xmas', name: 'Weihnachten', pearls: 8, img: 'bg/xmas', gy: 0.62, special: true, cols: ['#7db7db', '#58a5de', '#55a1ec', '#2a79d9'], far: '#6aa1da', ray: '255,255,235' },
     { id: 'urzeit', name: 'Urzeit-Meer', pearls: 12, img: 'bg/urzeit', gy: 0.55, home: 'salt', special: true, cols: ['#99d4ad', '#8cc7a9', '#3bc6c1', '#12afc1'], far: '#5cc4b6', ray: '255,240,200' },      // Runde 23f: gehört zum Urzeit-Becken dazu
     { id: 'xmasmarket', name: 'Weihnachtsmarkt', pearls: 0, advent: 17, img: 'bg/xmasmarket', gy: 0.62, special: true, cols: ['#7db7db', '#58a5de', '#55a1ec', '#2a79d9'], far: '#6aa1da', ray: '255,255,235' },      // Runde 23a: nur aus dem Adventskalender
+    { id: 'schlosspark', name: 'Schlosspark Schönbrunn', pearls: 0, bday: 2026, img: 'bg/schlosspark', gy: 0.64, special: true, cols: ['#92edaf', '#41dfd3', '#2bd0bf', '#18bec3'], far: '#33d5c2', ray: '255,245,215' },      // Runde 23s: nur aus Mamas Geburtstags-Paket
     { id: 'vents', name: 'Tiefsee-Schlote', pearls: 7, img: 'bg/vents', gy: 0.56, home: 'salt', cols: ['#0256a6', '#043284', '#062b7d', '#0a236b'], far: '#253680', ray: '255,255,235' },
     { id: 'jungle', name: 'Amazonas-Dschungel', pearls: 6, img: 'bg/jungle', gy: 0.58, home: 'fresh', cols: ['#cddb34', '#cbd53b', '#beb82f', '#b89d31'], far: '#aea226', ray: '255,255,235' },
     { id: 'castlelake', name: 'Burgsee', pearls: 6, img: 'bg/castlelake', gy: 0.66, home: 'fresh', cols: ['#8defb7', '#4dd5ca', '#39c4c6', '#29aeb6'], far: '#44baad', ray: '255,255,235' },

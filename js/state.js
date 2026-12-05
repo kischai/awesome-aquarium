@@ -971,7 +971,7 @@
   AA.setWall = function (id) {
     const s = AA.state, def = AA.WALL_BY[id];
     if (!def) return 'unknown';
-    if ((def.theme || def.advent) && s.walls.indexOf(id) < 0) return 'locked';      // Runde 19: Gold-Kulisse – nur zu verdienen (js/themes.js); Runde 23a: Adventskalender
+    if ((def.theme || def.advent || def.bday) && s.walls.indexOf(id) < 0) return 'locked';      // Runde 23s: Geburtstags-Kulisse      // Runde 19: Gold-Kulisse – nur zu verdienen (js/themes.js); Runde 23a: Adventskalender
     if (s.walls.indexOf(id) < 0) {
       if (s.pearls < def.pearls) return 'pearls';
       AA.addPearls(-def.pearls);

@@ -259,7 +259,7 @@
     const s = AA.state, t = AA.tank(), have = AA.decoCount(t, true), cmax = AA.crawlMax(t), full = have >= cmax, cp = AA.cleanPower(t);
     let h = '<div class="sec">Krabbler wuseln von allein über den Kies und brauchen kein Futter – Schnecken, Seesterne und Seeigel klettern auch an die Scheibe 🪟. In „' + esc(t.name) + '“ leben <b>' + have + ' von ' + cmax + '</b>' + (t.ocean || t.deep || t.prehist ? '' : ' (im Meeresbecken passen ' + AA.BAL.maxCrawlBig + ', im Tiefsee-Becken ' + (AA.BAL.maxCrawlDeep || AA.BAL.maxCrawlBig) + ')') + '.' +
       (UI.lifeCrewTop ? UI.lifeCrewTop(t) : ' Algenfresser 🧽 bremsen das Veralgen' + (cp > 0 ? ' – im Moment um <b>' + Math.round(cp * 100) + ' %</b>' : '') + ' (zusammen höchstens ' + Math.round(B.cleanMax * 100) + ' %).') + (UI.wildCrewNote ? UI.wildCrewNote(t) : '') + '</div>';
-    const cr = AA.DECO.filter(function (d) { return d.crawl && !d.season; }).sort(function (a, b) { return a.lvl - b.lvl; });
+    const cr = AA.DECO.filter(function (d) { return d.crawl && !d.season && !d.bday; }).sort(function (a, b) { return a.lvl - b.lvl; });
     /* Runde 23f: erst die, die hier krabbeln dürfen; dann Tiefsee- und Urzeit-Krabbler mit eigener Überschrift (und Weg dorthin), zuletzt das andere Wasser */
     const go = function (test) { const i = s.tanks.findIndex(test); return i >= 0 ? ' <button class="lnk" data-act="gotankstore" data-id="' + i + '">→ zu „' + esc(s.tanks[i].name) + '“ wechseln</button>' : ' Gibt es im Reiter <button class="lnk" data-act="tab" data-id="tank">🏠 Aquarien</button>.'; };
     const BOUND = [['deep', '🌌 <b>Tiefsee-Krabbler</b> – krabbeln nur im Tiefsee-Becken.', function (tk) { return tk.deep; }], ['prehist', '🦕 <b>Urzeit-Krabbler</b> – krabbeln nur im Urzeit-Becken.', function (tk) { return tk.prehist; }]];
@@ -297,7 +297,7 @@
     }).join('');
     if (UI.ecoShapes) h += UI.ecoShapes();
     /* Runde 12: Hintergründe gehören dir, sobald du sie einmal gekauft hast – in jedem Becken. Deine stehen oben, getrennt vom Rest. */
-    const isOwned = function (w) { return s.walls.indexOf(w.id) >= 0 || (!w.pearls && !w.theme && !w.advent); };      // Gratis-Farben gelten als vorhanden; Gold-Kulissen (Runde 19) gibt es nur zu verdienen
+    const isOwned = function (w) { return s.walls.indexOf(w.id) >= 0 || (!w.pearls && !w.theme && !w.advent && !w.bday); };      // Runde 23s: Geburtstags-Kulisse nur, wer sie geschenkt bekam      // Gratis-Farben gelten als vorhanden; Gold-Kulissen (Runde 19) gibt es nur zu verdienen
     const wallCard = function (w) {
       const owned = isOwned(w);
       let btn;
@@ -310,7 +310,7 @@
         (w.special ? '<span class="tag-special" title="Besonders kräftige Kulisse – ein Hingucker">✨ Spezial</span>' : '') + (w.img ? '<span>🖼️ Gemalt</span>' : '') + (w.home ? '<span>' + AA.WATER[w.home].ico + ' ' + AA.WATER[w.home].name + '</span>' : '') + '</div>';
       return '<div class="card' + (owned ? ' is-owned' : '') + '"><div class="pic floor"><img data-wl="' + w.id + '" src="' + V.wallThumb(w.id) + '" alt=""></div><div class="nm">' + esc(w.name) + '</div>' + tg + btn + '</div>';
     };
-    const mineW = AA.WALLS.filter(isOwned), shopW = AA.WALLS.filter(function (w) { return !isOwned(w) && !w.theme && !w.advent; }), goldW = AA.WALLS.filter(function (w) { return !isOwned(w) && w.theme; });
+    const mineW = AA.WALLS.filter(isOwned), shopW = AA.WALLS.filter(function (w) { return !isOwned(w) && !w.theme && !w.advent && !w.bday; }), goldW = AA.WALLS.filter(function (w) { return !isOwned(w) && w.theme && !w.bday; });      // Runde 23s: Geburtstags-Kulisse nur, wer sie hat
     h += '<div class="sec">🖼️ <b>Deine Hintergründe</b> (' + mineW.length + ') – einmal mit Perlen gekauft, gehören sie dir für immer und passen in <b>jedes</b> Becken. Einfach „Verwenden“.</div>';
     h += mineW.map(wallCard).join('');
     if (shopW.length) h += '<div class="sec">Weitere Hintergründe – kosten einmalig Perlen (jedes Level und jede Medaille bringt welche)</div>' + shopW.map(wallCard).join('');

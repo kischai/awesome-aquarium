@@ -531,7 +531,22 @@
       cv.width = Math.max(1, Math.min(iw, Math.ceil(x1 * iw) + 1) - px); cv.height = Math.max(1, Math.min(ih, Math.ceil(y1 * ih) + 1) - py);
       const g = cv.getContext('2d');
       g.translate(-px, -py); polyPath(g, L.p, iw, ih); g.clip(); g.drawImage(img, 0, 0);
-      return { cv: cv, x: px / iw, y: py / ih, L: L };
+      const P = { cv: cv, x: px / iw, y: py / ih, L: L };
+      if (L.n > 1 && L.t) {                            // Runde 23g: biegsam (Tentakel) – das Stück längs der Achse Gelenk → Spitze in L.n Glieder schneiden
+        const ax = (L.t[0] - L.j[0]) * iw, ay = (L.t[1] - L.j[1]) * ih, len = Math.hypot(ax, ay) || 1, ux = ax / len, uy = ay / len, jx = L.j[0] * iw, jy = L.j[1] * ih, B = iw + ih;
+        P.segs = [];
+        for (let i = 0; i < L.n; i++) {                // jedes Glied greift ein Stück ins vorige (deckt die Fuge beim Biegen); das erste nimmt den Saum mit, das letzte die Spitze
+          const s0 = i ? (i / L.n - 0.08) * len : -B, s1 = i === L.n - 1 ? B : (i + 1) / L.n * len + 0.5;
+          const c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height;
+          const g2 = c2.getContext('2d');
+          g2.translate(-px, -py); g2.beginPath();
+          g2.moveTo(jx + ux * s0 - uy * B, jy + uy * s0 + ux * B); g2.lineTo(jx + ux * s1 - uy * B, jy + uy * s1 + ux * B);
+          g2.lineTo(jx + ux * s1 + uy * B, jy + uy * s1 - ux * B); g2.lineTo(jx + ux * s0 + uy * B, jy + uy * s0 - ux * B);
+          g2.closePath(); g2.clip(); g2.drawImage(cv, px, py);
+          P.segs.push(c2);
+        }
+      }
+      return P;
     });
     c = { rig: rig, body: body, parts: parts };
     LIMBC.set(img, c);
@@ -558,6 +573,19 @@
         const P = c.parts[i], L = P.L;
         if (!!L.far !== far) continue;
         const B = AA.bodyAt(rig, L.j[0], phase, amp, w, h), jx = (L.j[0] - 0.5) * w + B.x, jy = (L.j[1] - 0.5) * h + B.y;
+        if (P.segs) {                                  // Runde 23g: Tentakel – Glied für Glied weiterdrehen, die Welle läuft von der Wurzel zur Spitze (L.g = Versatz je Glied)
+          const n = P.segs.length, lag = L.g || 0.8, dx = (L.t[0] - L.j[0]) * w / n, dy = (L.t[1] - L.j[1]) * h / n;
+          const ox = (P.x - L.j[0]) * w, oy = (P.y - L.j[1]) * h, cw = P.cv.width / img.width * w, ch = P.cv.height / img.height * h;
+          let sx = jx, sy = jy;
+          for (let s = 0; s < n; s++) {
+            const th = L.a * k * Math.pow((s + 1) / n, 1.2) * Math.sin(phase * L.f + L.o - s * lag) + B.a, cs = Math.cos(th), sn = Math.sin(th);
+            ctx.save(); ctx.translate(sx, sy); ctx.rotate(th);
+            ctx.drawImage(P.segs[s], ox - dx * s, oy - dy * s, cw, ch);
+            ctx.restore();
+            sx += dx * cs - dy * sn; sy += dx * sn + dy * cs;
+          }
+          continue;
+        }
         const ang = (L.occ ? L.a * (AA.lureK || 0) * Math.sin((AA.lureT || 0) * L.f + L.o)      // Runde 14: Angel wedelt nur, wenn der Fisch gerade will (Fish.lureE)
           : L.a * k * Math.sin(phase * L.f + L.o)) + B.a;
         ctx.save(); ctx.translate(jx, jy); ctx.rotate(ang);
@@ -584,6 +612,7 @@
     else if (k === 'whip') AA.drawWhip(ctx, img, w, h, phase * 0.8, rig, amp);
     else if (k === 'ribbon') AA.drawRibbon(ctx, img, w, h, phase * 0.9, rig, amp);
     else if (k === 'snake' && AA.drawSnakeSprite) AA.drawSnakeSprite(ctx, img, w, h, phase, rig, amp);      // Runde 20c (js/snake.js)
+    else if (k === 'rigid') ctx.drawImage(img, -w / 2, -h / 2, w, h);      // Runde 23g: Ammonit – die Schale bleibt starr, es bewegen sich nur die Tentakel (rig.limbs)
     else AA.drawWavy(ctx, img, w, h, phase, rig, amp);
   }
 
