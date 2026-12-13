@@ -272,7 +272,7 @@
      o.ph = Foto als JPEG-data:-Adresse (beim Auswählen verkleinert, siehe js/decorui.js) – liegt im Spielstand und reist so beim Speichern in die
      Wolke mit; wer zu Besuch kommt, sieht es. Damit der Spielstand klein bleibt: höchstens AA.PHOTO.max Fotos im ganzen Spiel (Becken und Lager).
      o.tx = Text, höchstens AA.SIGN_MAX Zeichen, ohne Steuerzeichen. */
-  AA.PHOTO = { max: 12, maxLen: 90000, w: 240, h: 306 };
+  AA.PHOTO = { max: 12, maxLen: 90000, side: 360 };      // Runde 25: Foto im eigenen Seitenverhältnis (lange Seite 360), jeder Rahmen schneidet es selbst zu
   AA.SIGN_MAX = 28;
   AA.photoOk = function (v) { return typeof v === 'string' && v.length <= AA.PHOTO.maxLen && /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(v); };
   AA.signClean = function (v) { return typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, AA.SIGN_MAX).trim() : ''; };

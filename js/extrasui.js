@@ -95,7 +95,11 @@
     herz26: { coins: 50000, pearls: 1000, fish: [['tigerkatze', 'Tiger', 'm']], fishIco: '🐱',
       trophy: ['trophy_bestgf', 'Beste Freundin der Welt – Award 2026'], card: 'gift',
       title: '🎁 Geschenk von Adrian 🪱', sub: 'Ein Paket, das es genau einmal gibt – nur für dich:',
-      note: 'Der Award liegt im Deko-Lager 📦 – stell ihn hin, wo du willst.', sign: '', thanks: 'Danke! 💝' }
+      note: 'Der Award liegt im Deko-Lager 📦 – stell ihn hin, wo du willst.', sign: '', thanks: 'Danke! 💝' },
+    /* 13.12.2026: Chanukka-Leuchter – nur ein Stück, keine Münzen (pic = Bild auf der Karte) */
+    menorah26: { deco: ['menorah'], pic: 'menorah', card: 'gift',
+      title: '🕎 Chag Chanukka Sameach!', sub: 'Ein Stück, das es genau einmal gibt – nur für dich:',
+      items: [['🕎', 'menorah', ' – nachts brennen alle neun Flammen']], note: 'Der Leuchter liegt im Deko-Lager 📦 – stell ihn hin, wo du willst.', sign: '', thanks: 'Toda! 💙' }
   };
   function spPlace(x) {                                // ein erwachsenes Einzelstück ins erste passende Becken mit Platz (das aktuelle zuerst)
     const s = AA.state, def = AA.FISH_BY[x[0]]; if (!def) return true;
@@ -161,11 +165,11 @@
     const items = (P.items || []).map(function (x) { return x[0] + ' <b>' + D(x[1]) + '</b>' + (x[2] || ''); }).join(' · ');
     const wl = P.wallNote && P.walls && AA.WALL_BY[P.walls[0]] ? '<li>🖼️ Kulisse <b>' + esc(AA.WALL_BY[P.walls[0]].name) + '</b></li>' : '';
     return '<div class="hero news spcard">' +
-      '<img class="sp-pic" src="' + AA.assets.src('deco/' + (P.trophy ? P.trophy[0] : 'trophy_gold')) + '" alt="">' +
+      '<img class="sp-pic" src="' + AA.assets.src('deco/' + (P.pic || (P.trophy ? P.trophy[0] : 'trophy_gold'))) + '" alt="">' +
       '<div class="h2">' + esc(P.title || '🎂 Alles Gute zum Geburtstag! 🎉') + '</div>' +
       '<div class="sub">' + esc(P.sub || '') + '</div>' +
       '<ul>' +
-        '<li>🪙 <b>' + fmt(P.coins || 0) + ' Münzen</b> und 🦪 <b>' + fmt(P.pearls || 0) + ' Perlen</b></li>' +
+        (P.coins || P.pearls ? '<li>🪙 <b>' + fmt(P.coins || 0) + ' Münzen</b> und 🦪 <b>' + fmt(P.pearls || 0) + ' Perlen</b></li>' : '') +
         fishLi +
         (P.trophy ? '<li>🏆 <b>„' + D(P.trophy[0]) + '“</b></li>' : '') +
         (items ? '<li>' + items + '</li>' : '') + wl +

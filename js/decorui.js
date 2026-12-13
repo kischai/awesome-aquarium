@@ -155,8 +155,8 @@
       '<button class="btn grey" data-act="storedeco" title="Ins Lager statt verkaufen – später in jedes Becken wieder einsetzen">📦 Ins Lager</button></div>';
   };
   function rebuild() { UI.buildCard(); }
-  /* Runde 24: Foto aus der Galerie (am Handy: Fotos/Galerie, am Rechner: Datei) – verkleinert auf AA.PHOTO.w × h (passend zur Bildfläche im
-     Rahmen, mittig zugeschnitten), als JPEG. Dreht Handy-Fotos richtig herum (createImageBitmap mit imageOrientation, sonst macht das der Browser). */
+  /* Runde 24: Foto aus der Galerie (am Handy: Fotos/Galerie, am Rechner: Datei) – verkleinert auf höchstens AA.PHOTO.side an der langen Seite
+     (Runde 25: im eigenen Seitenverhältnis; jeder Rahmen schneidet sich die Mitte selbst zu), als JPEG. Dreht Handy-Fotos richtig herum (createImageBitmap mit imageOrientation, sonst macht das der Browser). */
   function pickPhoto(o) {
     const inp = document.createElement('input');
     inp.type = 'file'; inp.accept = 'image/*';
@@ -168,12 +168,11 @@
       if (!/^image\//.test(f.type || 'image/')) { why('photobad'); return; }
       UI.toast('🖼️ Foto wird eingerahmt …');
       loadImage(f).then(function (im) {
-        const W0 = AA.PHOTO.w, H0 = AA.PHOTO.h, iw = im.width, ih = im.height;
-        const k = Math.max(W0 / iw, H0 / ih), sw = W0 / k, sh = H0 / k;
+        const iw = im.width, ih = im.height, k = Math.min(1, AA.PHOTO.side / Math.max(iw, ih)), W0 = Math.max(1, Math.round(iw * k)), H0 = Math.max(1, Math.round(ih * k));
         const cv = document.createElement('canvas'); cv.width = W0; cv.height = H0;
         const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
         g.fillStyle = '#fff'; g.fillRect(0, 0, W0, H0);
-        g.drawImage(im, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, W0, H0);
+        g.drawImage(im, 0, 0, iw, ih, 0, 0, W0, H0);
         if (im.close) im.close();
         let url = cv.toDataURL('image/jpeg', 0.82);
         if (url.length > AA.PHOTO.maxLen) url = cv.toDataURL('image/jpeg', 0.62);

@@ -1105,7 +1105,60 @@
     { id: 'sternschnecke', name: 'Sternschnecke', cat: 'critter', lvl: 18, price: 85, w: 84, sink: 2, crawl: ['snail', 4],
       info: 'Eine Meeres-Nacktschnecke ohne Haus, dafür in Neonfarben. Der Federbusch auf ihrem Rücken sind ihre Kiemen.' },
     { id: 'koenigskrabbe', name: 'Königskrabbe', cat: 'critter', lvl: 46, price: 320, w: 150, sink: 2, crawl: ['walk', 8], sym: true, deep: 1, job: 'food', eats: true,
-      info: 'Die Rote Königskrabbe aus dem eiskalten Nordmeer – mit Beinen von über einem Meter Spannweite. Räumt Futterreste vom Boden.' }
+      info: 'Die Rote Königskrabbe aus dem eiskalten Nordmeer – mit Beinen von über einem Meter Spannweite. Räumt Futterreste vom Boden.' },
+    /* ---------- Runde 25 (13.12.2026): neun Rahmen für eigene Fotos (photo = Bildfläche; photoMask = runde/Herz-/schräge Fläche, Form in deco/<id>_pm)
+       und acht Schilder für eigenen Text (label = Schriftfeld, labelColor/labelEmboss = Schrift), dazu Gizeh, Korallen, Steine, Holz ---------- */
+    { id: 'rahmen_schwarz', name: 'Schlichter Rahmen (schwarz)', cat: 'prop', text: true, photo: [0.0431,  0.0539,  0.9569,  0.7042], lvl: 4, price: 35, w: 150, sink: 4, size: [0.6, 2.4],
+      info: 'Schlicht und modern, im Querformat – dein Foto steht im Mittelpunkt. Im Becken antippen und „Foto wählen“.' },
+    { id: 'sofortbild', name: 'Sofortbild', cat: 'prop', text: true, photo: [0.1018,  0.1889,  0.9027,  0.5273], photoMask: true, lvl: 5, price: 30, w: 80, sink: 3, size: [0.6, 2.4],
+      info: 'Ein Sofortbild an der Wäscheklammer, auf einem Zweig in der Muschel. Im Becken antippen und „Foto wählen“.' },
+    { id: 'rahmen_quer', name: 'Barockrahmen (quer)', cat: 'prop', text: true, photo: [0.1388,  0.2659,  0.859,  0.7221], lvl: 7, price: 60, w: 150, sink: 4, size: [0.6, 2.4],
+      info: 'Goldener Barockrahmen mit Muscheln und Perlen, im Querformat. Im Becken antippen und „Foto wählen“.' },
+    { id: 'rahmen_treibholz', name: 'Treibholz-Rahmen', cat: 'prop', text: true, photo: [0.1751,  0.2282,  0.7549,  0.7626], photoMask: true, lvl: 8, price: 50, w: 130, sink: 4, size: [0.6, 2.4],
+      info: 'Vier Treibholz-Stöcke, mit Seil gebunden, dazu Muschel und Seestern. Im Becken antippen und „Foto wählen“.' },
+    { id: 'rahmen_herz', name: 'Herzrahmen', cat: 'prop', text: true, photo: [0.1128,  0.1221,  0.8815,  0.7703], photoMask: true, lvl: 9, price: 70, w: 120, sink: 4, size: [0.6, 2.4],
+      info: 'Ein Herz aus Rot und Gold – für ein Lieblingsfoto. Im Becken antippen und „Foto wählen“.' },
+    { id: 'rahmen_rund', name: 'Medaillon', cat: 'prop', text: true, photo: [0.1222,  0.2268,  0.8718,  0.7743], photoMask: true, lvl: 10, price: 80, w: 110, sink: 4, size: [0.6, 2.4],
+      info: 'Rundes goldenes Medaillon mit Perlen und Schleife. Im Becken antippen und „Foto wählen“.' },
+    { id: 'staffelei', name: 'Staffelei', cat: 'prop', text: true, photo: [0.083,  0.1843,  0.9114,  0.6275], lvl: 12, price: 90, w: 130, sink: 5, size: [0.6, 2.4],
+      info: 'Eine Leinwand auf der Staffelei, mit Farbpalette – dein Foto als Gemälde. Im Becken antippen und „Foto wählen“.' },
+    { id: 'bullauge', name: 'Bullauge', cat: 'prop', text: true, photo: [0.131,  0.1781,  0.8554,  0.7319], photoMask: true, lvl: 14, price: 120, w: 120, sink: 5, size: [0.6, 2.4],
+      info: 'Ein Messing-Bullauge auf dem Fels: Durch das runde Fenster schaut dein Foto. Im Becken antippen und „Foto wählen“.' },
+    { id: 'fernseher', name: 'Retro-Fernseher', cat: 'prop', text: true, photo: [0.0919,  0.3492,  0.6844,  0.7675], photoMask: true, lvl: 16, price: 150, w: 140, sink: 4, size: [0.6, 2.4],
+      info: 'Ein alter Fernseher aus den 60ern – im Programm: dein Foto. Im Becken antippen und „Foto wählen“.' },
+    { id: 'wegweiser', name: 'Wegweiser', cat: 'prop', text: true, label: [0.07,  0.2,  0.78,  0.5], lvl: 4, price: 30, w: 140, sink: 6, size: [0.6, 2.4],
+      info: 'Ein Pfeil aus Holz – wohin er zeigt, schreibst du selbst. Im Becken antippen und deinen Text eintippen.' },
+    { id: 'muschelschild', name: 'Muschel-Schild', cat: 'prop', text: true, label: [0.098,  0.213,  0.897,  0.528], labelColor: '#2f4f6e', labelEmboss: 'rgba(255,255,255,0.6)', lvl: 6, price: 40, w: 130, sink: 6, size: [0.6, 2.4],
+      info: 'Ein weißes Strandschild mit Muscheln, Seestern und Fischernetz. Im Becken antippen und deinen Text eintippen.' },
+    { id: 'surfbrett', name: 'Surfbrett', cat: 'prop', text: true, label: [0.135,  0.385,  0.852,  0.555], labelColor: '#1d4a63', labelEmboss: null, lvl: 7, price: 45, w: 70, sink: 5, size: [0.6, 2.4],
+      info: 'Ein Surfbrett im Sand – dein Text steht auf dem weißen Streifen. Im Becken antippen und deinen Text eintippen.' },
+    { id: 'pergament', name: 'Pergamentrolle', cat: 'prop', text: true, label: [0.179,  0.348,  0.804,  0.599], lvl: 9, price: 55, w: 100, sink: 5, size: [0.6, 2.4],
+      info: 'Eine alte Schriftrolle mit Wachssiegel, an einem krummen Stock. Im Becken antippen und deinen Text eintippen.' },
+    { id: 'strassenschild', name: 'Straßenschild', cat: 'prop', text: true, label: [0.126,  0.166,  0.872,  0.3], labelColor: '#ffffff', labelEmboss: 'rgba(0,20,60,0.35)', lvl: 10, price: 60, w: 90, sink: 5, size: [0.6, 2.4],
+      info: 'Ein blaues Straßenschild – benenn deine Straße im Becken. Im Becken antippen und deinen Text eintippen.' },
+    { id: 'ankerschild', name: 'Anker mit Holzschild', cat: 'prop', text: true, label: [0.14,  0.36,  0.86,  0.58], lvl: 12, price: 80, w: 120, sink: 6, size: [0.6, 2.4],
+      info: 'Ein rostiger Anker mit festgebundenem Holzbrett. Im Becken antippen und deinen Text eintippen.' },
+    { id: 'steintafel', name: 'Steintafel', cat: 'prop', text: true, label: [0.123,  0.173,  0.84,  0.785], labelColor: '#4b4f55', labelEmboss: 'rgba(255,255,255,0.45)', lvl: 14, price: 90, w: 110, sink: 6, size: [0.6, 2.4],
+      info: 'Eine uralte Steintafel mit Spiralen – für Worte für die Ewigkeit. Im Becken antippen und deinen Text eintippen.' },
+    { id: 'messingschild', name: 'Messing-Plakette', cat: 'prop', text: true, label: [0.199,  0.318,  0.793,  0.667], labelColor: '#5a3a10', labelEmboss: 'rgba(255,240,190,0.6)', lvl: 16, price: 120, w: 130, sink: 6, size: [0.6, 2.4],
+      info: 'Eine polierte Messing-Plakette, an einen Felsen geschraubt. Im Becken antippen und deinen Text eintippen.' },
+    { id: 'gizeh1', name: 'Große Pyramide', cat: 'prop', lvl: 26, price: 1200, w: 190, sink: 6, size: [0.5, 2.0],
+      info: 'Die Cheops-Pyramide, 4500 Jahre alt und über 3800 Jahre lang das höchste Bauwerk der Welt.' },
+    { id: 'gizeh3', name: 'Pyramiden von Gizeh', cat: 'prop', lvl: 34, price: 2400, w: 280, sink: 6, size: [0.5, 1.8],
+      info: 'Cheops, Chephren und Mykerinos – die drei Pyramiden von Gizeh, das einzige erhaltene der sieben Weltwunder der Antike.' },
+    { id: 'moosfels', name: 'Moosfels', cat: 'rock', lvl: 5, price: 24, w: 130, sink: 5, size: [0.5, 2.6], info: 'Ein runder Fels mit dickem, weichem Moospolster.' },
+    { id: 'asthaufen', name: 'Ast-Haufen', cat: 'rock', lvl: 6, price: 22, w: 160, sink: 3, size: [0.5, 2.2], info: 'Ein paar Treibholz-Äste, kreuz und quer – Verstecke für kleine Fische.' },
+    { id: 'sandstein', name: 'Sandstein-Schichtfels', cat: 'rock', lvl: 8, price: 36, w: 170, sink: 6, size: [0.5, 2.4], info: 'Ein Fels aus vielen Schichten in Rot, Ocker und Orange.' },
+    { id: 'quarz', name: 'Rosenquarz', cat: 'rock', lvl: 11, price: 48, w: 110, sink: 5, size: [0.5, 2.6], info: 'Milchig-rosa Quarz mit klaren Kristallspitzen.' },
+    { id: 'tischkoralle', name: 'Tischkoralle', cat: 'plant', home: 'salt', lvl: 13, price: 60, w: 170, sink: 5, size: [0.5, 2.2], info: 'Wächst flach wie ein Tisch – darunter verstecken sich gern kleine Fische.' },
+    { id: 'orgelkoralle', name: 'Orgelpfeifenkoralle', cat: 'plant', home: 'salt', lvl: 15, price: 70, w: 120, sink: 5, size: [0.5, 2.4], info: 'Rote Röhren wie Orgelpfeifen, aus denen grüne Polypen schauen.' },
+    { id: 'huegelkoralle', name: 'Hügelkoralle', cat: 'plant', home: 'salt', lvl: 18, price: 85, w: 160, sink: 5, size: [0.5, 2.2], info: 'Eine große, runde Steinkoralle – manche sind älter als 500 Jahre.' },
+    { id: 'baeumchenkoralle', name: 'Bäumchen-Weichkoralle', cat: 'plant', home: 'salt', lvl: 20, price: 95, w: 110, sink: 5, sway: 0.025, size: [0.5, 2.4], info: 'Eine Weichkoralle wie ein blühendes Bäumchen – sie wiegt sich in der Strömung.' },
+    /* 13.12.2026: Chanukka-Leuchter – nur als Geschenk (Paket menorah26, js/extrasui.js); nachts brennen die neun Flammen (glows) */
+    { id: 'menorah', name: 'Chanukka-Leuchter', cat: 'prop', bday: 2026, present: true, text: true, lvl: 1, price: 0, w: 110, sink: 4, size: [0.6, 2.2],
+      glows: [[0.056, 0.87, '#ffc060', 0.15], [0.166, 0.87, '#ffc060', 0.15], [0.275, 0.87, '#ffc060', 0.15], [0.385, 0.87, '#ffc060', 0.15], [0.499, 0.958, '#ffd070', 0.17],
+              [0.616, 0.87, '#ffc060', 0.15], [0.725, 0.87, '#ffc060', 0.15], [0.835, 0.87, '#ffc060', 0.15], [0.946, 0.87, '#ffc060', 0.15], [0.5, 0.78, '#ffcf6a', 0.5]],
+      info: 'Die Chanukkia mit acht Kerzen und dem Schamasch in der Mitte – nachts brennen alle neun Flammen. Gibt es genau einmal.' }
   ];
   AA.DECO_BY = {};
   AA.DECO.forEach(function (d) { AA.DECO_BY[d.id] = d; });
@@ -1294,7 +1347,21 @@
     { id: 'shoal', name: 'Riffkante', pearls: 10, img: 'bg/shoal', gy: 0.70, home: 'salt', live: 'shoal', cols: ['#17ecfd', '#03b5fb', '#0186f2', '#0879e9'], far: '#4487d6', ray: '255,255,235' },
     { id: 'jellybay', name: 'Dämmerungsbucht', pearls: 10, img: 'bg/jellybay', gy: 0.67, home: 'salt', live: 'jelly', cols: ['#e982cc', '#9672e4', '#836fe8', '#665bd1'], far: '#9477cb', ray: '255,225,245' },
     { id: 'polar', name: 'Polarmeer', pearls: 10, img: 'bg/polar', gy: 0.63, home: 'salt', live: 'polar', cols: ['#b2f5fc', '#48e7fd', '#3ce4fd', '#2bd9f7'], far: '#5be1fb', ray: '235,250,255' },
-    { id: 'sunkencity', name: 'Versunkene Stadt', pearls: 12, img: 'bg/sunkencity', gy: 0.61, home: 'salt', live: 'city', special: true, cols: ['#6bc0e7', '#207ad0', '#2567c2', '#0f4ea9'], far: '#2c6db8', ray: '200,215,255' }
+    { id: 'sunkencity', name: 'Versunkene Stadt', pearls: 12, img: 'bg/sunkencity', gy: 0.61, home: 'salt', live: 'city', special: true, cols: ['#6bc0e7', '#207ad0', '#2567c2', '#0f4ea9'], far: '#2c6db8', ray: '200,215,255' },
+    /* Runde 25 (13.12.2026): zwölf gemalte Kulissen (gy von Hand im Spiel geprüft) und Schwarz wie im echten Aquarium */
+    { id: 'farnwald', name: 'Urzeit: Farnwald', pearls: 10, img: 'bg/farnwald', gy: 0.49, home: 'salt', cols: ['#c4e98c',  '#abe6a7',  '#7ee7b2',  '#60e0b8'], far: '#68dfb5', ray: '255,245,200' },
+    { id: 'urriff', name: 'Urzeit: Ur-Riff', pearls: 10, img: 'bg/urriff', gy: 0.52, home: 'salt', cols: ['#a7e7b6',  '#52dce0',  '#52dcd3',  '#3bd4d3'], far: '#2dd2e2', ray: '255,255,235' },
+    { id: 'lagune', name: 'Urzeit-Lagune', pearls: 10, img: 'bg/lagune', gy: 0.49, home: 'salt', cols: ['#b8dda7',  '#fdc38c',  '#97e4b9',  '#7ee0bc'], far: '#60d3bf', ray: '255,235,200' },
+    { id: 'sandhuegel', name: 'Sandhügel', pearls: 4, img: 'bg/sandhuegel', gy: 0.62, home: 'salt', cols: ['#50f4db',  '#1fd8f0',  '#2bd3f6',  '#06b4e9'], far: '#24d6ed', ray: '255,255,235' },
+    { id: 'felsboegen', name: 'Felsbögen', pearls: 5, img: 'bg/felsboegen', gy: 0.62, home: 'salt', cols: ['#32dbfd',  '#19c3fd',  '#2bc7fd',  '#07a0f0'], far: '#2ac7fd', ray: '255,255,235' },
+    { id: 'pastellriff', name: 'Pastell-Korallengarten', pearls: 6, img: 'bg/pastellriff', gy: 0.59, home: 'salt', cols: ['#49f0f3',  '#4ae2f4',  '#54dff1',  '#38d4e6'], far: '#55dff1', ray: '255,255,235' },
+    { id: 'felstuerme', name: 'Felstürme', pearls: 6, img: 'bg/felstuerme', gy: 0.62, home: 'salt', cols: ['#33eafd',  '#09bcfd',  '#0faefd',  '#008ff0'], far: '#10b0fd', ray: '255,255,235' },
+    { id: 'pflanzengarten', name: 'Pflanzengarten', pearls: 6, img: 'bg/pflanzengarten', gy: 0.63, home: 'fresh', cols: ['#80fab4',  '#32ecdb',  '#1ad2d4',  '#08bcd0'], far: '#1ad1d0', ray: '255,255,235' },
+    { id: 'dubrovnik', name: 'Dubrovnik', pearls: 8, img: 'bg/dubrovnik', gy: 0.62, home: 'salt', cols: ['#b2eaa6',  '#24dfe6',  '#27dee3',  '#01ace0'], far: '#32dada', ray: '255,255,235' },
+    { id: 'sibenik', name: 'Šibenik', pearls: 8, img: 'bg/sibenik', gy: 0.65, home: 'salt', cols: ['#f2f48c',  '#30def0',  '#12cae9',  '#0092e2'], far: '#0abde6', ray: '255,255,235' },
+    { id: 'hochsee', name: 'Hochsee', pearls: 8, img: 'bg/hochsee', gy: 0.70, home: 'salt', cols: ['#30ecfd',  '#07bffc',  '#0497f0',  '#0174de'], far: '#038aeb', ray: '255,255,235' },
+    { id: 'goldhochsee', name: 'Hochsee im Abendlicht', pearls: 9, img: 'bg/goldhochsee', gy: 0.70, home: 'salt', cols: ['#fdd138',  '#52cac8',  '#06b3e5',  '#006dd3'], far: '#0283dc', ray: '255,225,170' },
+    { id: 'schwarz', name: 'Schwarz', pearls: 2, cols: ['#1d2127', '#14171c', '#0c0e12', '#060709'], far: '#101317', ray: '120,140,160' }
   ];
   AA.WALL_BY = {};
   AA.WALLS.forEach(function (w) { AA.WALL_BY[w.id] = w; });
@@ -1572,6 +1639,12 @@
    ['urzeit', [], ['megakiefer', 'saurierskelett', 'bernstein', 'stromatolithen', 'seelilien']]].forEach(function (x) {
     const b = AA.BIOTOPES.find(function (q) { return q.id === x[0]; }); if (!b) return;
     x[1].forEach(function (id) { if (b.fish.indexOf(id) < 0) b.fish.push(id); }); x[2].forEach(function (id) { if (b.deco.indexOf(id) < 0) b.deco.push(id); });
+  });
+  /* Runde 25: neue Kulissen und Stücke in ihren Biotopen */
+  [['urzeit', ['farnwald', 'urriff', 'lagune'], []], ['adria', ['dubrovnik', 'sibenik'], []], ['reef', ['pastellriff', 'sandhuegel'], ['tischkoralle', 'orgelkoralle', 'huegelkoralle', 'baeumchenkoralle']],
+   ['river', ['pflanzengarten'], ['moosfels', 'asthaufen']], ['amazon', ['pflanzengarten'], ['asthaufen']], ['japan', [], ['moosfels']], ['tanganjika', [], ['sandstein']]].forEach(function (x) {
+    const b = AA.BIOTOPES.find(function (q) { return q.id === x[0]; }); if (!b) return;
+    x[1].forEach(function (id) { if (b.walls.indexOf(id) < 0) b.walls.push(id); }); x[2].forEach(function (id) { if (b.deco.indexOf(id) < 0) b.deco.push(id); });
   });
   /* Räuber (pred: true an der Art – unten gesetzt): Wird einer richtig hungrig (unter `hungry`), jagt er einen Fisch, der höchstens `ratio` so lang ist wie er selbst
      (Jungfische zählen mit ihrer aktuellen Größe; die eigene Art frisst er nie). Die Jagd dauert `chase` echte Sekunden – wer in der Zeit füttert, rettet die Beute.

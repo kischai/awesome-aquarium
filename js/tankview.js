@@ -1967,9 +1967,27 @@
     if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
     else { ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
   }
+  /* Runde 25: Rahmen mit runder, Herz- oder schräger Bildfläche – def.photoMask: deco/<id>_pm ist die Form der Fläche (Alpha), so groß wie
+     def.photo. Das Foto wird einmal hineingeschnitten (mit Glanz) und zwischengespeichert, gezeichnet wird nur noch das fertige Bild. */
+  const phMasked = {};
+  function maskedPhoto(o, im) {
+    const m = AA.assets.get('deco/' + o.type + '_pm'); if (!m || !m.width) return null;
+    const key = o.ph.length + '|' + o.ph.slice(-32) + '|' + m.width + '|' + o.type;
+    const e = phMasked[o.id]; if (e && e.key === key) return e.cv;
+    const cv = mk(m.width, m.height), g = cv.getContext('2d'), iw = im.naturalWidth, ih = im.naturalHeight;
+    const k = Math.max(cv.width / iw, cv.height / ih), sw = cv.width / k, sh = cv.height / k;
+    g.drawImage(im, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, cv.width, cv.height);
+    const gr = g.createLinearGradient(0, 0, cv.width, cv.height);
+    gr.addColorStop(0, 'rgba(255,255,255,0.2)'); gr.addColorStop(0.38, 'rgba(255,255,255,0.03)'); gr.addColorStop(0.39, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.08)');
+    g.fillStyle = gr; g.fillRect(0, 0, cv.width, cv.height);
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(m, 0, 0);
+    phMasked[o.id] = { key: key, cv: cv };
+    return cv;
+  }
   function drawPhoto(ctx, o, def, b) {
     const im = photoOf(o); if (!im) return;
     const r = def.photo, x0 = -b.w / 2 + r[0] * b.w, y0 = -b.h + r[1] * b.h, w = (r[2] - r[0]) * b.w, h = (r[3] - r[1]) * b.h;
+    if (def.photoMask) { const cv = maskedPhoto(o, im); if (cv) ctx.drawImage(cv, x0, y0, w, h); return; }
     const k = Math.max(w / im.naturalWidth, h / im.naturalHeight), sw = w / k, sh = h / k;
     ctx.save();
     roundRect(ctx, x0, y0, w, h, Math.min(w, h) * 0.07); ctx.clip();
@@ -2002,10 +2020,11 @@
     const L = signLayout(ctx, o.tx, w, h), sz = L.size * 0.96, n = L.lines.length, cx = x0 + w / 2, cy = y0 + h / 2;
     ctx.save();
     ctx.font = '900 ' + sz + 'px ' + SIGN_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const emb = def.labelEmboss === undefined ? 'rgba(255,226,180,0.55)' : def.labelEmboss;      // Runde 25: Farbe je Schild (def.labelColor, def.labelEmboss)
     for (let i = 0; i < n; i++) {
       const y = cy + (i - (n - 1) / 2) * sz * 1.08;
-      ctx.fillStyle = 'rgba(255,226,180,0.55)'; ctx.fillText(L.lines[i], cx, y + Math.max(0.6, sz * 0.06));
-      ctx.fillStyle = '#5b3214'; ctx.fillText(L.lines[i], cx, y);
+      if (emb) { ctx.fillStyle = emb; ctx.fillText(L.lines[i], cx, y + Math.max(0.6, sz * 0.06)); }
+      ctx.fillStyle = def.labelColor || '#5b3214'; ctx.fillText(L.lines[i], cx, y);
     }
     ctx.restore();
   }
