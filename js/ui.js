@@ -244,6 +244,7 @@
       const s = AA.state, locked = s.level < d.lvl && !d.trophy, rg = AA.decoRange(d);
       const tags = '<span>' + AA.DECO_CAT[d.cat] + '</span>' + (d.tops ? '<span class="tag-plat" title="Oben flach: Andere Deko lässt sich daraufstellen und wandert mit">🧱 Stellfläche' + (d.tops.length > 1 ? ' ×' + d.tops.length : '') + '</span>' : '') +
         (d.hide ? '<span title="Fische verstecken sich hier">🏠 Versteck</span>' : '') + (d.sway ? '<span title="Wiegt sich im Wasser">🌿 Wiegt sich</span>' : '') + (d.alive ? '<span>🫀 Lebendig</span>' : '') + (d.bubbles ? '<span>🫧 Blubbert</span>' : '') +
+        (d.photo ? '<span class="tag-special" title="Im Becken antippen und ein Foto aus deiner Galerie einrahmen">🖼️ Dein eigenes Foto</span>' : '') + (d.label ? '<span class="tag-special" title="Im Becken antippen und deinen Text eintippen">✏️ Dein eigener Text</span>' : '') +
         (d.path ? '<span title="Liegt flach im Kies – Fische schwimmen darüber, andere Deko stellst du einfach darauf">🛤️ Weg</span>' : '') + (d.mistle ? '<span class="tag-special" title="Wirkt im Becken, in dem sie steht – nicht im Brutbecken">💕 Brut −10 % · Pause −10 %</span>' : '') + (d.globe ? '<span>❄️ Schnee rieselt</span>' : '') + (d.lights ? '<span>✨ Lichterkette</span>' : '') + (d.shine ? '<span>✨ Glänzt</span>' : '') + (d.stairs ? '<span title="Jede Stufe ist eine Stellfläche">🪜 Treppe</span>' : '') +
         (UI.wildDecoTags ? UI.wildDecoTags(d) : '') + (UI.decorTags ? UI.decorTags(d) : '') +
         (d.home ? '<span title="In der Natur zu Hause im ' + AA.WATER[d.home].name + ' – passt trotzdem in jedes Becken">' + AA.WATER[d.home].ico + ' ' + AA.WATER[d.home].name + '-Typ</span>' : '') +
@@ -788,7 +789,7 @@
       '<div class="c-hint" id="c-dhint"></div>' + sizeHtml(o, def) +
       (def.mistle ? '<div class="c-note">' + (AA.tank().role === 'brut' ? '💕 Wirkt hier nicht – im Brutbecken bringt der Mistelzweig nichts.' : '💕 Wirkt: Eier schlüpfen 10 % schneller, Paarungspause 10 % kürzer.') + '</div>' : '') +
       (UI.decoCardExtra ? UI.decoCardExtra(o, def) : '') +
-      '<div class="c-btns">' + (def.crawl ? '' : '<button class="btn blue" data-act="flip">↔ Spiegeln</button>') + (def.daily ? '' : '<button class="btn green" data-act="selldeco">Verkaufen · ' + fmt(AA.decoSellValue(o)) + '</button>') + '</div>' +
+      '<div class="c-btns">' + (def.crawl || def.text ? '' : '<button class="btn blue" data-act="flip">↔ Spiegeln</button>') + (def.daily ? '' : '<button class="btn green" data-act="selldeco">Verkaufen · ' + fmt(AA.decoSellValue(o)) + '</button>') + '</div>' +
       (UI.decoCardStore ? UI.decoCardStore(o, def) : '') +
       (multi && !def.daily ? '<div class="c-btns"><button class="btn grey" data-act="movedeco">⇄ In ein anderes Becken</button></div>' : '');
   }
@@ -931,7 +932,7 @@
     }
     else if (act === 'movefish' && f) tankChooser('fish');
     else if (act === 'movedeco' && o) tankChooser('deco');
-    else if (act === 'flip' && o) { o.flip = !o.flip; AA.audio.play('click'); AA.save(); }
+    else if (act === 'flip' && o && !AA.DECO_BY[o.type].text) { o.flip = !o.flip; AA.audio.play('click'); AA.save(); }
     else if ((act === 'sizeup' || act === 'sizedn') && o) V.stepDeco(o, act === 'sizeup' ? 1 : -1);
     else if (act === 'size1' && o) { V.resizeDeco(o, 1); AA.audio.play('click'); AA.save(); }
     else if (act === 'selldeco' && o) { const v = AA.sellDeco(o); UI.toast('Verkauft für ' + fmt(v) + ' Münzen'); AA.audio.play('coin'); V.selectDeco(null); }

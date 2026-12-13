@@ -1930,6 +1930,8 @@
     if (gl && img) drawGlobeSnow(ctx, def, b, gl);
     if (def.lights && img) drawLights(ctx, def, b, t);
     if (def.screen && img) drawScreen(ctx, o, def, b);                                // Runde 20f: Handy-Display
+    if (def.photo && img && o.ph) drawPhoto(ctx, o, def, b);                         // Runde 24: eigenes Foto im Bilderrahmen
+    if (def.label && img && o.tx) drawLabel(ctx, o, def, b);                         // Runde 24: eigener Text auf dem Holzschild
     if (def.theme && img && V.trophyMark && !def.noMark) V.trophyMark(ctx, o, def, b);      // Runde 19: Pokal eines Themen-Sets – Set-Zeichen auf dem Kelch
     ctx.restore();
     // Sockel im Kies versenken: Runde 12 – Sand-Wellen nur auf dem Stück selbst (siehe buildFoot); sonst wie früher die Szene über den Rand
@@ -1951,6 +1953,62 @@
     if (o === V.selDeco && !V.photoMode) drawSel(ctx, o, b, t, lift);
   }
 
+  /* Runde 24: eigenes Foto im Bilderrahmen. def.photo = Bildfläche [x0, y0, x1, y1] im Bild (Anteile, von oben links), o.ph = das Foto
+     als JPEG-data:-Adresse (js/decorui.js verkleinert es beim Auswählen). Füllt die Fläche ganz aus (wie object-fit: cover), mit runden Ecken
+     und einem Hauch Glanz wie hinter Glas. */
+  const phCache = {};
+  function photoOf(o) {
+    let e = phCache[o.id];
+    if (!e || e.src !== o.ph) { const im = new Image(); im.decoding = 'async'; im.src = o.ph; e = phCache[o.id] = { src: o.ph, im: im }; }
+    return e.im.complete && e.im.naturalWidth ? e.im : null;
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+    else { ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  }
+  function drawPhoto(ctx, o, def, b) {
+    const im = photoOf(o); if (!im) return;
+    const r = def.photo, x0 = -b.w / 2 + r[0] * b.w, y0 = -b.h + r[1] * b.h, w = (r[2] - r[0]) * b.w, h = (r[3] - r[1]) * b.h;
+    const k = Math.max(w / im.naturalWidth, h / im.naturalHeight), sw = w / k, sh = h / k;
+    ctx.save();
+    roundRect(ctx, x0, y0, w, h, Math.min(w, h) * 0.07); ctx.clip();
+    ctx.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, x0, y0, w, h);
+    const g = ctx.createLinearGradient(x0, y0, x0 + w, y0 + h);
+    g.addColorStop(0, 'rgba(255,255,255,0.22)'); g.addColorStop(0.38, 'rgba(255,255,255,0.04)'); g.addColorStop(0.39, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,0.1)');
+    ctx.fillStyle = g; ctx.fillRect(x0, y0, w, h);
+    ctx.lineWidth = Math.max(1, w * 0.025); ctx.strokeStyle = 'rgba(90,60,20,0.35)'; ctx.stroke();
+    ctx.restore();
+  }
+  /* Runde 24: eigener Text auf dem Holzschild. def.label = Schriftfeld [x0, y0, x1, y1] im Bild (Anteile), o.tx = der Text (höchstens AA.SIGN_MAX
+     Zeichen). Wird so groß wie möglich gesetzt; ist er zu lang für eine Zeile, bricht er an einem Leerzeichen in zwei Zeilen um. Wie eingebrannt:
+     dunkelbraun mit hellem Rand nach unten. */
+  const SIGN_FONT = 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif';
+  function signLayout(ctx, str, w, h) {
+    function fitOne(t, lh) { ctx.font = '900 100px ' + SIGN_FONT; return Math.min(lh, 100 * w / Math.max(1, ctx.measureText(t).width)); }
+    const one = fitOne(str, h * 0.62);
+    let best = { lines: [str], size: one };
+    const words = str.split(' ');
+    if (words.length > 1 && one < h * 0.4) {
+      for (let i = 1; i < words.length; i++) {
+        const a = words.slice(0, i).join(' '), c = words.slice(i).join(' '), sz = Math.min(fitOne(a, h * 0.4), fitOne(c, h * 0.4));
+        if (sz > best.size) best = { lines: [a, c], size: sz };
+      }
+    }
+    return best;
+  }
+  function drawLabel(ctx, o, def, b) {
+    const r = def.label, x0 = -b.w / 2 + r[0] * b.w, y0 = -b.h + r[1] * b.h, w = (r[2] - r[0]) * b.w, h = (r[3] - r[1]) * b.h;
+    const L = signLayout(ctx, o.tx, w, h), sz = L.size * 0.96, n = L.lines.length, cx = x0 + w / 2, cy = y0 + h / 2;
+    ctx.save();
+    ctx.font = '900 ' + sz + 'px ' + SIGN_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let i = 0; i < n; i++) {
+      const y = cy + (i - (n - 1) / 2) * sz * 1.08;
+      ctx.fillStyle = 'rgba(255,226,180,0.55)'; ctx.fillText(L.lines[i], cx, y + Math.max(0.6, sz * 0.06));
+      ctx.fillStyle = '#5b3214'; ctx.fillText(L.lines[i], cx, y);
+    }
+    ctx.restore();
+  }
   /* Runde 20f: Handy-Display leuchtet grün auf (def.screen = [x0, y0, x1, y1] im Bild, Anteile, von oben links) */
   function drawScreen(ctx, o, def, b) {
     const s = V.scr[o.id]; if (!s || !(s.on > 0)) return;

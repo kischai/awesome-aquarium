@@ -259,12 +259,44 @@
     if (o.s !== undefined) c.s = o.s;
     if (o.c) c.c = o.c;
     if (o.r) c.r = o.r;
+    if (o.tx) c.tx = o.tx;                             // Runde 24: der Text kommt mit, das Foto nicht (das gibt es nur einmal)
     if (def.crawl) { c.x = AA.clamp(c.x, 60, AA.W - 60); }
     t.deco.push(c);
     AA.decoClampX(c);
     AA.emit('decoAdded', c, t);
     AA.checkMedals();
     return c;
+  };
+
+  /* ---------- Runde 24: eigenes Foto im Bilderrahmen, eigener Text auf dem Holzschild ----------
+     o.ph = Foto als JPEG-data:-Adresse (beim Auswählen verkleinert, siehe js/decorui.js) – liegt im Spielstand und reist so beim Speichern in die
+     Wolke mit; wer zu Besuch kommt, sieht es. Damit der Spielstand klein bleibt: höchstens AA.PHOTO.max Fotos im ganzen Spiel (Becken und Lager).
+     o.tx = Text, höchstens AA.SIGN_MAX Zeichen, ohne Steuerzeichen. */
+  AA.PHOTO = { max: 12, maxLen: 90000, w: 240, h: 306 };
+  AA.SIGN_MAX = 28;
+  AA.photoOk = function (v) { return typeof v === 'string' && v.length <= AA.PHOTO.maxLen && /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(v); };
+  AA.signClean = function (v) { return typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, AA.SIGN_MAX).trim() : ''; };
+  AA.photoCount = function () {
+    const s = S(); let n = 0;
+    s.tanks.forEach(function (t) { t.deco.forEach(function (o) { if (o.ph) n++; }); });
+    s.storage.forEach(function (it) { if (it.ph) n++; });
+    return n;
+  };
+  AA.setDecoPhoto = function (o, url) {
+    const def = AA.DECO_BY[o.type];
+    if (!def || !def.photo) return 'unknown';
+    if (!url) { delete o.ph; return true; }
+    if (!AA.photoOk(url)) return 'photobad';
+    if (!o.ph && AA.photoCount() >= AA.PHOTO.max) return 'photofull';
+    o.ph = url;
+    return true;
+  };
+  AA.setDecoText = function (o, v) {
+    const def = AA.DECO_BY[o.type];
+    if (!def || !def.label) return 'unknown';
+    const tx = AA.signClean(v);
+    if (tx) o.tx = tx; else delete o.tx;
+    return true;
   };
 
   /* ---------- Lager ---------- */
@@ -277,6 +309,8 @@
     if (it.r && AA.decoCanTurn(def)) o.r = AA.clamp(Math.round(+it.r || 0), -AA.ROT.max, AA.ROT.max) || undefined;
     if (o.r === undefined) delete o.r;
     if (it.f) o.f = 1;
+    if (it.ph && def.photo && AA.photoOk(it.ph)) o.ph = it.ph;                       // Runde 24: Foto im Bilderrahmen
+    if (it.tx && def.label) { const tx = AA.signClean(it.tx); if (tx) o.tx = tx; }    // Runde 24: Text auf dem Holzschild
     return o;
   }
   AA.decorFix = function (s) {
@@ -287,6 +321,8 @@
         if (o.c !== undefined && !AA.decoPalOk(def, o.c)) delete o.c;
         if (o.r !== undefined) { const r = AA.clamp(Math.round(+o.r || 0), -AA.ROT.max, AA.ROT.max); if (r && AA.decoCanTurn(def)) o.r = r; else delete o.r; }
         if (o.l !== undefined) { const l = +o.l; if (l && isFinite(l) && Math.abs(l) <= 0.6) o.l = l; else delete o.l; }
+        if (o.ph !== undefined && !(def.photo && AA.photoOk(o.ph))) delete o.ph;      // Runde 24
+        if (o.tx !== undefined) { const tx = def.label ? AA.signClean(o.tx) : ''; if (tx) o.tx = tx; else delete o.tx; }
       });
     });
     if (s.beauty !== undefined && !(s.beauty >= 0 && s.beauty <= 100)) delete s.beauty;
@@ -298,7 +334,7 @@
     if (s.storage.length >= B.maxStore) return 'storefull';
     AA.unstackFrom(t, o);
     t.deco.splice(i, 1);
-    const it = cleanItem({ type: o.type, s: o.s, c: o.c, r: o.r, f: o.flip ? 1 : 0 });
+    const it = cleanItem({ type: o.type, s: o.s, c: o.c, r: o.r, f: o.flip ? 1 : 0, ph: o.ph, tx: o.tx });
     s.storage.push(it);
     AA.emit('decoRemoved', o);
     AA.emit('storage');
@@ -308,7 +344,7 @@
   AA.storeGroups = function () {
     const g = {}, out = [];
     S().storage.forEach(function (it, i) {
-      const k = it.type + '|' + (it.c || '');
+      const k = it.type + '|' + (it.c || '') + (it.ph ? '|p' + i : '') + (it.tx ? '|t' + it.tx : '');      // Runde 24: Stücke mit eigenem Foto/Text liegen einzeln
       if (!g[k]) { g[k] = { key: k, type: it.type, c: it.c || '', n: 0, i: i }; out.push(g[k]); }
       g[k].n++; g[k].i = i;
     });
@@ -334,6 +370,8 @@
     if (it.s !== undefined) o.s = it.s;
     if (it.c) o.c = it.c;
     if (it.r) o.r = it.r;
+    if (it.ph) o.ph = it.ph;
+    if (it.tx) o.tx = it.tx;
     if (def.crawl) o.x = AA.clamp(o.x, 60, AA.W - 60); else AA.decoClampX(o);
     if (x !== undefined) AA.emit('decoAdded', o, t);
     AA.emit('storage');

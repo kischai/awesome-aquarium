@@ -1264,3 +1264,8 @@ span.fl-lock { border: none; background: none; }
 .fcard.mk.new { background: linear-gradient(#e8fffb, #7fe3d3); animation: reqPulse 2.4s ease-in-out infinite; }
 #stage.compact .mk-row { flex-wrap: wrap; } #stage.compact .mk-act { flex-direction: row; flex: 1 1 100%; min-width: 0; } #stage.compact .mk-act > * { flex: 1; }
 #stage.compact .mk-price input { width: 100%; } #stage.compact .mk-box { padding: 4px 12px 14px; } #stage.compact .mk-list { padding: 8px 10px; }
+/* Runde 24: eigenes Foto im Bilderrahmen, eigener Text auf dem Holzschild (Karte im Becken, js/decorui.js) */
+.c-sign { display: flex; gap: 6px; align-items: center; background: rgba(11, 58, 87, .07); border-radius: 12px; padding: 6px 8px; margin: 0 0 7px; }
+.c-sign input { flex: 1; min-width: 0; font: 800 16px var(--font); color: #5b3214; border: 2px solid #d9a868; border-radius: 9px; padding: 6px 8px; outline: none; background: #fff8ec; user-select: text; -webkit-user-select: text; }
+.c-sign input:focus { border-color: #b97a2e; }
+.c-sign .btn { flex: none; width: 42px; padding: 7px 0; font-size: 16px; }

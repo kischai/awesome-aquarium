@@ -528,7 +528,48 @@
     { id: 'mosasaur', name: 'Mosasaurus', prehist: true, lvl: 64, price: 23500, sell: 26400, hours: 144, len: 420, speed: 40, egg: '#6a8a7a', hab: 'open',
       info: 'Eine Riesen-Echse mit Flossen und der Herrscher der Kreidezeit-Meere – bis zu 17 Meter lang.' },
     { id: 'megalodon', name: 'Megalodon', prehist: true, lvl: 65, price: 30000, sell: 33800, hours: 150, len: 460, speed: 44, egg: '#4a5668', hab: 'open',
-      info: 'Der Boss der Urzeit: ein Hai, dreimal so lang wie der Weiße Hai, mit Zähnen so groß wie eine Hand.' }
+      info: 'Der Boss der Urzeit: ein Hai, dreimal so lang wie der Weiße Hai, mit Zähnen so groß wie eine Hand.' },
+    /* ---------- Runde 24 (13.12.2026): Level 66–75 – noch größere Riesen (Bilder: Konzept v2, Babys neu gemalt 13.12., ♀ = ♂ + Wimpern).
+       Auf Level 69 und 72 gibt es statt eines Tieres ein großes Deko-Stück (Schloss Neuschwanstein, Diokletianpalast). ---------- */
+    { id: 'goliathtigerfisch', name: 'Goliath-Tigerfisch', lvl: 66, water: 'fresh', big: true, price: 32500, sell: 36600, hours: 150, len: 230, speed: 46, egg: '#d8d4c8',
+      info: 'Der wildeste Fisch im Kongo: gestreift wie ein Tiger und mit großen, messerscharfen Zähnen. Lieber immer gut füttern!' },
+    { id: 'mekongwels', name: 'Mekong-Riesenwels', lvl: 67, water: 'fresh', big: true, price: 35000, sell: 39400, hours: 156, len: 320, speed: 24, egg: '#8a909a', hab: 'bottom',
+      info: 'Einer der größten Süßwasserfische der Welt – drei Meter lang und schwerer als ein Bär. Und trotzdem frisst er fast nur Algen und Pflanzen.' },
+    { id: 'riesenrochen', name: 'Riesen-Süßwasserstechrochen', lvl: 68, water: 'fresh', big: true, price: 38000, sell: 42800, hours: 160, len: 300, speed: 20, egg: '#b08a5a', hab: 'bottom',
+      info: 'Ein Rochen, so groß wie ein Esstisch, der im Fluss lebt. Der Rekord aus dem Mekong wog fast 300 Kilo – und durfte wieder zurück ins Wasser.' },
+    { id: 'groenlandhai', name: 'Grönlandhai', deep: 1, lvl: 70, price: 43000, sell: 48400, hours: 170, len: 360, speed: 14, egg: '#6a6458',
+      info: 'Das langlebigste Wirbeltier der Welt: Grönlandhaie werden mehrere hundert Jahre alt. Im eiskalten Dunkel schwimmt er ganz, ganz langsam.' },
+    { id: 'marlin', name: 'Schwarzer Marlin', ocean: true, lvl: 71, price: 46500, sell: 52300, hours: 164, len: 380, speed: 70, egg: '#2a3a7a', hab: 'open',
+      info: 'Gilt als einer der schnellsten Fische der Welt. Mit dem Speer an der Nase schlägt er in Fischschwärme.' },
+    { id: 'buckelwal', name: 'Buckelwal', ocean: true, lvl: 73, price: 53000, sell: 59600, hours: 176, len: 440, speed: 28, egg: '#3a4352', hab: 'open',
+      info: 'Der Sänger der Meere: Ein Lied dauert bis zu 20 Minuten. Mit seinen riesigen Brustflossen sieht er aus, als hätte er Flügel.' },
+    { id: 'seeleopard', name: 'Seeleopard', ocean: true, lvl: 74, price: 58000, sell: 65300, hours: 172, len: 300, speed: 48, egg: '#8a8f99', hab: 'open',
+      info: 'Die Raubkatze der Antarktis: gefleckt wie ein Leopard und mit einem Grinsen, das man so schnell nicht vergisst.' },
+    { id: 'blauwal', name: 'Blauwal', ocean: true, lvl: 75, price: 66000, sell: 74300, hours: 190, len: 520, speed: 26, egg: '#5f7fa8', hab: 'open',
+      info: 'Das größte Tier, das je gelebt hat – größer als jeder Dinosaurier. Allein sein Herz ist so groß wie ein Autoscooter.' },
+    /* Runde 24: dazwischen – kleine und mittlere Tiere, dazu drei Spezial-Tiere für Perlen (Schmuckschildkröte, Seekuh, Delfin) */
+    { id: 'fadenfisch', name: 'Fadenfisch', lvl: 9, water: 'fresh', price: 42, sell: 48, hours: 22, len: 104, speed: 32, egg: '#ff5a2a',
+      info: 'Tastet mit den langen Fäden an seinem Bauch wie mit Fühlern. Luft holt er sich direkt an der Oberfläche.' },
+    { id: 'regenbogenfisch', name: 'Neon-Regenbogenfisch', lvl: 11, water: 'fresh', price: 48, sell: 55, hours: 20, len: 100, speed: 46, egg: '#3a6aff', school: true,
+      info: 'Leuchtet blau wie ein Neonschild und mag es gesellig – im Schwarm sieht er am schönsten aus.' },
+    { id: 'loewenkopf', name: 'Löwenkopf', lvl: 13, water: 'fresh', price: 54, sell: 62, hours: 24, len: 120, speed: 24, egg: '#ff8a1a',
+      info: 'Ein Goldfisch mit wuscheliger Mähne auf dem Kopf – deshalb der Name. Schwimmt gemütlich und ohne Rückenflosse.' },
+    { id: 'schleierschwanz', name: 'Schleierschwanz', lvl: 14, water: 'fresh', price: 62, sell: 71, hours: 26, len: 124, speed: 26, egg: '#ff6a2a',
+      info: 'Ein Goldfisch mit einem Schwanz wie ein Brautschleier. Je ruhiger das Wasser, desto schöner wallt er.' },
+    { id: 'schmuckschildkroete', name: 'Rotwangen-Schmuckschildkröte', lvl: 17, water: 'fresh', special: true, pearlOnly: true, pearls: 16, price: 150, sell: 170, hours: 34, len: 140, speed: 26, egg: '#7ab83a',
+      info: 'Erkennt man am roten Fleck hinter dem Auge. Paddelt gern zur Oberfläche und sonnt sich.' },
+    { id: 'schuetzenfisch', name: 'Schützenfisch', lvl: 19, water: 'both', price: 92, sell: 105, hours: 28, len: 124, speed: 44, egg: '#d8dce2',
+      info: 'Der Scharfschütze unter den Fischen: Er spuckt einen Wasserstrahl auf Insekten über dem Wasser und holt sie so herunter.' },
+    { id: 'oscar', name: 'Oscar', lvl: 21, water: 'fresh', price: 110, sell: 126, hours: 32, len: 140, speed: 34, egg: '#ff5a1a',
+      info: 'Ein schlauer Buntbarsch aus dem Amazonas, der seine Besitzer erkennt und um Futter bettelt.' },
+    { id: 'kugelfisch', name: 'Kugelfisch', lvl: 24, price: 142, sell: 163, hours: 34, len: 116, speed: 22, egg: '#ffd23a',
+      info: 'Bei Gefahr pumpt er sich mit Wasser zu einer stacheligen Kugel auf. Schwimmt eher gemächlich – er hat ja seinen Trick.' },
+    { id: 'nautilus', name: 'Perlboot (Nautilus)', lvl: 37, price: 840, sell: 945, hours: 40, len: 120, speed: 14, egg: '#f2c27a', sway: true,      // Schale starr wie beim Ammonit (js/rigs.js kind 'rigid')
+      info: 'Ein lebendes Fossil: Seine Verwandten schwammen schon neben den Dinosauriern. Mit Luft in den Kammern seiner Schale schwebt er auf und ab.' },
+    { id: 'seekuh', name: 'Seekuh', lvl: 40, water: 'both', special: true, pearlOnly: true, pearls: 35, price: 900, sell: 1015, hours: 60, len: 220, speed: 16, egg: '#a8a29a', hab: 'bottom',
+      info: 'Ein freundlicher Riese, der den ganzen Tag Seegras futtert. Ihre nächsten Verwandten an Land sind die Elefanten.' },
+    { id: 'delfin', name: 'Delfin', lvl: 45, special: true, pearlOnly: true, pearls: 40, price: 1400, sell: 1580, hours: 66, len: 220, speed: 60, egg: '#8aa0b8', hab: 'open',
+      info: 'Verspielt, neugierig und blitzgescheit. Jeder Delfin hat seinen eigenen Pfiff – wie einen Namen.' }
   ];
   /* ---------- Runde 8: Hybride – nur durch Kreuzen zweier verwandter Arten (AA.startCross, js/life.js), nicht im Shop, unfruchtbar.
      Werte aus den Eltern: Level = höheres Eltern-Level + 2, Verkauf = (beide Verkaufspreise) × 1,6, Wachstum = Mittel × 1,1 … ---------- */
@@ -1014,7 +1055,51 @@
     { id: 'kaiserfarn', name: 'Kaiserinnen-Farn', cat: 'plant', bday: 2026, lvl: 1, price: 0, w: 130, sway: 0.04, sink: 5,
       info: 'Ein buschiger, sattgrüner Farn, der sich sanft in der Strömung wiegt.' },
     { id: 'porzellankrabbe', name: 'Porzellankrabbe', cat: 'critter', bday: 2026, lvl: 1, price: 0, w: 78, sink: 2, job: 'food', crawl: ['crab', 24], legs: 'porzellankrabbe', sym: true, eats: true, water: 'both',
-      info: 'Weiß wie Wiener Porzellan, mit rosa Tupfen. Fächelt mit gefiederten Armen Futter aus dem Wasser und räumt Futterreste weg.' }
+      info: 'Weiß wie Wiener Porzellan, mit rosa Tupfen. Fächelt mit gefiederten Armen Futter aus dem Wasser und räumt Futterreste weg.' },
+    /* ---------- Runde 24 (13.12.2026): 18 neue Stücke im alten Stil (Higgsfield, gpt_image_2_6) und zwei Krabbler.
+       Holzschild (label = Schriftfeld im Bild) mit eigenem Text, Bilderrahmen (photo = Bildfläche) mit eigenem Foto – js/tankview.js drawLabel/drawPhoto,
+       Karte im Becken: js/decorui.js. Beides zählt als Schrift (text) und wird darum nie gespiegelt. ---------- */
+    { id: 'holzschild', name: 'Holzschild', cat: 'prop', text: true, label: [0.14, 0.2, 0.86, 0.57], lvl: 3, price: 25, w: 130, sink: 7, size: [0.6, 2],
+      info: 'Schreib drauf, was du willst: im Becken antippen und unten auf der Karte deinen Text eintippen.' },
+    { id: 'bilderrahmen', name: 'Bilderrahmen', cat: 'prop', text: true, photo: [0.305, 0.233, 0.733, 0.664], lvl: 5, price: 40, w: 110, sink: 4, size: [0.6, 2.4],
+      info: 'Für dein eigenes Foto: im Becken antippen und „Foto wählen“. Wer dich besucht, sieht es auch.' },
+    { id: 'gajeta', name: 'Gajeta', cat: 'prop', lvl: 18, price: 260, w: 200, sink: 8, size: [0.6, 1.6],
+      info: 'Das klassische Holzboot der dalmatinischen Fischer – mit Ruder, Mast und rotem Segel.' },
+    { id: 'torii', name: 'Torii-Tor', cat: 'prop', lvl: 20, price: 400, w: 170, sink: 6, size: [0.6, 1.8],
+      info: 'Das rote Tor vor japanischen Schreinen. Wer hindurchschwimmt, betritt der Sage nach heiligen Boden.' },
+    { id: 'seepferdchenast', name: 'Seepferdchen-Ast', cat: 'plant', lvl: 22, price: 160, w: 110, sink: 5, size: [0.6, 2],
+      info: 'Eine verzweigte Koralle zum Festhalten – genau so etwas suchen sich Seepferdchen mit dem Ringelschwanz.' },
+    { id: 'riesenrad', name: 'Wiener Riesenrad', cat: 'prop', lvl: 30, price: 1600, w: 210, sink: 5, size: [0.5, 1.8],
+      info: 'Das Riesenrad im Wiener Prater dreht sich seit 1897 – mit seinen roten Waggons ein Wahrzeichen Wiens.' },
+    { id: 'sphinx', name: 'Sphinx', cat: 'prop', lvl: 33, price: 1400, w: 190, sink: 6, size: [0.5, 1.8],
+      info: 'Halb Löwe, halb Pharao: die Große Sphinx von Gizeh wacht seit über 4500 Jahren vor den Pyramiden.' },
+    { id: 'mayapyramide', name: 'Maya-Pyramide', cat: 'prop', lvl: 36, price: 1700, w: 210, sink: 6, size: [0.5, 1.8],
+      info: 'Eine Stufenpyramide wie in Chichén Itzá: Zur Tagundnachtgleiche kriecht dort ein Schatten wie eine Schlange die Treppe hinab.' },
+    { id: 'drakkar', name: 'Wikinger-Drakkar', cat: 'prop', lvl: 40, price: 2000, w: 240, sink: 8, size: [0.6, 1.6], hide: [0, 0.3],
+      info: 'Ein Langschiff der Wikinger mit Drachenkopf am Bug – jetzt wohnen Fische zwischen den Schilden.' },
+    { id: 'uboot', name: 'Versunkenes U-Boot', cat: 'prop', lvl: 45, price: 2600, w: 230, sink: 8, size: [0.6, 1.6], hide: [-0.05, 0.3],
+      info: 'Ein altes U-Boot, längst mit Algen bewachsen. Durch die Löcher im Rumpf huschen die Fische hinein.' },
+    { id: 'raucher', name: 'Schwarzer Raucher', cat: 'rock', lvl: 48, price: 1100, w: 120, sink: 6, size: [0.6, 2.2], bubbles: [0.5, 0.82, 0.45], glow: [0.5, 0.45, '#ff8a3a', 0.5],
+      info: 'Ein Schlot in der Tiefsee, aus dem fast 400 Grad heißes Wasser qualmt. Rundherum leben Röhrenwürmer – ganz ohne Sonnenlicht.' },
+    { id: 'bernstein', name: 'Bernstein mit Insekt', cat: 'rock', lvl: 56, price: 1500, w: 100, sink: 5, size: [0.5, 2.4], glow: [0.5, 0.55, '#ffb43a', 0.7],
+      info: 'Ein Tropfen Baumharz, Millionen Jahre alt – darin eine Libelle wie in der Zeit eingefroren. Nachts glüht er golden.' },
+    { id: 'stromatolithen', name: 'Stromatolithen', cat: 'rock', lvl: 57, price: 700, w: 170, sink: 6, size: [0.5, 2.2],
+      info: 'Steinpolster, gebaut von winzigen Bakterien – die ältesten Spuren von Leben auf der Erde, über drei Milliarden Jahre alt.' },
+    { id: 'seelilien', name: 'Seelilien-Wiese', cat: 'plant', lvl: 58, price: 600, w: 120, sink: 5, sway: 0.03, size: [0.6, 2],
+      info: 'Seelilien sehen aus wie Blumen, sind aber Tiere – Verwandte der Seesterne. In der Urzeit bedeckten sie ganze Meeresböden.' },
+    { id: 'megakiefer', name: 'Megalodon-Kiefer', cat: 'prop', lvl: 60, price: 3500, w: 200, sink: 6, size: [0.5, 1.8], hide: [0, 0.32],
+      info: 'Das Gebiss des größten Hais aller Zeiten – so weit offen, dass ein Mensch aufrecht hindurchgehen könnte.' },
+    { id: 'saurierskelett', name: 'Saurier-Skelett', cat: 'prop', lvl: 63, price: 4200, w: 230, sink: 8, size: [0.5, 1.8],
+      info: 'Die Knochen eines Plesiosaurus, halb im Sand vergraben – ein Fund wie aus dem Museum.' },
+    { id: 'neuschwanstein', name: 'Schloss Neuschwanstein', cat: 'prop', lvl: 69, price: 8000, w: 210, sink: 6, size: [0.5, 2.0], hide: [0, 0.12],
+      info: 'Das Märchenschloss von König Ludwig II. im Allgäu – es stand Pate für das Schloss im Disney-Logo.' },
+    { id: 'diokletian', name: 'Diokletianpalast', cat: 'prop', lvl: 72, price: 9500, w: 230, sink: 5, size: [0.5, 1.8], hide: [-0.2, 0.3],
+      info: 'Der Palast des römischen Kaisers Diokletian in Split, 1700 Jahre alt. Mitten in den Mauern wohnen heute noch Menschen.' },
+    /* Runde 24: zwei Krabbler */
+    { id: 'sternschnecke', name: 'Sternschnecke', cat: 'critter', lvl: 18, price: 85, w: 84, sink: 2, crawl: ['snail', 4],
+      info: 'Eine Meeres-Nacktschnecke ohne Haus, dafür in Neonfarben. Der Federbusch auf ihrem Rücken sind ihre Kiemen.' },
+    { id: 'koenigskrabbe', name: 'Königskrabbe', cat: 'critter', lvl: 46, price: 320, w: 150, sink: 2, crawl: ['walk', 8], sym: true, deep: 1, job: 'food', eats: true,
+      info: 'Die Rote Königskrabbe aus dem eiskalten Nordmeer – mit Beinen von über einem Meter Spannweite. Räumt Futterreste vom Boden.' }
   ];
   AA.DECO_BY = {};
   AA.DECO.forEach(function (d) { AA.DECO_BY[d.id] = d; });
@@ -1475,13 +1560,20 @@
    ['deep', ['orca', 'belugawhale', 'narwhal', 'goblinshark', 'spermwhale']]].forEach(function (x) {      // Runde 23f: die Riesen zu den anderen Meeresriesen
     const b = AA.BIOTOPES.find(function (q) { return q.id === x[0]; }); x[1].forEach(function (id) { if (b.fish.indexOf(id) < 0) b.fish.push(id); });
   });
+  /* Runde 24: die neuen Tiere und Stücke in ihren Biotopen */
+  [['amazon', ['oscar'], []], ['japan', ['loewenkopf', 'schleierschwanz'], ['torii']], ['reef', ['kugelfisch'], ['seepferdchenast']],
+   ['adria', ['delfin'], ['gajeta', 'diokletian', 'seepferdchenast']], ['deep', ['groenlandhai', 'marlin', 'buckelwal', 'seeleopard', 'blauwal'], ['raucher', 'uboot']],
+   ['urzeit', [], ['megakiefer', 'saurierskelett', 'bernstein', 'stromatolithen', 'seelilien']]].forEach(function (x) {
+    const b = AA.BIOTOPES.find(function (q) { return q.id === x[0]; }); if (!b) return;
+    x[1].forEach(function (id) { if (b.fish.indexOf(id) < 0) b.fish.push(id); }); x[2].forEach(function (id) { if (b.deco.indexOf(id) < 0) b.deco.push(id); });
+  });
   /* Räuber (pred: true an der Art – unten gesetzt): Wird einer richtig hungrig (unter `hungry`), jagt er einen Fisch, der höchstens `ratio` so lang ist wie er selbst
      (Jungfische zählen mit ihrer aktuellen Größe; die eigene Art frisst er nie). Die Jagd dauert `chase` echte Sekunden – wer in der Zeit füttert, rettet die Beute.
      Ein gefressener Fisch macht `fill` satt. Unter `warn` gibt es vorher eine Warnung. Mit Futterautomat oder Pfleger werden Räuber nie so hungrig.
      Während du weg bist, frisst jeder Räuber höchstens `away` Fische. Abschalten: Einstellungen → „Räuber jagen“. */
   AA.PRED = { hungry: 0.3, warn: 0.45, ratio: 0.55, fill: 0.6, chase: 7, away: 1 };
   ['pike', 'wels', 'shark', 'catshark', 'piranha', 'snakehead', 'eel', 'monkfish', 'swordfish', 'arapaima', 'lion', 'angler',
-    'barracuda', 'hammerhead', 'goliath', 'thresher', 'tigershark', 'greatwhite', 'viperfish', 'fangtooth', 'dragonfish', 'frilledshark'].forEach(function (id) { AA.FISH_BY[id].pred = true; });
+    'barracuda', 'hammerhead', 'goliath', 'thresher', 'tigershark', 'greatwhite', 'viperfish', 'fangtooth', 'dragonfish', 'frilledshark', 'goliathtigerfisch'].forEach(function (id) { AA.FISH_BY[id].pred = true; });
   /* Runde 9: diese alten Bekannten dürfen zusätzlich ins Tiefsee-Becken (deep: 2) – mit ihrer Leuchtfarbe */
   [['angler', '#9ae8ff'], ['monkfish', '#ffd27a'], ['squid', '#d6a8ff'], ['jellyfish', '#ff9ee0']].forEach(function (x) { AA.FISH_BY[x[0]].deep = 2; AA.FISH_BY[x[0]].glow = x[1]; });
   AA.FISH_BY.galaxysquid.deep = 2;

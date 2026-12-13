@@ -8,7 +8,8 @@
   const UI = AA.ui, V = AA.view, $ = AA.$, esc = AA.esc, fmt = AA.fmt;
   const WHY = { water: 'Dieses Tier lebt in anderem Wasser – setz es in ein passendes Becken.', decofull: 'Das Becken ist voll mit Deko.',
     crawlfull: 'Mehr Krabbler passen nicht in dieses Becken.', storefull: 'Das Lager ist voll (' + AA.BAL.maxStore + ' Stücke).', coins: 'Dafür reichen die Münzen nicht.',
-    level: 'Das gibt es erst mit höherem Level.', unique: 'Davon gibt es nur eines.', unknown: 'Das geht hier nicht.' };
+    level: 'Das gibt es erst mit höherem Level.', unique: 'Davon gibt es nur eines.', unknown: 'Das geht hier nicht.',
+    photofull: 'Mehr als ' + AA.PHOTO.max + ' eigene Fotos passen nicht ins Spiel – nimm erst eines aus einem anderen Rahmen.', photobad: 'Mit diesem Bild klappt es nicht – probier ein anderes Foto.' };
   function coin() { return '<img class="ic" src="' + AA.assets.src('prop/coin') + '" alt="Münzen">'; }
   function why(k) {                                  // Runde 11: die Grenzen hängen vom Becken ab
     const t = AA.tank();
@@ -127,6 +128,14 @@
   UI.decoCardExtra = function (o, def) {
     if (def.daily || def.fixed) return '';
     let h = '';
+    if (def.photo && !AA.visit) {                      // Runde 24: eigenes Foto im Bilderrahmen
+      h += '<div class="c-btns c-own"><button class="btn violet" data-act="phpick">🖼️ ' + (o.ph ? 'Anderes Foto' : 'Foto wählen') + '</button>' +
+        (o.ph ? '<button class="btn grey" data-act="phdel" title="Das Foto aus dem Rahmen nehmen">✕ Foto raus</button>' : '') + '</div>';
+    }
+    if (def.label && !AA.visit) {                      // Runde 24: eigener Text auf dem Holzschild
+      h += '<div class="c-sign"><input id="c-signtx" type="text" maxlength="' + AA.SIGN_MAX + '" placeholder="Dein Text fürs Schild …" value="' + esc(o.tx || '') + '" autocomplete="off" enterkeyhint="done">' +
+        '<button class="btn green" data-act="signtx" title="Auf das Schild schreiben">✔</button></div>';
+    }
     if (AA.decoCanTurn(def)) {
       h += '<div class="c-tools"><button class="rnd" data-act="rotl" title="Drehen nach links (Taste Q)">↺</button><b class="c-rot" title="Drehung">' + (o.r ? (o.r > 0 ? '+' : '') + o.r + '°' : '0°') + '</b><button class="rnd" data-act="rotr" title="Drehen nach rechts (Taste E)">↻</button>' +
         '<span class="c-lab">Ebene</span><button class="rnd" data-act="layup" title="Eine Ebene nach vorn: vor die Stücke, die es überdecken">⬆</button><button class="rnd" data-act="laydn" title="Eine Ebene nach hinten: hinter die Stücke davor">⬇</button></div>';
@@ -146,7 +155,62 @@
       '<button class="btn grey" data-act="storedeco" title="Ins Lager statt verkaufen – später in jedes Becken wieder einsetzen">📦 Ins Lager</button></div>';
   };
   function rebuild() { UI.buildCard(); }
+  /* Runde 24: Foto aus der Galerie (am Handy: Fotos/Galerie, am Rechner: Datei) – verkleinert auf AA.PHOTO.w × h (passend zur Bildfläche im
+     Rahmen, mittig zugeschnitten), als JPEG. Dreht Handy-Fotos richtig herum (createImageBitmap mit imageOrientation, sonst macht das der Browser). */
+  function pickPhoto(o) {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*';
+    inp.style.position = 'fixed'; inp.style.left = '-9999px';
+    document.body.appendChild(inp);
+    inp.addEventListener('change', function () {
+      const f = inp.files && inp.files[0]; inp.remove();
+      if (!f) return;
+      if (!/^image\//.test(f.type || 'image/')) { why('photobad'); return; }
+      UI.toast('🖼️ Foto wird eingerahmt …');
+      loadImage(f).then(function (im) {
+        const W0 = AA.PHOTO.w, H0 = AA.PHOTO.h, iw = im.width, ih = im.height;
+        const k = Math.max(W0 / iw, H0 / ih), sw = W0 / k, sh = H0 / k;
+        const cv = document.createElement('canvas'); cv.width = W0; cv.height = H0;
+        const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
+        g.fillStyle = '#fff'; g.fillRect(0, 0, W0, H0);
+        g.drawImage(im, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, W0, H0);
+        if (im.close) im.close();
+        let url = cv.toDataURL('image/jpeg', 0.82);
+        if (url.length > AA.PHOTO.maxLen) url = cv.toDataURL('image/jpeg', 0.62);
+        if (AA.tank().deco.indexOf(o) < 0) return;      // inzwischen verkauft oder eingelagert
+        const r = AA.setDecoPhoto(o, url);
+        if (r !== true) { why(r); return; }
+        AA.audio.play('sparkle'); AA.save(); rebuild();
+        UI.toast('🖼️ Eingerahmt! Wer dich besucht, sieht das Foto auch.', 'gold');
+      }).catch(function () { why('photobad'); });
+    });
+    inp.click();
+  }
+  function loadImage(f) {
+    if (window.createImageBitmap) {
+      return createImageBitmap(f, { imageOrientation: 'from-image' }).catch(function () { return createImageBitmap(f); }).catch(function () { return viaImg(f); });
+    }
+    return viaImg(f);
+  }
+  function viaImg(f) {
+    return new Promise(function (ok, no) {
+      const u = URL.createObjectURL(f), im = new Image();
+      im.onload = function () { URL.revokeObjectURL(u); ok(im); };
+      im.onerror = function () { URL.revokeObjectURL(u); no(new Error('Bild')); };
+      im.src = u;
+    });
+  }
+  function setSign(o) {
+    const inp = $('#c-signtx'); if (!inp) return;
+    const was = o.tx || '';
+    AA.setDecoText(o, inp.value);
+    if ((o.tx || '') !== was) { AA.audio.play('pop'); AA.save(); UI.toast(o.tx ? '🪧 Steht jetzt auf dem Schild.' : '🪧 Das Schild ist wieder leer.'); }
+    inp.value = o.tx || ''; inp.blur();
+  }
   UI.decoAct = function (act, o, b) {
+    if (act === 'phpick') { pickPhoto(o); return; }
+    if (act === 'phdel') { AA.setDecoPhoto(o, null); AA.audio.play('pop'); AA.save(); rebuild(); return; }
+    if (act === 'signtx') { setSign(o); return; }
     if (act === 'rotl' || act === 'rotr') { if (AA.rotateDeco(o, act === 'rotr' ? 1 : -1)) { AA.audio.play('click'); AA.save(); rebuild(); } else AA.audio.play('error'); }
     else if (act === 'layup' || act === 'laydn') {
       const r = AA.layerDeco(o, act === 'layup' ? 1 : -1);
@@ -198,7 +262,13 @@
 
   /* ---------- Verdrahten ---------- */
   UI.decorInit = function () {
-    const hd = $('#deco-head'), sb = $('#store-bar');
+    const hd = $('#deco-head'), sb = $('#store-bar'), cd = $('#card');
+    if (cd) cd.addEventListener('keydown', function (e) {      // Runde 24: Schild-Text mit Enter übernehmen
+      if (e.target.id !== 'c-signtx') return;
+      e.stopPropagation();
+      if (e.key === 'Enter') { e.preventDefault(); if (V.selDeco) setSign(V.selDeco); }
+      else if (e.key === 'Escape') { e.target.value = (V.selDeco && V.selDeco.tx) || ''; e.target.blur(); }
+    });
     if (hd) hd.addEventListener('click', function (e) {
       const b = e.target.closest('[data-dh]'); if (!b) return;
       AA.audio.play('click');
