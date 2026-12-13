@@ -497,6 +497,10 @@
       info: 'Ultra selten: Sissis Prinz in den Farben der Uniform von Kaiser Franz Joseph – weißer Rock, rote Flossen, goldener Kragen und der berühmte Kaiserbart. Ein Geburtstagsgeschenk, das es nur einmal gibt. Lässt sich nicht züchten und ist 100.000 Münzen wert.' },
     { id: 'lipizzaner', name: 'Lipizzaner-Seepferdchen', bday: 2026, ultra: true, sterile: true, fixedValue: 100000, water: 'both', lvl: 1, price: 0, sell: 100000, hours: 6, len: 62, speed: 27, egg: '#eef0f2',
       info: 'Ultra selten: ein schneeweißes Seepferdchen mit silberner Mähne – wie die Lipizzaner der Spanischen Hofreitschule in Wien. Ein Geburtstagsgeschenk, das es nur einmal gibt. Lässt sich nicht züchten und ist 100.000 Münzen wert.' },
+    /* 13.12.2026: Geschenk für ein einzelnes Konto (Paket herz26, js/extrasui.js) – Tiger, die Tauch-Katze nach dem Foto einer echten Katze.
+       Paddelt mit vier eigenen Beinen wie Otter und Axolotl (js/rigs.js limbs), Schwanz wedelt. present = Geschenk (nicht Geburtstag). */
+    { id: 'tigerkatze', name: 'Tauch-Katze', bday: 2026, present: true, ultra: true, sterile: true, fixedValue: 100000, water: 'both', lvl: 1, price: 0, sell: 100000, hours: 6, len: 150, speed: 40, egg: '#8a6a4a',
+      info: 'Ultra selten: Tiger, die getigerte Katze mit Taucherbrille und Schnorchel. Paddelt mit allen vier Pfoten wie ein Otter und hat vor Wasser kein bisschen Angst. Ein Geschenk, das es nur einmal gibt. Lässt sich nicht züchten und ist 100.000 Münzen wert.' },
     /* ---------- Runde 23f (30.11.2026): Riesen und Urzeit für Level 51–65 – auf jedem Level genau ein neues Tier (Bilder: ♂ Konzept 28.11.,
        Babys neu gemalt, ♀ = ♂ + Wimpern). prehist = Urzeit-Tier: lebt nur im Urzeit-Becken (AA.PREHIST, ab Level 56). ---------- */
     { id: 'orca', name: 'Orca', ocean: true, lvl: 51, price: 6000, sell: 6750, hours: 104, len: 360, speed: 50, egg: '#1d1f26', hab: 'open',
@@ -1048,6 +1052,8 @@
     // Runde 23s: Geburtstags-Paket für Mama – bday = nur als Sonder-Geschenk, nicht zu kaufen und nicht zu vervielfältigen
     { id: 'trophy_bestmom', name: 'Beste Mama der Welt – Award 2026', cat: 'prop', bday: 2026, lvl: 1, price: 0, w: 104, sink: 4, trophy: 7, text: true,
       info: 'Der goldene Award für die beste Mama der Welt – mit euch beiden drauf. Zum Geburtstag 2026. Gibt es genau einmal.' },
+    { id: 'trophy_bestgf', name: 'Beste Freundin der Welt – Award 2026', cat: 'prop', bday: 2026, present: true, lvl: 1, price: 0, w: 104, sink: 4, trophy: 7, text: true,
+      info: 'Der goldene Award für die beste Freundin der Welt – mit euch beiden drauf und einem Herz obendrauf. Gibt es genau einmal.' },
     { id: 'schoenbrunn', name: 'Schloss Schönbrunn', cat: 'prop', bday: 2026, lvl: 1, price: 0, w: 240, sink: 6, size: [0.5, 2.0], hide: [0, 0.2],
       info: 'Das Sommerschloss von Kaiserin Sisi in Schönbrunner Gelb – mit Freitreppe und einem Tor, durch das die Fische schwimmen.' },
     { id: 'sissigrotte', name: 'Sissis Grotte', cat: 'rock', bday: 2026, lvl: 1, price: 0, w: 200, sink: 7, size: [0.5, 2.7], hide: [0, 0.24],

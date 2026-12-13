@@ -113,7 +113,7 @@
     }
     if (f.hybrid) li.push('🧬 Nur durch Kreuzen: <b>' + esc(AA.FISH_BY[f.hybrid[0]].name) + '</b> × <b>' + esc(AA.FISH_BY[f.hybrid[1]].name) + '</b> – ein erwachsenes ♂ der einen und ein ♀ der anderen Art im selben Becken, dann im Zuchtplaner kreuzen (ab Level ' + f.lvl + ').');
     else if (f.advent) li.push('🎁 Gibt es nur im Adventskalender 2026: Türchen ' + f.advent + ' (verpasste Türchen lassen sich bis 6. Januar nachholen).');      // Runde 23a
-    else if (f.bday) li.push('🎂 Ein Geburtstagsgeschenk – gibt es nur einmal, nirgends zu kaufen.');      // Runde 23p
+    else if (f.bday) li.push(f.present ? '🎁 Ein persönliches Geschenk – gibt es nur einmal, nirgends zu kaufen.' : '🎂 Ein Geburtstagsgeschenk – gibt es nur einmal, nirgends zu kaufen.');      // Runde 23p
     else if (f.season) li.push('🎄 Gibt es nur in der Weihnachtszeit (1. Dezember bis 6. Januar): Shop → Weihnachten.');
     else if (f.special) { li.push('⭐ Shop → Specials, für <b>' + fmt(f.pearls) + ' Perlen</b>, ab Level ' + f.lvl + '.'); go = 'special'; }
     else { li.push('🛒 Shop → Fische, ab Level ' + f.lvl + ' für <b>' + fmt(AA.priceOf ? AA.priceOf(f) : f.price) + ' Münzen</b>' + (f.pearls ? ' oder ' + fmt(f.pearls) + ' Perlen' : '') + '.'); go = 'fish'; }
@@ -172,7 +172,7 @@
     s.tanks.forEach(function (t) { t.fish.forEach(function (x) { if (x.sp === sp) { owned++; if (v && x.v === v) ownedV++; } }); });
     const hy = f.hybrid ? '🧬 Hybrid aus <b>' + esc(AA.FISH_BY[f.hybrid[0]].name) + '</b> × <b>' + esc(AA.FISH_BY[f.hybrid[1]].name) + '</b> – nur durch Kreuzen (Zuchtplaner, ab Level ' + f.lvl + '), unfruchtbar. ' : '';
     const info = !b ? (f.hybrid ? hy + 'Noch nie gezüchtet. ' + W.ico + ' ' + W.name + '.' : 'Diese Art hast du noch nie besessen. ' + W.ico + ' ' + W.name + (f.advent ? ' · nur aus dem Adventskalender 2026.' : ' · im Shop ab Level ' + f.lvl + '.')) :
-      (d ? '<b>' + esc(AA.speciesName(sp, v)) + '</b> – ' + esc(d.info) + ' Gerade in deinen Becken: ' + ownedV + '.' : esc(f.info) + ' ' + hy + W.ico + ' ' + W.name + (f.advent ? ' · aus dem Adventskalender' : (f.bday ? ' · ein Geburtstagsgeschenk' : ' · ab Level ' + f.lvl)) + ' · gerade in deinen Becken: ' + owned + '.') + (UI.lifeBookInfo ? UI.lifeBookInfo(sp) : '');
+      (d ? '<b>' + esc(AA.speciesName(sp, v)) + '</b> – ' + esc(d.info) + ' Gerade in deinen Becken: ' + ownedV + '.' : esc(f.info) + ' ' + hy + W.ico + ' ' + W.name + (f.advent ? ' · aus dem Adventskalender' : (f.bday ? (f.present ? ' · ein persönliches Geschenk' : ' · ein Geburtstagsgeschenk') : ' · ab Level ' + f.lvl)) + ' · gerade in deinen Becken: ' + owned + '.') + (UI.lifeBookInfo ? UI.lifeBookInfo(sp) : '');
     const tiles = [''].concat(AA.variantsOf(sp).map(function (x) { return x.id; })).map(function (x) { return formTile(sp, x); }).join('');
     const FL = AA.FISH.filter(AA.bookShows), idx = Math.max(0, FL.indexOf(f)), prev = FL[(idx - 1 + FL.length) % FL.length], next = FL[(idx + 1) % FL.length];
     return head('📖 ' + (b ? esc(f.name) : '???') + (d ? ' ' + varChip(v) : ''), '<div class="m-coins book"><button class="lnkbtn" data-act="booksp" data-id="' + prev.id + '" title="Vorherige Art">◀</button><small>' + (idx + 1) + ' / ' + FL.length + '</small><button class="lnkbtn" data-act="booksp" data-id="' + next.id + '" title="Nächste Art">▶</button></div>') +

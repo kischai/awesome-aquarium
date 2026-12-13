@@ -46,7 +46,7 @@
     if (t.eggs.some(function (e) { return e.carry && e.cid === f.id; })) return 'carry';
     return null;
   };
-  M.WHY = { bday: 'Ein Geburtstags-Geschenk bleibt bei dir.', locked: 'ist geschützt 🔒 – erst das Schloss oben auf der Karte öffnen.', sick: 'ist krank – erst gesund füttern.',
+  M.WHY = { bday: 'Ein persönliches Geschenk bleibt bei dir.', locked: 'ist geschützt 🔒 – erst das Schloss oben auf der Karte öffnen.', sick: 'ist krank – erst gesund füttern.',
     mating: 'balzt gerade – erst danach.', carry: 'trägt gerade ein Ei – erst wenn das Baby geschlüpft ist.', gone: 'ist nicht mehr da.' };
   M.value = function (f) { return AA.fishValue(f); };
   M.cap = function (f) { return Math.min(M.LIM.max, Math.max(1, Math.round(M.LIM.factor * AA.fishValue(f)))); };

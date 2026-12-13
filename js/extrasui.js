@@ -90,7 +90,12 @@
       deco: ['schoenbrunn', 'sissigrotte', 'kaiserfarn', 'kaiserfarn', 'kaiserfarn', 'porzellankrabbe'], walls: ['schlosspark'],
       trophy: ['trophy_bestmom', 'Beste Mama der Welt – Geburtstag 2026'], card: 'bday',
       title: '🎂 Alles Gute zum Geburtstag, Mama! 👑', sub: 'Heute feiert das ganze Aquarium dich – ganz im Stil von Sissi. Dein Geburtstags-Paket gibt es genau einmal, nur für dich:',
-      items: [['🏰', 'schoenbrunn'], ['💎', 'sissigrotte'], ['🌿', 'kaiserfarn', ' × 3'], ['🦀', 'porzellankrabbe']], wallNote: true }
+      items: [['🏰', 'schoenbrunn'], ['💎', 'sissigrotte'], ['🌿', 'kaiserfarn', ' × 3'], ['🦀', 'porzellankrabbe']], wallNote: true },
+    /* 13.12.2026: Geschenk-Paket mit Tiger, der Tauch-Katze, und dem Award „Beste Freundin der Welt“ (sign = Gruß unten auf der Karte) */
+    herz26: { coins: 50000, pearls: 1000, fish: [['tigerkatze', 'Tiger', 'm']], fishIco: '🐱',
+      trophy: ['trophy_bestgf', 'Beste Freundin der Welt – Award 2026'], card: 'gift',
+      title: '🎁 Geschenk von Adrian 🪱', sub: 'Ein Paket, das es genau einmal gibt – nur für dich:',
+      note: 'Der Award liegt im Deko-Lager 📦 – stell ihn hin, wo du willst.', sign: '', thanks: 'Danke! 💝' }
   };
   function spPlace(x) {                                // ein erwachsenes Einzelstück ins erste passende Becken mit Platz (das aktuelle zuerst)
     const s = AA.state, def = AA.FISH_BY[x[0]]; if (!def) return true;
@@ -146,7 +151,8 @@
     let fishLi = '';
     if (X.length === 1) {
       const where = c.wait ? 'wartet auf einen freien Platz und kommt von allein' : (c.tank ? 'schwimmt schon in „' + esc(c.tank) + '“' : 'schwimmt schon in deinem Becken');
-      fishLi = '<li>🐟 <b>' + esc(AA.FISH_BY[X[0][0]].name) + '</b>' + tag + where + '</li>';
+      const d1 = AA.FISH_BY[X[0][0]], nm = X[0][1] && d1.name.indexOf(X[0][1]) < 0 ? esc(X[0][1]) + '</b> (' + esc(d1.name) + ')' : esc(d1.name) + '</b>';      // „Tiger (Tauch-Katze)“
+      fishLi = '<li>' + (P.fishIco || '🐟') + ' <b>' + nm + tag + where + '</li>';
     } else if (X.length > 1) {
       const names = X.map(function (x) { const d = AA.FISH_BY[x[0]]; return !x[1] || d.name.indexOf(x[1]) >= 0 ? 'das <b>' + esc(d.name) + '</b>' : '<b>' + esc(x[1]) + '</b> (' + esc(d.name) + ')'; });
       const where = c.wait ? 'kommen von allein, sobald ein Becken Platz hat' : (c.tank && !c.many ? 'schwimmen schon in „' + esc(c.tank) + '“' : 'schwimmen schon in deinen Becken');
@@ -164,9 +170,9 @@
         (P.trophy ? '<li>🏆 <b>„' + D(P.trophy[0]) + '“</b></li>' : '') +
         (items ? '<li>' + items + '</li>' : '') + wl +
       '</ul>' +
-      '<div class="sp-note">' + (P.wallNote ? 'Deko, Award und Krabbe liegen im Deko-Lager 📦, die Kulisse findest du bei den Kulissen.' : 'Die Deko und der Award liegen im Deko-Lager 📦 – stell sie hin, wo du willst.') + '</div>' +
-      '<div class="sp-sign">Alles Gute zum Geburtstag – vom Developer Team 💙</div>' +
-      '<button class="btn green lg" data-act="close">Danke! 🎉</button></div>';
+      '<div class="sp-note">' + (P.note ? esc(P.note) : P.wallNote ? 'Deko, Award und Krabbe liegen im Deko-Lager 📦, die Kulisse findest du bei den Kulissen.' : 'Die Deko und der Award liegen im Deko-Lager 📦 – stell sie hin, wo du willst.') + '</div>' +
+      (P.sign === '' ? '' : '<div class="sp-sign">' + esc(P.sign !== undefined ? P.sign : 'Alles Gute zum Geburtstag – vom Developer Team 💙') + '</div>') +
+      '<button class="btn green lg" data-act="close">' + esc(P.thanks || 'Danke! 🎉') + '</button></div>';
   }
   let spShowing = false;
   function spCard() {                                  // Karte zeigen, sobald nichts anderes offen ist
