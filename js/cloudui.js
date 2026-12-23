@@ -15,7 +15,7 @@
   /* Launch: Gesicht eines Spielers – sein Profilfoto (nur für ihn selbst und Freunde ladbar), sonst sein Fisch */
   function face(p, cls) {
     if (p && p.gold > 0) cls = (cls ? cls + ' ' : '') + 'gold';      // Runde 19: Goldrahmen – mindestens ein Themen-Set ausgestellt
-    if (p && p.level >= AA.MAX_LEVEL) cls = (cls ? cls + ' ' : '') + 'gold crown';      // Runde 23c: Level 75 – Kronen-Rahmen
+    if (p && p.level >= AA.LV_CROWN) cls = (cls ? cls + ' ' : '') + 'gold crown';      // Runde 23c: Level 75 – Kronen-Rahmen
     if (!p || !(p.photo > 0) || !p.user || !C.on) return av(p && p.avatar, cls);
     const url = C.photoUrl(p.user, p.photo), fk = 'fish/' + (AA.FISH_BY[p.avatar] ? p.avatar : 'clown') + '_b';
     return '<img class="av photo' + (url ? ' ready' : '') + (cls ? ' ' + cls : '') + '" data-ph="' + esc(p.user + ':' + p.photo) + '" src="' + (url || AA.assets.thumb(fk)) + '" alt="">';

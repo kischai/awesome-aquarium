@@ -8,7 +8,7 @@
   const B = AA.BAL, DAY = 86400;
   const GW = AA.ALG_W = 32, GH = AA.ALG_H = 18, GN = GW * GH;
   AA.SAVE_KEY = 'awesome-aquarium-save-v2';
-  AA.SAVE_V = 15;                                    // Stand-Nummer dieses Spiels (o.v im Spielstand); die Wolke nimmt keinen Stand von einem älteren Spiel an (Runde 23b/c: 14 – bis zu 50 Becken und Freunde-Markt; ein altes Spiel würde Becken abschneiden)      // Runde 23f: 15 – Urzeit-Becken und 15 neue Arten (ein älteres Spiel kennt sie nicht und würde sie wegwerfen)
+  AA.SAVE_V = 16;                                    // Stand-Nummer dieses Spiels (o.v im Spielstand); die Wolke nimmt keinen Stand von einem älteren Spiel an (Runde 23b/c: 14 – bis zu 50 Becken und Freunde-Markt; ein altes Spiel würde Becken abschneiden)      // Runde 23f: 15 – Urzeit-Becken und 15 neue Arten (ein älteres Spiel kennt sie nicht und würde sie wegwerfen)
   AA.quiet = false;
 
   /* ---------- Algen-Muster pro Becken (weiches Rauschen, am Rand stärker) – bestimmt, wo der Schmutz zuerst wächst ---------- */
@@ -308,9 +308,20 @@
         o.r23c = 1;                                    // auf – und bekommt alles, was der Aufstieg sonst bringt: je Level eine Perle, ab 56 Münzen und Perlen (AA.levelBonus)
         if (was >= AA.LV_OLD && o.level > was) {
           let c = 0, p = 0;
-          for (let l = was + 1; l <= o.level; l++) { p++; const b = AA.levelBonus(l); if (b) { c += b.coins; p += b.pearls; } }
+          for (let l = was + 1; l <= Math.min(o.level, AA.LV_CROWN); l++) { p++; const b = AA.levelBonus(l); if (b) { c += b.coins; p += b.pearls; } }
           o.coins = Math.max(0, Math.round(+o.coins || 0)) + c; o.pearls = Math.max(0, Math.round(+o.pearls || 0)) + p;
-          o.lvJump = { from: was, to: o.level, coins: c, pearls: p };      // die Oberfläche zeigt es einmal an (js/ui.js) und vergibt den Titel
+          o.lvJump = { from: was, to: Math.min(o.level, AA.LV_CROWN), coins: c, pearls: p };      // die Oberfläche zeigt es einmal an (js/ui.js) und vergibt den Titel
+        }
+      }
+      if (!guest && !o.r26) {                          // Runde 26, einmalig: Level 76–100 – wer auf 75 schon XP gesammelt hat, steigt beim Laden auf
+        o.r26 = 1;
+        const from = Math.max(was, AA.LV_CROWN);       // bis 75 hat der Block darüber gebucht
+        if (was >= AA.LV_OLD && o.level > from) {
+          let c = 0, p = 0;
+          for (let l = from + 1; l <= o.level; l++) { p++; const b = AA.levelBonus(l); if (b) { c += b.coins; p += b.pearls; } }
+          o.coins = Math.max(0, Math.round(+o.coins || 0)) + c; o.pearls = Math.max(0, Math.round(+o.pearls || 0)) + p;
+          const J = o.lvJump;
+          o.lvJump = { from: J ? J.from : from, to: o.level, coins: c + (J ? J.coins : 0), pearls: p + (J ? J.pearls : 0) };
         }
       }
       o.clock = Math.max(0, +o.clock || 0);
@@ -439,7 +450,7 @@
       if (b) { AA.addCoins(b.coins); s.pearls += b.pearls; }
       AA.emit('levelup', s.level);
     }
-    if (s.level >= AA.MAX_LEVEL && AA.checkTitles) AA.checkTitles();      // Runde 23c: Titel „Herrscher der Meere“
+    if (s.level >= AA.LV_CROWN && AA.checkTitles) AA.checkTitles();      // Level-Titel (75 und 100)
     AA.emit('hud');
   };
   AA.xpProgress = function () {

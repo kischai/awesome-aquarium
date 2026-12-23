@@ -59,7 +59,7 @@
   UI.refresh = function () {
     const s = AA.state, t = AA.tank(), xp = AA.xpProgress();
     $('#lvl-num').textContent = s.level;
-    $('#lvl-badge').classList.toggle('crown', s.level >= AA.MAX_LEVEL);      // Runde 23c: Level 75 – goldener Kronen-Rahmen
+    $('#lvl-badge').classList.toggle('crown', s.level >= AA.LV_CROWN);      // Runde 23c: Level 75 – goldener Kronen-Rahmen
     $('#xp-fill').style.width = Math.round(Math.min(1, xp.frac) * 100) + '%';
     $('#xp-text').textContent = xp.max ? 'Max-Level' : fmt(xp.cur) + ' / ' + fmt(xp.need) + ' XP';
     countTo($('#coins'), s.coins);
@@ -1127,9 +1127,9 @@
       if (!J) return;
       if (UI.modalKind && UI.modalKind !== 'welcome') { setTimeout(UI.lvJump, 2500); return; }
       delete s.lvJump;
-      const crown = J.to >= AA.MAX_LEVEL;
+      const crown = J.from < AA.LV_CROWN && J.to >= AA.LV_CROWN;
       UI.toast((crown ? '👑' : '🎉') + ' <b>Level ' + (J.to > J.from + 1 ? (J.from + 1) + '–' + J.to : J.to) + '!</b> Deine gesammelten XP zählen jetzt: +' + fmt(J.pearls) + ' Perlen, +' + fmt(J.coins) + ' Münzen' +
-        (crown ? '<br><small>Das höchste Level – Titel „Herrscher der Meere“ und der goldene Kronen-Rahmen gehören dir.</small>' : ''), 'big');
+        (crown ? '<br><small>Titel „Herrscher der Meere“ und der goldene Kronen-Rahmen gehören dir.</small>' : ''), 'big');
       AA.audio.play('level');
       if (AA.checkTitles) AA.checkTitles();
       AA.save(); UI.refresh();
@@ -1144,9 +1144,10 @@
         const L = lvUp; lvUp = [];
         let un = [], coins = 0, pearls = L.length;
         L.forEach(function (l) { un = un.concat(AA.unlocksAt(l)); const b = AA.levelBonus && AA.levelBonus(l); if (b) { coins += b.coins; pearls += b.pearls; } });
-        const top = L[L.length - 1], crown = top >= AA.MAX_LEVEL;
+        const top = L[L.length - 1], crown = L.indexOf(AA.LV_CROWN) >= 0, max = top >= AA.MAX_LEVEL;
         UI.toast((crown ? '👑' : '🎉') + ' <b>Level ' + (L.length > 1 ? L[0] + '–' + top : top) + '!</b> +' + pearls + (pearls === 1 ? ' Perle' : ' Perlen') + (coins ? ', +' + fmt(coins) + ' Münzen' : '') +
-          (crown ? '<br><small>Das höchste Level – Titel „Herrscher der Meere“ und der goldene Kronen-Rahmen gehören dir.</small>' : '') +
+          (crown ? '<br><small>Titel „Herrscher der Meere“ und der goldene Kronen-Rahmen gehören dir.</small>' : '') +
+          (max ? '<br><small>🔱 Level 100 – das höchste Level. Titel „Kaiser der Ozeane“ gehört dir.</small>' : '') +
           (un.length ? '<br><small>Neu: ' + un.slice(0, 8).map(esc).join(', ') + (un.length > 8 ? ' …' : '') + '</small>' : ''), 'big');
         AA.audio.play('level');
         if (UI.modalKind === 'store') UI.openStore();

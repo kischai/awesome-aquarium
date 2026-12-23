@@ -14,14 +14,20 @@
     /* Runde 23c: Level 56–75 wie ab Level 32 – jedes Level braucht 5 % mehr XP als das vorige (auf 5 gerundet); trifft die Ankerpunkte aus dem
        Konzept genau: 60 = 460.405, 65 = 611.260, 70 = 803.790, 75 = 1.049.520 */
     363610, 386065, 409645, 434405, 460405, 487705, 516370, 546470, 578075, 611260,
-    646105, 682690, 721105, 761440, 803790, 848260, 894955, 943985, 995465, 1049520];
+    646105, 682690, 721105, 761440, 803790, 848260, 894955, 943985, 995465, 1049520,
+    /* Runde 26: Level 76–100 – doppelt so schwer: jeder Schritt braucht 2 × so viel XP wie die 5-%-Kurve weitergerechnet (auf 5 gerundet) */
+    1163035, 1282225, 1407375, 1538785, 1676765, 1821645, 1973765, 2133495, 2301210, 2477310,
+    2662215, 2856365, 3060225, 3274275, 3499030, 3735020, 3982810, 4242990, 4516180, 4803030,
+    5104220, 5420470, 5752530, 6101195, 6467295];
   AA.MAX_LEVEL = AA.LEVELS.length;
-  /* Runde 23c: Bis die neuen Tiere kommen (Runden 23f/g), bringt jedes Level ab 56 Münzen und Perlen obendrauf (zusätzlich zur einen Perle je Level).
-     Level 75: der Titel „Herrscher der Meere“ (AA.TITLES, lv) und der goldene Kronen-Rahmen um das Gesicht. */
+  /* Runde 23c: ab Level 56 bringt jedes Level Münzen und Perlen obendrauf (zusätzlich zur einen Perle je Level).
+     Level 75: Titel „Herrscher der Meere“ und goldener Kronen-Rahmen. Runde 26: weiter bis Level 100 (Titel „Kaiser der Ozeane“). */
   AA.LV_OLD = 55;
+  AA.LV_CROWN = 75;
   AA.levelBonus = function (l) {
     if (l <= AA.LV_OLD || l > AA.MAX_LEVEL) return null;
-    return l === AA.MAX_LEVEL ? { coins: 75000, pearls: 25 } : { coins: 1000 * (l - 50), pearls: 5 };
+    if (l === AA.MAX_LEVEL) return { coins: 200000, pearls: 50 };
+    return l === AA.LV_CROWN ? { coins: 75000, pearls: 25 } : { coins: 1000 * (l - 50), pearls: 5 };
   };
   AA.levelFor = function (xp) { let l = 1; while (l < AA.MAX_LEVEL && xp >= AA.LEVELS[l]) l++; return l; };
 
@@ -1682,7 +1688,8 @@
     { id: 'salt', name: 'Meeres-Profi', ico: '🌊', pearls: 25, info: 'Alle Meerwasser-Arten (ohne Hybride und Saison-Tiere)', list: function () { return AA.FISH.filter(function (f) { return !f.hybrid && !f.season && !f.bday && (f.water || 'salt') === 'salt'; }).map(function (f) { return f.id; }); } },
     { id: 'colors', name: 'Farb-Fanatiker', ico: '🌈', pearls: 30, info: '10 Arten mit allen Farbvarianten', sets: 10 },
     { id: 'all', name: 'Fisch-Enzyklopädie', ico: '📚', pearls: 60, info: 'Jede Art im Sammelbuch (ohne Saison-Tiere)', list: function () { return AA.FISH.filter(function (f) { return !f.season && !f.bday; }).map(function (f) { return f.id; }); } },
-    { id: 'lv75', name: 'Herrscher der Meere', ico: '👑', pearls: 75, info: 'Level 75 erreicht – das höchste Level, dazu der goldene Kronen-Rahmen', lv: 75 }      // Runde 23c
+    { id: 'lv75', name: 'Herrscher der Meere', ico: '👑', pearls: 75, info: 'Level 75 erreicht, dazu der goldene Kronen-Rahmen', lv: 75 },      // Runde 23c
+    { id: 'lv100', name: 'Kaiser der Ozeane', ico: '🔱', pearls: 100, info: 'Level 100 erreicht – das höchste Level', lv: 100 }      // Runde 26
   ];
   AA.BIOTOPE_BY = {}; AA.BIOTOPES.forEach(function (b) { AA.BIOTOPE_BY[b.id] = b; });
 
