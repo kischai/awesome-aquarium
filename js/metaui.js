@@ -112,7 +112,7 @@
       else li.push('✨ <b>' + esc(d.name) + '</b> schlüpft nur aus Eiern: ' + esc(f.name) + ' züchten (♂ + ♀). Eltern mit dieser Farbe geben sie oft weiter, Farbfutter 🌈 verdoppelt die Chance, und das Glitzer-Ei von der Wochenkarte hilft auch.');
     }
     if (f.hybrid) li.push('🧬 Nur durch Kreuzen: <b>' + esc(AA.FISH_BY[f.hybrid[0]].name) + '</b> × <b>' + esc(AA.FISH_BY[f.hybrid[1]].name) + '</b> – ein erwachsenes ♂ der einen und ein ♀ der anderen Art im selben Becken, dann im Zuchtplaner kreuzen (ab Level ' + f.lvl + ').');
-    else if (f.advent) li.push('🎁 Gibt es nur im Adventskalender 2026: Türchen ' + f.advent + ' (verpasste Türchen lassen sich bis 6. Januar nachholen).');      // Runde 23a
+    else if (f.advent) li.push('🎁 Gab es nur im Adventskalender 2026 (Türchen ' + f.advent + ') – der Kalender ist abgebaut.');      // Runde 23a
     else if (f.bday) li.push(f.present ? '🎁 Ein persönliches Geschenk – gibt es nur einmal, nirgends zu kaufen.' : '🎂 Ein Geburtstagsgeschenk – gibt es nur einmal, nirgends zu kaufen.');      // Runde 23p
     else if (f.season) li.push('🎄 Gibt es nur in der Weihnachtszeit (1. Dezember bis 6. Januar): Shop → Weihnachten.');
     else if (f.special) { li.push('⭐ Shop → Specials, für <b>' + fmt(f.pearls) + ' Perlen</b>, ab Level ' + f.lvl + '.'); go = 'special'; }

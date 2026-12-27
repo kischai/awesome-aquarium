@@ -12,7 +12,7 @@
   M.STICKERS = [['heart', 'Für dich ❤️'], ['pair', 'Zuchtpaar! 💞'], ['xmas', 'Frohe Weihnachten 🎄'], ['luck', 'Viel Glück 🍀'], ['thanks', 'Danke! 🙏']];
   M.STICKER_BY = {}; M.STICKERS.forEach(function (x) { M.STICKER_BY[x[0]] = x[1]; });
   M.inc = []; M.outg = []; M.at = 0; M.ok = false;      // zuletzt aus der Wolke: an mich / von mir
-  let busy = false, sending = {}, lastTry = 0;
+  let busy = false, sending = {}, lastTry = 0, fails = 0, failAt = 0;      // Runde 27a: fails/failAt = Fehlversuche in Folge und wann der letzte war
   function S() { return AA.state; }
   function C() { return AA.cloud; }
   function online() { const c = C(); return !!(c && c.on && c.user && c.profile && !AA.visit && !AA.loadingGuest && AA.state); }
@@ -167,18 +167,21 @@
     if (m.wait.length !== n) AA.save();
   }
 
-  /* ---------- Wolke abfragen und abrechnen ---------- */
+  /* ---------- Wolke abfragen und abrechnen ----------
+     Runde 27a: Schlägt die Abfrage fehl (kein Netz, Anmeldung abgelaufen), wartet der Takt 30 s, dann 1, 2, 4, 8 und höchstens 10 Minuten –
+     bis dahin lief sie alle 5 Sekunden wieder los. Wer den Markt selbst öffnet (force), fragt immer sofort. */
+  M.failWait = function () { return fails ? Math.min(600000, 30000 * Math.pow(2, fails - 1)) : 0; };
   M.refresh = function (force) {
     if (!online() || busy) return Promise.resolve(false);
-    if (!force && Date.now() - M.at < 20000) return Promise.resolve(false);
+    if (!force && (Date.now() - M.at < 20000 || Date.now() - failAt < M.failWait())) return Promise.resolve(false);
     busy = true;
     return C().marketMine().then(function (r) {
-      busy = false; M.at = Date.now(); M.ok = true;
+      busy = false; M.at = Date.now(); M.ok = true; fails = 0;
       M.inc = Array.isArray(r && r.in) ? r.in : []; M.outg = Array.isArray(r && r.out) ? r.out : [];
       settleAll();
       AA.emit('market');
       return true;
-    }, function () { busy = false; return false; });
+    }, function () { busy = false; fails++; failAt = Date.now(); return false; });
   };
   function settleAll() {
     const m = mk(); let changed = false;
@@ -262,13 +265,17 @@
   M.outgoingOpen = function () { return M.outg.length + (AA.state && !AA.visit ? mk().out.length : 0); };
   M.left = function (o) { return Math.max(0, Date.parse(o.at) + M.LIM.days * 86400000 - Date.now()); };      // so lange gilt das Angebot noch
 
-  /* ---------- Takt: Pakete nachschicken, alle paar Minuten nachsehen ---------- */
+  /* ---------- Takt: Pakete nachschicken, alle paar Minuten nachsehen ----------
+     Runde 27a: Im Hintergrund-Tab fragt der Markt gar nicht mehr (beim Zurückkommen sofort), sonst alle 5 statt alle 3 Minuten –
+     mit offenem Markt oder offener Freunde-Leiste weiter alle 45 Sekunden. Am 7.12.2026 waren es 436 Abfragen an einem Tag. */
+  M.GAP = { hot: 45000, idle: 300000 };
   M.tick = function () {
     if (!online()) return;
+    placeWaiting();
+    if (typeof document !== 'undefined' && document.hidden) return;
     const m = mk(), ui = AA.ui, hot = ui && (ui.modalKind === 'market' || ui.modalKind === 'mkoffer' || ui.friendsOpen && ui.friendsOpen());
     if (m.out.length && Date.now() - lastTry > 30000) M.retry();
-    placeWaiting();
-    if (Date.now() - M.at > (hot ? 45000 : 180000)) M.refresh();
+    if (Date.now() - M.at > (hot ? M.GAP.hot : M.GAP.idle)) M.refresh();
   };
   setInterval(function () { if (AA.ready && AA.state && AA.state.intro && !AA.frozen) M.tick(); }, 5000);
 })(window.AA);

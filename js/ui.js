@@ -181,6 +181,39 @@
     return '<div class="sec other">' + W.ico + ' <b>' + W.name + '-' + what + '</b> – leben nur im ' + W.name + '-Becken. ' + way + '</div>';
   }
   const LOCK = { ocean: '🦈 Nur Meeresbecken', deep: '🌌 Nur Tiefsee-Becken', nodeep: '🌌 Kein Tiefsee-Tier', prehist: '🦕 Nur Urzeit-Becken', noprehist: '🦕 Kein Urzeit-Tier', big: '📐 Nur großes Becken' };
+  /* Runde 27a: „Was braucht der?“ – kurze Liste auf der Shop-Karte, gemessen am Becken, das gerade offen ist:
+       ok   ✓ passt hier · no   ✗ geht hier nicht (dann ist auch der Kauf-Knopf gesperrt) · todo ○ darf einziehen, aber ihm fehlt hier noch etwas.
+     Wasser steht immer da; Beckenart, Schwarm, Gruppe, Versteck, Höhle und Anemone nur bei Tieren, die so etwas brauchen. AA.needs liefert die Zeilen als
+     [Art, Text] (auch für Tests), needList das HTML. Dieselben Regeln wie AA.whyNot (js/data.js) – nur ausgeschrieben. */
+  AA.needs = function (f, t) {
+    const W = AA.WATER, w = AA.waterOf(f), out = [];
+    const same = function () { let n = 0; t.fish.forEach(function (x) { if (x.sp === f.id) n++; }); t.eggs.forEach(function (e) { if (e.sp === f.id) n++; }); return n; };
+    const hasDeco = function (test) { return t.deco.some(function (o) { const d = AA.DECO_BY[o.type]; return !!d && test(d, o); }); };
+    out.push(w === 'both' ? ['ok', 'Süß- oder Meerwasser'] : [w === t.water ? 'ok' : 'no', W[w].name]);
+    if (!f.crawl) {
+      if (f.ocean) out.push([t.ocean ? 'ok' : 'no', 'Meeresbecken']);
+      else if (f.deep === 1) out.push([t.deep ? 'ok' : 'no', 'Tiefsee-Becken']);
+      else if (f.prehist) out.push([t.prehist ? 'ok' : 'no', 'Urzeit-Becken']);
+      else if (t.deep && !f.deep) out.push(['no', 'kein Tiefsee-Tier']);
+      else if (t.prehist) out.push(['no', 'kein Urzeit-Tier']);
+      else if (f.big) out.push([t.ocean || t.size >= AA.BIG_SIZE ? 'ok' : 'no', 'Becken ab ' + AA.SIZES[AA.BIG_SIZE].gal + ' Gallonen']);
+      const grp = f.school ? AA.SCHOOL.min : (f.group | 0);
+      if (grp) { const n = same(); out.push(n + 1 >= grp ? ['ok', (f.school ? 'Schwarm' : 'Gruppe') + ': mit ihm sind es ' + (n + 1)] : ['todo', (f.school ? 'Schwarm' : 'Gruppe') + ' ab ' + grp + ' – hier ' + (n ? 'erst ' + n : 'noch keiner')]); }
+      if (f.hab === 'lurk') out.push([hasDeco(function (d) { return d.hide && !d.crawl; }) ? 'ok' : 'todo', 'Versteck (Deko mit 🏠)']);
+      if (f.needCave) out.push([AA.hasCave && AA.hasCave(t) ? 'ok' : 'todo', 'Höhle zum Laichen']);
+      if (f.home) out.push([hasDeco(function (d, o) { return f.home.indexOf(o.type) >= 0; }) ? 'ok' : 'todo', f.home.indexOf('anemone') >= 0 ? 'Anemone als Zuhause' : 'Lieblingsplatz']);
+      if (AA.count(t) >= AA.cap(t)) out.push(['no', 'Platz im Becken (voll)']);
+    } else {
+      if (f.deep === 1) out.push([t.deep ? 'ok' : 'no', 'Tiefsee-Becken']);
+      else if (f.prehist) out.push([t.prehist ? 'ok' : 'no', 'Urzeit-Becken']);
+      if (AA.decoCount(t, true) >= AA.crawlMax(t)) out.push(['no', 'Krabbler-Platz (voll)']);
+    }
+    return out;
+  };
+  function needList(f) {
+    const L = AA.needs(f, AA.tank());
+    return '<div class="need"><b>Was braucht ' + (f.crawl ? 'das Tier' : 'der') + '?</b><ul>' + L.map(function (x) { return '<li class="' + x[0] + '">' + esc(x[1]) + '</li>'; }).join('') + '</ul></div>';
+  }
   function fishCard(f) {                               // Runde 18: eigene Funktion – auch der Reiter „Weihnachten“ baut damit seine Karten
       const s = AA.state, t = AA.tank(), full = AA.count(t) >= AA.cap(t), W = AA.WATER;
       const locked = s.level < f.lvl, w = AA.waterOf(f), why = AA.whyNot(f, t), wrong = !!why;
@@ -194,6 +227,7 @@
         (f.id === 'clown' ? '<span title="Wohnt in einer Anemone (Shop → Deko): nach der Balz schneller wieder bereit">🏠 Anemone</span>' : '') + '<span title="Zeit bis erwachsen">⏱ ' + AA.fmtDur(real(f.grow)) + '</span><span title="Verkaufswert (erwachsen)">💰 ' + fmt(f.sell) + '</span><span title="Paarung kostet">❤ ' + fmt(f.mate) + '</span></div>' +
         (f.special ? '<div class="stats"><span class="tag-special" title="Besonderes Tier: gibt es nur für Perlen">⭐ Besonderes Tier</span></div>' : '') +
         (AA.isFishOfDay && AA.isFishOfDay(f) ? '<div class="stats"><span class="tag-daily" title="Fisch des Tages: heute ' + Math.round(AA.DAILY.off * 100) + ' % günstiger">🏷️ Fisch des Tages −' + Math.round(AA.DAILY.off * 100) + ' %</span></div>' : '') +
+        needList(f) +
         buyBtn('buyfish', f.id, f.pearlOnly ? f.pearls : (AA.priceOf ? AA.priceOf(f) : f.price), locked, f.lvl, why ? (LOCK[why] || W[w].ico + ' ' + W[w].only) : (full ? 'Becken voll' : ''), !!f.pearlOnly) + '</div>';
   }
   function fishCards() {
@@ -283,6 +317,7 @@
         '<div class="pic deco">' + tpic('deco/' + d.id) + '</div>' +
         '<div class="nm">' + esc(d.name) + '</div><div class="info">' + esc(d.info || '') + '</div>' +
         '<div class="stats"><span title="' + AA.WATER[w].name + '">' + AA.WATER[w].ico + '</span>' + tags + (UI.themeTag ? UI.themeTag(d.id) : '') + '</div>' +
+        needList(d) +
         buyBtn('buydeco', d.id, d.price, locked, d.lvl, wrong ? (LOCK[AA.whyNot(d, t)] || AA.WATER[w].ico + ' ' + AA.WATER[w].only) : (full ? 'Becken voll' : '')) + '</div>';      // Runde 23f: Tiefsee-/Urzeit-Krabbler sagen, wohin sie gehören
   }
   function lookCards() {
@@ -592,7 +627,7 @@
       (UI.musicSetting ? UI.musicSetting() : '') +
       (UI.lifeSetting ? UI.lifeSetting() : '') +
       (UI.cloudSetting ? UI.cloudSetting() : '') + (UI.familySetting ? UI.familySetting() : '') +
-      '<div class="set"><div><b>Deine Bilanz</b><small>' + fmt(st.bought) + ' Fische gekauft · ' + fmt(st.raised) + ' großgezogen · ' + fmt(st.eggs) + ' Eier · ' + fmt(st.trained) + ' Tricks beigebracht · ' + fmt(st.sold) + ' verkauft (' + fmt(st.soldCoins) + ' Münzen) · ' + fmt(st.cleans) + ' Bürstenstriche</small></div></div>' +
+      '<div class="set"><div><b>Deine Bilanz</b><small>' + fmt(st.bought) + ' Fische gekauft · ' + fmt(st.raised) + ' großgezogen · ' + fmt(st.eggs) + ' Eier · ' + fmt(st.trained) + ' Tricks beigebracht · ' + fmt(st.sold) + ' verkauft (' + fmt(st.soldCoins) + ' Münzen) · ' + fmt(st.cleans) + ' Bürstenstriche</small></div>' + (AA.review && AA.review.settingBtn ? AA.review.settingBtn() : '') + '</div>' +
       '<div class="set kbd-only"><div><b>Tastenkürzel</b><small>1 Auswahl · 2 Füttern · 3 Putzen · 4 Tricks/Klopfen · 5 Deko · S Shop · K Büro · A Aufträge · B Sammelbuch · E Erfolge · G Geschenk · T Schatzsuche · U Becken-Übersicht · H Alle füttern · F Foto · L Licht · M Musik · N Ton · ← → Becken · , Einstellungen · Tab Menü · Strg/⌘+Z Deko rückgängig · Esc Schließen</small></div><div class="row"><button class="btn sm" data-act="keys">⌨️ Alle (?)</button></div></div>' +
       '<div class="set"><div><b>Neu anfangen</b><small>Gespeichert wird automatisch im Browser' + (AA.cloud && AA.cloud.user ? ' und in der Wolke' : '') + '. Hier fängst du ganz von vorn an.</small></div><div class="row"><button class="btn red" data-act="reset">Neu anfangen</button></div></div>' +
       '</div>', 'mid');
@@ -612,6 +647,14 @@
   /* Einmalig nach einem Update: was neu ist – und wohin Süßwasser-Tiere umgezogen sind (state.js: migrateWater) */
   UI.news = function () {
     const s = AA.state, n = s.news || {}, w = n.water, li = [];
+    if (n.r27a) {                                      // Runde 27a (Ende Dezember 2026)
+      const boot = s.advent && Array.isArray(s.advent.o) && s.advent.o.indexOf(6) >= 0 && AA.season().xmas;
+      if (s.advent) li.push('🎄 <b>Der Adventskalender ist abgebaut.</b> Alles, was du aus den Türchen hast, bleibt dir' + (boot ? ' – und der Nikolausstiefel füllt sich noch bis 6. Januar jeden Tag.' : '.'));
+      li.push('✅ <b>„Was braucht der?“</b> Im Shop steht jetzt an jedem Tier, was es braucht – mit Haken, wenn es in dein Becken passt, und einem Kreuz, wenn nicht.');
+      const rv = AA.review && AA.review.newsLine ? AA.review.newsLine() : '';
+      if (rv) li.push(rv);
+      li.push('🐚 Das Deko-Fossil heißt jetzt „Ammoniten-Fossil“ – „Ammonit“ ist nur noch das Tier im Urzeit-Becken.');
+    }
     if (w && (w.fish || w.crawl)) {
       const tk = s.tanks[w.tank];
       li.push('🌿 <b>Umzug:</b> ' + (w.fish ? w.fish + (w.fish === 1 ? ' Süßwasser-Bewohner' : ' Süßwasser-Bewohner') : '') + (w.fish && w.crawl ? ' und ' : '') + (w.crawl ? w.crawl + ' Krabbler' : '') +
@@ -629,7 +672,6 @@
         'Jedes in drei Stufen: ⭐ <b>Entdeckt</b> → Titel und Perlen, 🥚 <b>Gezüchtet</b> → ein Becken-Effekt (Regen, Kirschblüten, Leuchtplankton …), 🏆 <b>Ausgestellt</b> → Gold-Kulisse oder Pokal, Goldrahmen und Abzeichen.');
       if (n.themes && n.themes.list) { const k = n.themes.list.length; li.push('🎉 <b>Schon geschafft:</b> ' + k + (k === 1 ? ' Set-Stufe' : ' Set-Stufen') + ' aus deiner bisherigen Sammlung sind gutgeschrieben' + (n.themes.pearls ? ' – <b>+' + n.themes.pearls + ' Perlen</b>' : '') + '. Was genau, steht im Sammelbuch unter 🗺️ Themen-Sets.'); }
       li.push('🥚 „Gezüchtet“ zählt ab jetzt: jedes eigene Ei, das bei dir schlüpft. 📌 Ein Set lässt sich als Ziel anheften – dann steht es links oben.');
-      if (AA.seasonNow().advent) li.push('🎄 <b>Adventskalender:</b> Ab 1. Dezember geht jeden Tag ein Türchen auf (Knopf links am Rand) – verpasste kannst du bis 6. Januar nachholen. Hinter der 24 wartet ein Regenbogen-Seepferdchen.');
       li.push('⭐ <b>Neuer Shop-Reiter „Specials“:</b> Wasserfrosch, Tauch-Hamster, Fischotter, Pinguin und Seehund haben jetzt ihren eigenen Reiter – gleich neben den Fischen.');
     }
     if (n.themes && n.themes.list && !n.r19) {         // Runde 19: beim ersten Laden still gutgeschrieben (js/themes.js) – steht sonst schon oben bei den Themen-Sets
@@ -647,7 +689,7 @@
       li.push('🌈 <b>Kaiserbuntbarsch</b> hat eigene Zuchtformen (Sunshine, Rubin, OB, Drachenblut) · 🧬 Hybride: Sonnen-Kaiser und Zebra-Prinzessin · 🗺️ Sets Malawisee, Tanganjikasee und Afrika-Legenden mit drei neuen Becken-Effekten.');
       li.push('✨ <b>Komfort:</b> Füttern und Putzen gedrückt halten · Shop-Suche mit Filtern, ★ Favoriten und „Nochmal kaufen“ · Sammelbuch-Suche und „Wo bekomme ich das?“ · Schildchen an ◀ ▶ zeigen, wo Hunger ist · Doppelklick auf Deko öffnet den Deko-Modus.');
     }
-    if (n.xmas18) li.push('🎄 <b>Weihnachts-Update:</b> neuer Reiter „Weihnachten“ im Shop mit Rentier, Eisbär, Schneemann, drei Weihnachts-Fischen und 15 Deko-Teilen – nur bis 6. Januar. Dazu zwei Winterböden und links der Adventskalender (bald verfügbar).');
+    if (n.xmas18) li.push('🎄 <b>Weihnachts-Update:</b> neuer Reiter „Weihnachten“ im Shop mit Rentier, Eisbär, Schneemann, drei Weihnachts-Fischen und 15 Deko-Teilen – nur bis 6. Januar. Dazu zwei Winterböden.');
     if (n.gone) {                                      // Runde 18: Steinkopf mit Hut, Brücken und Wege sind raus (js/state.js, AA.dropGone)
       const its = Object.keys(n.gone.items || {}).map(function (k) { const c = n.gone.items[k]; return (c > 1 ? c + '× ' : '') + esc(k); }).join(', ');
       li.push('🧹 <b>Aufgeräumt:</b> Steinkopf mit Hut, Brücken und Wege gibt es nicht mehr. Für ' + (its || 'deine Stücke') + ' bekommst du den vollen Kaufpreis zurück: <b>' + fmt(n.gone.coins) + ' Münzen</b>.');
@@ -1001,7 +1043,7 @@
     if (UI.familyClick && UI.familyClick(act, id, b)) return;     // Runde 10: Rangliste, Login-Kalender, Testfreund, Deko-Modus aus dem Shop (js/familyui.js)
     if (UI.r12Click && UI.r12Click(act, id, b)) return;           // Runde 12: Licht-Studio, Geschenke, Pokale (js/extrasui.js)
     if (UI.themeClick && UI.themeClick(act, id, b)) return;       // Runde 19: Themen-Sets (js/themesui.js)
-    if (UI.xmasClick && UI.xmasClick(act, id, b)) return;         // Runde 19: Adventskalender (js/xmas.js)
+    if (UI.reviewClick && UI.reviewClick(act, id, b)) return;     // Runde 27a: Jahresrückblick (js/review.js)
     if (UI.flistClick && UI.flistClick(act, id, b)) return;       // Fisch-Übersicht, Schutz, Liefern mit Auswahl (js/fishlist.js)
     if (UI.lifeClick && UI.lifeClick(act, id, b)) return;         // Kreuzen, Titel, Vorlagen, Alle füttern, Klang (js/lifeui.js)
     if (UI.extraClick && UI.extraClick(act, id, b)) return;       // Aufträge, Wochenkarte, Sammelbuch, Glitzer-Eier (js/metaui.js)

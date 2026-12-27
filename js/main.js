@@ -483,7 +483,8 @@
     AA.assets.load(function (p) { $('#load-fill').style.width = Math.round(p * 100) + '%'; }).then(function () {
       V.rebuild();
       UI.init();
-      if (UI.xmasInit) UI.xmasInit();                  // Runde 18: Adventskalender-Knopf (js/xmas.js)
+      if (UI.xmasInit) UI.xmasInit();                  // Runde 27a: Adventskalender abgebaut – nur noch Nikolausstiefel und wartende Eier (js/xmas.js)
+      if (UI.reviewInit) UI.reviewInit();              // Runde 27a: Jahresrückblick im Januar (js/review.js)
       if (UI.themesInit) UI.themesInit();              // Runde 19: Themen-Sets – Ziel-Chip, Hinweise (js/themesui.js)
       if (AA.undoInit) AA.undoInit();                  // Runde 20a: Deko rückgängig (js/undo.js)
       if (UI.keysInit) UI.keysInit();

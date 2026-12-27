@@ -998,7 +998,7 @@
     { id: 'teapot', name: 'Versunkene Teekanne', cat: 'prop', lvl: 4, price: 24, w: 78, sink: 4, info: 'Feines Porzellan mit blauen Blumen – irgendwer hat hier unten seinen Tee vergessen.' },
     { id: 'seaglass', name: 'Meerglas', cat: 'prop', lvl: 5, price: 22, w: 70, sink: 3, info: 'Rund geschliffene Glasscherben vom Strand, in Türkis, Mint und Bernstein.' },
     { id: 'coins', name: 'Goldmünzen-Häufchen', cat: 'prop', lvl: 6, price: 30, w: 76, sink: 4, info: 'Ein kleiner Haufen Gold. Ob da noch mehr vergraben liegt?' },
-    { id: 'ammonite', name: 'Ammonit', cat: 'rock', lvl: 8, price: 28, w: 70, sink: 4, size: [0.5, 3], info: 'Ein versteinertes Schneckenhaus aus der Urzeit – über 65 Millionen Jahre alt.' },
+    { id: 'ammonite', name: 'Ammoniten-Fossil', cat: 'rock', lvl: 8, price: 28, w: 70, sink: 4, size: [0.5, 3], info: 'Ein versteinertes Schneckenhaus aus der Urzeit – über 65 Millionen Jahre alt.' },
     { id: 'lighthouse', name: 'Mini-Leuchtturm', cat: 'prop', lvl: 10, price: 45, w: 62, sink: 4, info: 'Rot-weiß gestreift – zeigt den Fischen den Heimweg.' },
     { id: 'cannon', name: 'Schiffskanone', cat: 'prop', lvl: 12, price: 50, w: 92, sink: 4, info: 'Alt und rostig – sie stammt von einem gesunkenen Piratenschiff.' },
     { id: 'stonelantern', name: 'Steinlaterne', cat: 'prop', lvl: 14, price: 55, w: 62, sink: 4, stone: true, info: 'Eine japanische Gartenlaterne aus Granit – passt perfekt auf den Zen-Kies.' },
@@ -1181,11 +1181,12 @@
     floors: ['cobble', 'autumnleaves', 'footprints', 'ripplesand', 'seagrasslawn', 'travertine']
   };
   /* Runde 18: Weihnachtszeit nach dem Kalender des Geräts. shop = Reiter „Weihnachten“ im Shop (15. November bis 6. Januar), hats = Mützen auf den
-     Clownfischen (1. Dezember bis 6. Januar), advent = Knopf „Adventskalender“ (wie shop). Für Tests: window.AA_DATE = '2026-12-05'. */
+     Clownfischen (1. Dezember bis 6. Januar). Den Adventskalender gibt es seit Runde 27a nicht mehr (advent bleibt als false stehen, js/xmas.js räumt ab).
+     Für Tests: window.AA_DATE = '2026-12-05'. */
   AA.season = function (now) {
     const d = now || (window.AA_DATE ? new Date(window.AA_DATE + 'T12:00:00') : new Date()), m = d.getMonth() + 1, day = d.getDate();
     const shop = (m === 11 && day >= 15) || m === 12 || (m === 1 && day <= 6), hats = m === 12 || (m === 1 && day <= 6);
-    return { xmas: shop, hats: hats, advent: shop };
+    return { xmas: shop, hats: hats, advent: false };
   };
   let seasonC = null, seasonT = 0, seasonK = '';
   AA.seasonNow = function () {                       // dasselbe, aber höchstens alle 30 Sekunden neu gerechnet (wird je Bild und Fisch gefragt)

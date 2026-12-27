@@ -93,7 +93,6 @@
       if (f.suck) k.push('fish/' + f.id + '_n', 'fish/' + f.id + '_o', 'fish/' + f.id + '_u');   // Saugwels: ♂/♀ ohne Mund (klebt am Boden / an der Seitenscheibe), Unterseite (an der Frontscheibe)
     });
     AA.DECO.forEach(function (d) { if (d.as) return; k.push('deco/' + d.id); if (d.glass) k.push('deco/' + d.id + '_glass'); if (d.wave) k.push('deco/' + d.id + '_front', 'deco/' + d.id + '_arm'); });   // _glass = Bauchansicht an der Scheibe, _front/_arm = Schneemann winkt (Runde 18)
-    k.push('ui/advent');
     AA.WALLS.forEach(function (w) { if (w.img && !w.gold) k.push(w.img); });      // Gold-Kulissen (Runde 19) nehmen das Bild ihrer Vorlage
     k.push('deco/chest_closed');
     AA.FLOORS.forEach(function (f) { k.push('floor/' + f.id); });
