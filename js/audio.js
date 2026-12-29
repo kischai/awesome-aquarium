@@ -100,7 +100,9 @@
     chest: function () { tone('triangle', 392, 392, 0.1, 0.16); tone('triangle', 523, 523, 0.1, 0.16, 0.09); tone('triangle', 784, 784, 0.3, 0.18, 0.18); },
     fail: function () { tone('triangle', 392, 370, 0.2, 0.16); tone('triangle', 311, 294, 0.24, 0.16, 0.18); tone('triangle', 233, 196, 0.4, 0.16, 0.38); },
     win: function () { [523, 659, 784, 1047, 1319].forEach(function (f, i) { tone('triangle', f, f, 0.2, 0.18, i * 0.09); }); },
-    chomp: function () { noise(0.05, 0.25, 2200, 1.5); tone('triangle', 520, 260, 0.08, 0.12); }      // früher gab es keinen eigenen Ton: wie „snap“
+    chomp: function () { noise(0.05, 0.25, 2200, 1.5); tone('triangle', 520, 260, 0.08, 0.12); },      // früher gab es keinen eigenen Ton: wie „snap“
+    /* Runde 27b: Schnurren – rund 25 kurze, tiefe Stöße in der Sekunde, einmal aus- und einmal einatmen */
+    purr: function () { for (let i = 0; i < 44; i++) { const u = i / 44, br = u < 0.55 ? Math.sin(u / 0.55 * Math.PI) : 0.75 * Math.sin((u - 0.55) / 0.45 * Math.PI); noise(0.026, 0.05 + 0.13 * br, (u < 0.55 ? 150 : 185) + rnd() * 30, 1.3, i * 0.04); } tone('sine', 52, 48, 1.7, 0.05); }
   };
   /* ---------- Runde 8 („Neu“): Aufnahmen, wo es welche gibt – sonst feinere Synthese ---------- */
   const N = {

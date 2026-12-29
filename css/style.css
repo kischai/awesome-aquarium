@@ -1265,3 +1265,9 @@ span.fl-lock { border: none; background: none; }
 #stage.compact .rv { padding: 16px 12px; }
 #stage.compact .rv-h { font-size: 26px; } #stage.compact .rv-year { font-size: 96px; top: -10px; }
 #stage.compact .rv-tiles { gap: 6px; } #stage.compact .rv-tile b { font-size: 22px; }
+
+/* Runde 27b: Zuchtplaner – Fellfarben der Schnorchel-Katzen (js/katzen.js UI.kinForecast) · Ei-Fenster: die Fellfarbe bleibt ein Geheimnis */
+.fc-kins .fc-row { grid-template-columns: 22px 96px 1fr 56px; }
+.fc-kins .cls.kin { min-width: 18px; width: 18px; height: 18px; padding: 0; border-radius: 50%; font-size: 10px; text-shadow: none; }
+.fc-kin { font: 800 13px var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eggbox .pic.big.mystery img, .eggbox .pic.big.mystery img.baby { filter: brightness(0) opacity(.3); animation: none; }      /* Schattenbild: geht den Regeln für .baby und .lite vor */

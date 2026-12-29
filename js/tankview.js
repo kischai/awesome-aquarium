@@ -490,7 +490,8 @@
   AA.drawSad = function (ctx, key, w, h, sick, t, tears, v) {
     const id = key.slice(5), m = AA.SAD && AA.SAD[id];
     if (!m) return;
-    const im = sick ? AA.assets.tinted('sad/' + id, v) : AA.assets.variant('sad/' + id, v);
+    let im = sick ? AA.assets.tinted('sad/' + id, v) : AA.assets.variant('sad/' + id, v);
+    if (im && AA.sadTint) im = AA.sadTint(im, id);      // Runde 27b: Flussdelfin-Jungtier ist noch grau – das Pflaster auch (js/riesen.js)
     if (im) ctx.drawImage(im, (m.r[0] - 0.5) * w, (m.r[1] - 0.5) * h, (m.r[2] - m.r[0]) * w, (m.r[3] - m.r[1]) * h);
     if (!tears || !m.eye) return;
     for (let k = 0; k < m.eye.length; k++) {
@@ -1927,6 +1928,7 @@
     else if (def.crawl) drawCrawler(ctx, o, def, img, b);
     else if (def.sway) AA.drawSway(ctx, im, b.w, b.h, t, def.sway * (V.nestle[o.id] > t ? 2.4 : 1), (o.x * 0.013) % TAU);
     else ctx.drawImage(im, -b.w / 2, -b.h, b.w, b.h);
+    if (def.spin && img && AA.drawSpin) AA.drawSpin(ctx, def, o, b, t);                // Runde 27b: Mars-Rover – die Antenne dreht sich (js/riesen.js)
     if (gl && img) drawGlobeSnow(ctx, def, b, gl);
     if (def.lights && img) drawLights(ctx, def, b, t);
     if (def.screen && img) drawScreen(ctx, o, def, b);                                // Runde 20f: Handy-Display
@@ -2168,7 +2170,7 @@
     const p0 = e.carry ? V.eggPos(e) : null;
     if (p0 && p0.car) { drawCarried(ctx, e, p0, t); return; }
     const p = p0 || V.eggPos(e), r = p.r, soon = e.hatch < e.total * 0.04, done = AA.clamp(1 - e.hatch / (e.total || 1), 0, 1);
-    const col = (AA.FISH_BY[e.cuckoo || e.sp] || {}).egg || '#ffd27a', held = e === V.dragEgg;      // Runde 20e: das Kuckucksei sieht aus wie die anderen
+    const col = (e.kin && AA.KIN[e.kin] && AA.KIN[e.kin].egg) || (AA.FISH_BY[e.cuckoo || e.sp] || {}).egg || '#ffd27a', held = e === V.dragEgg;      // Runde 27b: Katzen-Eier sehen alle gleich aus – die Fellfarbe zeigt sich erst beim Schlüpfen      // Runde 20e: das Kuckucksei sieht aus wie die anderen
     if (e.v) eggGlow(ctx, e, p, r, t);
     ctx.fillStyle = 'rgba(40,30,50,' + (held ? 0.1 : 0.18) + ')';
     ctx.beginPath(); ctx.ellipse(p.x, p.y + r * 0.95, r * 0.9, r * 0.28, 0, 0, TAU); ctx.fill();
@@ -2594,6 +2596,7 @@
         ctx.restore();
       }
       drawSizeHandle(ctx);
+      if (AA.drawLaser) AA.drawLaser(ctx, t);          // Runde 27b: Laserpunkt für die Katzen (js/katzen.js)
       const p = V.pointer;
       if (V.tool !== 'hand' && p.inside) {
         ctx.save();

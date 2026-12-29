@@ -226,6 +226,7 @@
         (f.hab === 'bottom' ? '<span title="Grundfisch: bleibt am Boden">⬇️ Grund</span>' : (f.hab === 'lurk' ? '<span title="Höhlenbewohner: braucht ein Versteck (Deko mit 🏠)">🕳️ Höhle</span>' : '')) +
         (f.id === 'clown' ? '<span title="Wohnt in einer Anemone (Shop → Deko): nach der Balz schneller wieder bereit">🏠 Anemone</span>' : '') + '<span title="Zeit bis erwachsen">⏱ ' + AA.fmtDur(real(f.grow)) + '</span><span title="Verkaufswert (erwachsen)">💰 ' + fmt(f.sell) + '</span><span title="Paarung kostet">❤ ' + fmt(f.mate) + '</span></div>' +
         (f.special ? '<div class="stats"><span class="tag-special" title="Besonderes Tier: gibt es nur für Perlen">⭐ Besonderes Tier</span></div>' : '') +
+        (f.kin && AA.KIN[f.kin] ? '<div class="stats"><span class="tag-job" title="Paare zwei ' + AA.KIN[f.kin].many + ' (♂ + ♀), egal welche Farbe: Jedes ' + AA.KIN[f.kin].young + ' würfelt seine Fellfarbe. Vier der sechs Farben gibt es nur so.">🎲 Sechs Fellfarben züchten</span></div>' : '') +      // Runde 27b
         (AA.isFishOfDay && AA.isFishOfDay(f) ? '<div class="stats"><span class="tag-daily" title="Fisch des Tages: heute ' + Math.round(AA.DAILY.off * 100) + ' % günstiger">🏷️ Fisch des Tages −' + Math.round(AA.DAILY.off * 100) + ' %</span></div>' : '') +
         needList(f) +
         buyBtn('buyfish', f.id, f.pearlOnly ? f.pearls : (AA.priceOf ? AA.priceOf(f) : f.price), locked, f.lvl, why ? (LOCK[why] || W[w].ico + ' ' + W[w].only) : (full ? 'Becken voll' : ''), !!f.pearlOnly) + '</div>';
@@ -233,13 +234,15 @@
   function fishCards() {
     const s = AA.state, t = AA.tank(), W = AA.WATER, card = fishCard;
     const fits = function (f) { const w = AA.waterOf(f); return w === 'both' || w === t.water; };
-    const base = AA.FISH.filter(function (f) { return !f.hybrid && !f.season && !f.special && !f.bday; }).sort(function (a, b) { return a.lvl - b.lvl; });      // Hybride gibt es nur durch Kreuzen, Weihnachts-Arten im Reiter „Weihnachten“, besondere Tiere im Reiter „Specials“ (Runde 19)
+    const base = AA.FISH.filter(function (f) { return !f.hybrid && !f.season && !f.special && !f.bday && !f.breedOnly; }).sort(function (a, b) { return a.lvl - b.lvl; });      // Hybride gibt es nur durch Kreuzen, Weihnachts-Arten im Reiter „Weihnachten“, besondere Tiere im Reiter „Specials“ (Runde 19)
     const mine = base.filter(function (f) { return fits(f) && !AA.whyNot(f, t); }), rest = base.filter(function (f) { return !fits(f); });
     /* Arten mit passendem Wasser, die trotzdem ein anderes Becken brauchen, stehen in eigenen Gruppen darunter – mit Weg dorthin */
     const goTo = function (test, hint) { const i = s.tanks.findIndex(test); return i >= 0 ? ' <button class="lnk" data-act="gotankstore" data-id="' + i + '">→ zu „' + esc(s.tanks[i].name) + '“ wechseln</button>' : ' ' + hint; };
     const toTanks = 'Gibt es im Reiter <button class="lnk" data-act="tab" data-id="tank">🏠 Aquarien</button>.';
     const GROUPS = [
-      ['big', '📐 <b>Bodenhaie</b> – brauchen Platz: erst ab ' + AA.SIZES[AA.BIG_SIZE].gal + ' Gallonen oder im Meeresbecken.', function () { return goTo(function (tk) { return tk !== t && tk.water === 'salt' && !tk.deep && !tk.prehist && (tk.ocean || tk.size >= AA.BIG_SIZE); }, 'Vergrößern kannst du im Reiter <button class="lnk" data-act="tab" data-id="tank">🏠 Aquarien</button>.'); }],
+      t.water === 'fresh'
+        ? ['big', '📐 <b>Süßwasser-Riesen</b> – brauchen Platz: erst ab ' + AA.SIZES[AA.BIG_SIZE].gal + ' Gallonen.', function () { return goTo(function (tk) { return tk !== t && tk.water === 'fresh' && tk.size >= AA.BIG_SIZE; }, 'Vergrößern kannst du im Reiter <button class="lnk" data-act="tab" data-id="tank">🏠 Aquarien</button>.'); }]      // Runde 27b
+        : ['big', '📐 <b>Bodenhaie</b> – brauchen Platz: erst ab ' + AA.SIZES[AA.BIG_SIZE].gal + ' Gallonen oder im Meeresbecken.', function () { return goTo(function (tk) { return tk !== t && tk.water === 'salt' && !tk.deep && !tk.prehist && (tk.ocean || tk.size >= AA.BIG_SIZE); }, 'Vergrößern kannst du im Reiter <button class="lnk" data-act="tab" data-id="tank">🏠 Aquarien</button>.'); }],
       ['ocean', '🦈 <b>Meeresriesen</b> – leben nur im Meeresbecken.', function () { return goTo(function (tk) { return tk.ocean; }, toTanks); }],
       ['deep', '🌌 <b>Tiefsee-Tiere</b> – leben nur im stockdunklen Tiefsee-Becken.', function () { return goTo(function (tk) { return tk.deep; }, toTanks); }],
       ['nodeep', '🌊 <b>Keine Tiefsee-Tiere</b> – denen ist es hier unten zu dunkel und zu kalt.', function () { return goTo(function (tk) { return tk.water === 'salt' && !tk.deep && !tk.prehist; }, ''); }],
@@ -541,7 +544,7 @@
       '<div class="buybox"><div class="pic big' + (f.inv ? ' inv' : '') + '">' + pic('fish/' + f.id + '_' + b.sex) + pic('fish/' + f.id + '_b', 'baby') + '</div>' +
       '<div class="form"><label>1. Geschlecht</label><div class="row"><button class="seg' + (b.sex === 'm' ? ' active' : '') + '" data-act="sex" data-id="m">♂ Männchen</button><button class="seg' + (b.sex === 'f' ? ' active' : '') + '" data-act="sex" data-id="f">♀ Weibchen</button></div>' +
       '<label>2. Name</label><div class="row"><input id="buy-name" maxlength="14" value="' + esc(b.name) + '" autocomplete="off" spellcheck="false"><button class="btn blue sm" data-act="rndname" title="Zufallsname">🎲</button></div>' +
-      '<div class="note">Zieht als hungriges Baby ein und ist in <b>' + AA.fmtDur(real(f.grow)) + '</b> erwachsen (4 Wachstumsphasen, in jeder kann es einen Trick lernen). Für Nachwuchs brauchst du ♂ und ♀ derselben Art.</div>' +
+      '<div class="note">Zieht als hungriges Baby ein und ist in <b>' + AA.fmtDur(real(f.grow)) + '</b> erwachsen (4 Wachstumsphasen, in jeder kann es einen Trick lernen). Für Nachwuchs brauchst du ♂ und ♀ ' + (f.kin && AA.KIN[f.kin] ? '– bei ' + AA.KIN[f.kin].many + ' egal welche Fellfarbe' : 'derselben Art') + '.</div>' +
       '<div class="row end"><button class="btn grey" data-act="backstore">Zurück</button>' +
       (f.pearls ? '<button class="btn violet" data-act="confirmfishp"' + (s.pearls < f.pearls ? ' disabled' : '') + '>' + (f.pearlOnly ? 'Kaufen · ' : '') + fmt(f.pearls) + ' Perlen</button>' : '') +
       (f.pearlOnly ? '' : '<button class="btn green" data-act="confirmfish"' + (s.coins < (AA.priceOf ? AA.priceOf(f) : f.price) ? ' disabled' : '') + '>Kaufen · ' + fmt(AA.priceOf ? AA.priceOf(f) : f.price) + ' Münzen' + (AA.isFishOfDay && AA.isFishOfDay(f) ? ' (−' + Math.round(AA.DAILY.off * 100) + ' %)' : '') + '</button>') + '</div></div></div>';
@@ -555,8 +558,9 @@
   };
   function eggHtml(egg) {
     const f = AA.FISH_BY[egg.cuckoo || egg.sp], done = AA.clamp(1 - egg.hatch / (egg.total || egg.hatch || 1), 0, 1), g = egg.g;
+    const K = egg.kin && AA.KIN[egg.kin];           // Runde 27b: Katzen-Ei – welche Fellfarbe, zeigt sich erst beim Schlüpfen
     const stage = done < 0.25 ? 'Frisch gelegt – noch ganz klar, man sieht den Dotter.' : done < 0.6 ? 'Im Ei wächst schon ein kleiner Schatten heran.' : done < 0.92 ? 'Das Kleine ist gut zu sehen und zuckt ab und zu.' : 'Gleich ist es so weit – das Ei wackelt schon!';
-    let h = head('🥚 Ei: ' + esc(f.name)) + '<div class="eggbox"><div class="pic big">' + pic('fish/' + f.id + '_b', 'baby') + '</div><div class="form">';
+    let h = head('🥚 Ei: ' + esc(K ? K.name : f.name)) + '<div class="eggbox"><div class="pic big' + (K ? ' mystery' : '') + '">' + pic('fish/' + (K && egg.kp && AA.FISH_BY[egg.kp[1]] ? egg.kp[1] : f.id) + '_b', 'baby') + '</div><div class="form">';
     h += '<div class="eggrow"><b>Schlüpft in</b><span id="egg-left">' + AA.fmtDur(real(egg.hatch)) + '</span></div>';
     h += '<div class="bar grow"><i style="width:' + Math.round(done * 100) + '%"></i><span>' + Math.round(done * 100) + ' % ausgebrütet</span></div>';
     h += '<div class="note">' + stage + '</div>';
@@ -564,12 +568,13 @@
     if (egg.cuckoo && done >= 0.5) h += '<div class="eggrow"><b>🤔 Hm …</b><span>Dieses Ei ist ein bisschen anders als die anderen.</span></div>';      // Runde 20e: Kuckucksei (verrät sich erst beim Schlüpfen)
     if (egg.hy && AA.FISH_BY[egg.hy[0]] && AA.FISH_BY[egg.hy[1]]) h += '<div class="eggrow"><b>🧬 Kreuzung</b><span>' + esc(AA.FISH_BY[egg.hy[0]].name) + ' × ' + esc(AA.FISH_BY[egg.hy[1]].name) + '</span></div>';
     if (egg.v) h += '<div class="eggrow gold"><b>✨ Es glitzert!</b><span>Da schlüpft eine Farbvariante – welche, siehst du erst beim Schlüpfen.</span></div>';
+    if (K) h += '<div class="eggrow"><b>🎲 Fellfarbe</b><span>Zeigt sich erst beim Schlüpfen' + (egg.kp && AA.FISH_BY[egg.kp[0]] && AA.FISH_BY[egg.kp[1]] && AA.kinShort ? ' – Papa: ' + esc(AA.kinShort(egg.kp[0])) + ', Mama: ' + esc(AA.kinShort(egg.kp[1])) : '') + '.</span></div>';
     if (g) {
       const N = AA.GENE_NAMES, cl = AA.fishClass({ g: g });
       h += '<div class="eggrow"><b>Gene</b><span>' + ['c', 's', 'v'].map(function (k) { return N[k][1] + ' ' + N[k][0] + ' ' + g[k]; }).join(' · ') + '</span></div>';
       h += '<div class="eggrow"><b>Klasse</b><span><i class="cls" style="background:' + cl.col + '">' + cl.id + '</i> ' + (cl.id === 'S' ? 'Top-Zucht!' : cl.id === 'A' ? 'Sehr gute Gene.' : cl.id === 'B' ? 'Ordentlich.' : 'Ganz normal.') + '</span></div>';
     }
-    h += '<div class="eggrow"><b>Art</b><span>' + esc(f.info || '') + '</span></div>';
+    h += '<div class="eggrow"><b>Art</b><span>' + esc(K ? K.info : (f.info || '')) + '</span></div>';
     h += '<div class="note">Tipp: Eier kannst du mit der Hand im Becken herumziehen und woanders hinlegen.</div>';
     return h + '<div class="row end"><button class="btn green" data-act="close">Alles klar</button></div></div></div>';
   }
@@ -647,6 +652,16 @@
   /* Einmalig nach einem Update: was neu ist – und wohin Süßwasser-Tiere umgezogen sind (state.js: migrateWater) */
   UI.news = function () {
     const s = AA.state, n = s.news || {}, w = n.water, li = [];
+    if (n.r27b) {                                      // Runde 27b (Ende Dezember 2026)
+      const R = AA.FISH.filter(function (f) { return f.lvl >= 76 && f.lvl <= 89 && !f.kin; }).sort(function (a, b) { return a.lvl - b.lvl; });
+      const can = R.filter(function (f) { return f.lvl <= s.level; }).length;
+      li.push('🐋 <b>Neu: zwölf Riesen für Level 76 bis 89:</b> ' + R.filter(function (f) { return !f.special; }).map(function (f) { return esc(f.name) + ' (' + f.lvl + ')'; }).join(', ') +
+        '. Für Perlen: ' + R.filter(function (f) { return f.special; }).map(function (f) { return esc(f.name) + ' (' + f.lvl + ', Shop → Specials)'; }).join(', ') + '.' +
+        (can ? ' Du bist Level ' + s.level + ' – ' + (can === 1 ? 'eins davon wartet' : can + ' davon warten') + ' schon im Shop.' : ''));
+      li.push('🏛️ Auf Level 78 gibt es die <b>Arena von Pula</b>, auf Level 85 einen <b>Mars-Rover</b>, dessen Antenne sich noch dreht (Shop → Deko).');
+      li.push('🐱 <b>Neu: Schnorchel-Katzen</b> (ab Level 15, Shop → Fische). Rot und Schwarz gibt es zu kaufen. Paare zwei Katzen, egal welche Farbe – jedes Kätzchen würfelt seine Fellfarbe. Blaugrau, Smoking, Glückskatze und Schneeweiß gibt es nur so.');
+      li.push('🐾 Katzen lassen sich <b>streicheln</b>: einfach antippen. Und hältst du den Finger im freien Wasser gedrückt, erscheint ein roter <b>Laserpunkt</b> – alle Katzen paddeln hinterher' + (s.tanks.some(function (t) { return t.fish.some(function (x) { return x.sp === 'tigerkatze'; }); }) ? ', auch Tiger.' : '.'));
+    }
     if (n.r27a) {                                      // Runde 27a (Ende Dezember 2026)
       const boot = s.advent && Array.isArray(s.advent.o) && s.advent.o.indexOf(6) >= 0 && AA.season().xmas;
       if (s.advent) li.push('🎄 <b>Der Adventskalender ist abgebaut.</b> Alles, was du aus den Türchen hast, bleibt dir' + (boot ? ' – und der Nikolausstiefel füllt sich noch bis 6. Januar jeden Tag.' : '.'));

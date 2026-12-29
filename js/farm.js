@@ -159,7 +159,8 @@
   AA.bestPair = function (sp, t) {
     const st = AA.mateStatus(sp, t); let best = null;
     st.males.forEach(function (a) { st.females.forEach(function (b) {
-      const sc = AA.geneSum(a) + AA.geneSum(b) + (a.v && a.v === b.v ? 1.5 : (a.v || b.v ? 0.5 : 0));
+      const ra = AA.FISH_BY[a.sp].breedOnly ? a.sp : '', rb = AA.FISH_BY[b.sp].breedOnly ? b.sp : '';      // Runde 27b: seltene Fellfarbe (Schnorchel-Katzen) zählt wie eine Farbvariante
+      const sc = AA.geneSum(a) + AA.geneSum(b) + (a.v && a.v === b.v ? 1.5 : (a.v || b.v ? 0.5 : 0)) + (ra && ra === rb ? 1.5 : (ra || rb ? 0.5 : 0));
       if (!best || sc > best.sc) best = { a: a, b: b, sc: sc };
     }); });
     return best;
@@ -199,9 +200,9 @@
     c.day = d; c.offers = [];
     if (s.level < K.lvl) return;
     const rl = AA.repLevel().i, names = AA.CUSTOMERS[0].names.concat(AA.CUSTOMERS[1].names);
-    let pool = AA.FISH.filter(function (f) { return !f.hybrid && !f.advent && !f.bday && s.book && s.book[f.id] && f.lvl <= s.level; });
+    let pool = AA.FISH.filter(function (f) { return !f.hybrid && !f.advent && !f.bday && !f.breedOnly && s.book && s.book[f.id] && f.lvl <= s.level; });
     if (pool.length < K.offers + c.act.length) {      // kennst du erst wenige Arten, kommen Arten dazu, die du schon kaufen könntest (die teuersten zuerst)
-      const more = AA.FISH.filter(function (f) { return !f.hybrid && !f.advent && !f.bday && f.lvl <= s.level && pool.indexOf(f) < 0; }).sort(function (x, y) { return y.lvl - x.lvl; });
+      const more = AA.FISH.filter(function (f) { return !f.hybrid && !f.advent && !f.bday && !f.breedOnly && f.lvl <= s.level && pool.indexOf(f) < 0; }).sort(function (x, y) { return y.lvl - x.lvl; });
       pool = pool.concat(more.slice(0, K.offers + c.act.length - pool.length));
     }
     const busy = {}; c.act.forEach(function (x) { busy[x.sp] = 1; });

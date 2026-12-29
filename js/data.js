@@ -505,7 +505,7 @@
       info: 'Ultra selten: ein schneeweißes Seepferdchen mit silberner Mähne – wie die Lipizzaner der Spanischen Hofreitschule in Wien. Ein Geburtstagsgeschenk, das es nur einmal gibt. Lässt sich nicht züchten und ist 100.000 Münzen wert.' },
     /* 13.12.2026: Geschenk für ein einzelnes Konto (Paket herz26, js/extrasui.js) – Tiger, die Tauch-Katze nach dem Foto einer echten Katze.
        Paddelt mit vier eigenen Beinen wie Otter und Axolotl (js/rigs.js limbs), Schwanz wedelt. present = Geschenk (nicht Geburtstag). */
-    { id: 'tigerkatze', name: 'Tauch-Katze', bday: 2026, present: true, ultra: true, sterile: true, fixedValue: 100000, water: 'both', lvl: 1, price: 0, sell: 100000, hours: 6, len: 150, speed: 40, egg: '#8a6a4a',
+    { id: 'tigerkatze', name: 'Tauch-Katze', cat: true, bday: 2026, present: true, ultra: true, sterile: true, fixedValue: 100000, water: 'both', lvl: 1, price: 0, sell: 100000, hours: 6, len: 150, speed: 40, egg: '#8a6a4a',
       info: 'Ultra selten: Tiger, die getigerte Katze mit Taucherbrille und Schnorchel. Paddelt mit allen vier Pfoten wie ein Otter und hat vor Wasser kein bisschen Angst. Ein Geschenk, das es nur einmal gibt. Lässt sich nicht züchten und ist 100.000 Münzen wert.' },
     /* ---------- Runde 23f (30.11.2026): Riesen und Urzeit für Level 51–65 – auf jedem Level genau ein neues Tier (Bilder: ♂ Konzept 28.11.,
        Babys neu gemalt, ♀ = ♂ + Wimpern). prehist = Urzeit-Tier: lebt nur im Urzeit-Becken (AA.PREHIST, ab Level 56). ---------- */
@@ -579,7 +579,52 @@
     { id: 'seekuh', name: 'Seekuh', lvl: 40, water: 'both', special: true, pearlOnly: true, pearls: 35, price: 900, sell: 1015, hours: 60, len: 220, speed: 16, egg: '#a8a29a', hab: 'bottom',
       info: 'Ein freundlicher Riese, der den ganzen Tag Seegras futtert. Ihre nächsten Verwandten an Land sind die Elefanten.' },
     { id: 'delfin', name: 'Delfin', lvl: 45, special: true, pearlOnly: true, pearls: 40, price: 1400, sell: 1580, hours: 66, len: 220, speed: 60, egg: '#8aa0b8', hab: 'open',
-      info: 'Verspielt, neugierig und blitzgescheit. Jeder Delfin hat seinen eigenen Pfiff – wie einen Namen.' }
+      info: 'Verspielt, neugierig und blitzgescheit. Jeder Delfin hat seinen eigenen Pfiff – wie einen Namen.' },
+    /* ---------- Runde 27b (27.12.2026): Riesen für Level 76–89 – auf jedem Level ein neues Tier, auf 78 und 85 ein großes Deko-Stück
+       (Arena von Pula, Mars-Rover). Bilder: neu gemalt, ♀ = ♂ + Wimpern (Werkstatt: Arbeitsordner ws/). Verhalten: js/riesen.js.
+       still + snap = liegt am Grund und schnappt blitzschnell zu · log = treibt reglos wie ein Baumstamm · greyTeen = Jungtier noch grau ·
+       sieve = siebt Flocken mit offenem Maul im Vorbeiziehen · nibble = knabbert harmlos an Quallen · rootcoil = ringelt sich unter Wurzeln ein (js/snake.js) ·
+       fullSprite = eigenes Bild mit Kugelbauch nach Lebendfutter · ageValue = Wert steigt mit jedem Monat im Becken (AA.AGE_VALUE). ---------- */
+    { id: 'teppichhai', name: 'Teppichhai', ocean: true, lvl: 76, price: 72000, sell: 81100, hours: 194, len: 300, speed: 22, egg: '#c9a46a', hab: 'bottom', still: true, snap: true,
+      info: 'Der Wobbegong liegt platt wie ein Fransenteppich am Grund und rührt sich kaum. Fällt ihm Futter vors Maul, schnappt er blitzschnell zu.' },
+    { id: 'alligatorhecht', name: 'Alligatorhecht', lvl: 77, water: 'fresh', big: true, price: 78500, sell: 88400, hours: 196, len: 340, speed: 16, egg: '#8a9a4a', log: true,
+      info: 'Ein lebendes Fossil mit Krokodilschnauze und Schuppen hart wie Panzerplatten. Treibt reglos im Wasser wie ein Baumstamm – bis es Futter gibt.' },
+    { id: 'boto', name: 'Amazonas-Flussdelfin', lvl: 79, water: 'fresh', big: true, price: 93000, sell: 104700, hours: 200, len: 320, speed: 44, egg: '#f2a8c0', hab: 'open', greyTeen: true,
+      info: 'Der rosa Delfin vom Amazonas. Er kommt grau zur Welt und wird erst mit dem Alter rosa – als Baby ist er grau, als Jungtier noch blass.' },
+    { id: 'riesenhai', name: 'Riesenhai', ocean: true, lvl: 80, price: 102000, sell: 114900, hours: 204, len: 480, speed: 24, egg: '#7a8494', hab: 'open', sieve: true,
+      info: 'Der zweitgrößte Fisch der Welt und völlig harmlos: Er schwimmt mit riesig offenem Maul und siebt sein Futter einfach im Vorbeiziehen aus dem Wasser.' },
+    { id: 'lederschildkroete', name: 'Lederschildkröte', ocean: true, lvl: 81, price: 111000, sell: 125000, hours: 206, len: 320, speed: 26, egg: '#4a5a70', hab: 'open', nibble: true,
+      info: 'Die größte Schildkröte der Welt, mit einem Panzer aus Leder statt Horn. Ihr Leibgericht sind Quallen – hier knabbert sie nur harmlos an ihnen.' },
+    { id: 'anakonda', name: 'Grüne Anakonda', lvl: 82, water: 'fresh', big: true, price: 121000, sell: 136200, hours: 210, len: 460, speed: 24, egg: '#7a8a2a', snake: true, rootcoil: true,
+      info: 'Die schwerste Schlange der Welt lebt fast nur im Wasser. Am liebsten liegt sie eingeringelt unter Wurzeln – nur die Nase schaut heraus.' },
+    { id: 'moenchsrobbe', name: 'Mittelmeer-Mönchsrobbe', lvl: 83, big: true, special: true, pearlOnly: true, pearls: 80, price: 132000, sell: 148600, hours: 212, len: 280, speed: 46, egg: '#6a5244', hab: 'open',
+      info: 'Eine der seltensten Robben der Welt: Es gibt nur noch ein paar hundert. In der Adria ist sie fast verschwunden – bei dir ist sie sicher.' },
+    { id: 'riesenmaulhai', name: 'Riesenmaulhai', deep: 1, lvl: 84, price: 144000, sell: 162100, hours: 216, len: 460, speed: 16, egg: '#6a5f62', hab: 'open', sieve: true,
+      info: 'Erst 1976 entdeckt und bis heute kaum je gesehen. Zieht ganz langsam mit offenem Maul durchs Dunkel und siebt, was hineinschwebt.' },
+    { id: 'phantomqualle', name: 'Riesen-Phantomqualle', deep: 1, lvl: 86, price: 171000, sell: 192500, hours: 220, len: 180, speed: 10, egg: '#a0102a', hab: 'open', jelly: true,
+      info: 'Ein Gespenst der Tiefsee: Ihre vier Arme wehen wie zehn Meter lange Vorhänge hinter ihr her. Erst gut hundertmal hat ein Mensch sie gesehen.' },
+    { id: 'schlinger', name: 'Schwarzer Schlinger', deep: 1, lvl: 87, price: 186000, sell: 209400, hours: 224, len: 240, speed: 22, egg: '#3a3440', glow: '#9fb0ff', fullSprite: 'schlingersatt',
+      info: 'Klein, schwarz und immer hungrig: Sein Magen dehnt sich wie ein Ballon, und er verschluckt Beute, die größer ist als er selbst. Nach Lebendfutter trägt er einen Kugelbauch.' },
+    { id: 'riesensalamander', name: 'Chinesischer Riesensalamander', lvl: 88, water: 'fresh', big: true, price: 203000, sell: 228600, hours: 228, len: 300, speed: 14, egg: '#7a5240', hab: 'lurk', walker: 1,
+      info: 'Der größte Lurch der Welt und der große Cousin vom Axolotl. Tagsüber steckt er im Versteck, nachts läuft er auf vier Beinen über den Grund.' },
+    { id: 'groenlandwal', name: 'Grönlandwal', ocean: true, lvl: 89, price: 225000, sell: 253400, hours: 232, len: 500, speed: 18, egg: '#4a5260', hab: 'open', ageValue: true,
+      info: 'Das Säugetier mit dem längsten Leben: Grönlandwale werden über 200 Jahre alt. Sein Wert steigt mit jedem Monat, den er bei dir lebt.' },
+    /* ---------- Runde 27b: Schnorchel-Katzen – sechs Fellfarben, jede eine eigene Art derselben Familie (kin: 'katze', Regeln AA.KIN weiter unten,
+       js/katzen.js). Rot und Schwarz gibt es im Shop; breedOnly = nur aus der Zucht. Je zwei Katzen (♂ + ♀) paaren sich, egal welche Farbe –
+       jedes Kätzchen würfelt seine Fellfarbe. male = Anteil der Kater unter den Kätzchen. gem = wird beim Schlüpfen gleich geschützt (🔒). cat = lässt sich streicheln und jagt den Laserpunkt
+       (auch Tiger, die Tauch-Katze – sie bleibt sonst ein Einzelstück: eigene Art, unfruchtbar, blaue Brille nur für sie). ---------- */
+    { id: 'katze_rot', name: 'Rote Schnorchel-Katze', kin: 'katze', cat: true, male: 0.8, lvl: 15, water: 'both', price: 150, sell: 170, hours: 30, len: 150, speed: 40, egg: '#e8862a',
+      info: 'Orange getigert, mit grüner Taucherbrille. Wie bei echten Katzen sind vier von fünf Roten Kater. Paare zwei Schnorchel-Katzen, egal welche Farbe: Die Kätzchen können sechs Fellfarben haben.' },
+    { id: 'katze_schwarz', name: 'Schwarze Schnorchel-Katze', kin: 'katze', cat: true, lvl: 15, water: 'both', price: 150, sell: 170, hours: 30, len: 150, speed: 40, egg: '#2a2a30',
+      info: 'Ein kleiner Panther mit gelben Augen und roter Taucherbrille. Paare zwei Schnorchel-Katzen, egal welche Farbe: Die Kätzchen können sechs Fellfarben haben.' },
+    { id: 'katze_grau', name: 'Blaugraue Schnorchel-Katze', kin: 'katze', cat: true, breedOnly: true, lvl: 15, water: 'both', price: 150, sell: 290, hours: 30, len: 150, speed: 40, egg: '#8a94a6',
+      info: 'Blaugrau wie eine Kartäuser-Katze – das ist verdünntes Schwarz. Gibt es nicht im Shop: Sie schlüpft nur, wenn du zwei Schnorchel-Katzen paarst.' },
+    { id: 'katze_smoking', name: 'Smoking-Schnorchel-Katze', kin: 'katze', cat: true, breedOnly: true, lvl: 15, water: 'both', price: 150, sell: 320, hours: 30, len: 150, speed: 40, egg: '#3a3a44',
+      info: 'Schwarz mit weißer Schnauze, weißer Brust und weißen Pfoten – immer fein angezogen. Gibt es nicht im Shop, nur aus der Zucht.' },
+    { id: 'katze_glueck', name: 'Schnorchel-Glückskatze', kin: 'katze', cat: true, breedOnly: true, male: 0.02, lvl: 15, water: 'both', price: 150, sell: 560, hours: 30, len: 150, speed: 40, egg: '#f0c08a',
+      info: 'Dreifarbig: weiß, rot und schwarz. Wie bei echten Katzen ist sie fast immer ein Mädchen – ein Glückskater ist eine echte Seltenheit. Nur aus der Zucht.' },
+    { id: 'katze_weiss', name: 'Schneeweiße Schnorchel-Katze', kin: 'katze', cat: true, breedOnly: true, gem: true, lvl: 15, water: 'both', price: 150, sell: 2400, hours: 30, len: 150, speed: 40, egg: '#f4f6fa',
+      info: 'Ganz weiß mit blauen Augen – die Krönung und am schwersten zu bekommen: Bei Eltern in anderen Farben wird nur etwa jedes achtzigste Kätzchen schneeweiß. Nur aus der Zucht.' }
   ];
   /* ---------- Runde 8: Hybride – nur durch Kreuzen zweier verwandter Arten (AA.startCross, js/life.js), nicht im Shop, unfruchtbar.
      Werte aus den Eltern: Level = höheres Eltern-Level + 2, Verkauf = (beide Verkaufspreise) × 1,6, Wachstum = Mittel × 1,1 … ---------- */
@@ -670,8 +715,30 @@
     mondriandiscus: { roll: { '': 1 }, list: [], plain: 'Mondrian', col: '#ffd21f' },     // Runde 23p: Geburtstags-Einzelstück – keine Farbvarianten
     sissi: { roll: { '': 1 }, list: [], plain: 'Porzellanweiß', col: '#f4ecf6' },          // Runde 23s: Geburtstags-Einzelstücke – keine Farbvarianten
     franz: { roll: { '': 1 }, list: [], plain: 'Kaiserlich', col: '#dfeefb' },
-    lipizzaner: { roll: { '': 1 }, list: [], plain: 'Schneeweiß', col: '#eef0f2' }
+    lipizzaner: { roll: { '': 1 }, list: [], plain: 'Schneeweiß', col: '#eef0f2' },
+    katze_rot: { roll: { '': 1 }, list: [], plain: 'Rot getigert', col: '#e8862a' },      // Runde 27b: Schnorchel-Katzen – die Fellfarbe ist die Art, Farbvarianten gibt es nicht
+    katze_schwarz: { roll: { '': 1 }, list: [], plain: 'Schwarz', col: '#2a2a30' },
+    katze_grau: { roll: { '': 1 }, list: [], plain: 'Blaugrau', col: '#8a94a6' },
+    katze_smoking: { roll: { '': 1 }, list: [], plain: 'Smoking', col: '#3a3a44' },
+    katze_glueck: { roll: { '': 1 }, list: [], plain: 'Dreifarbig', col: '#f0c08a' },
+    katze_weiss: { roll: { '': 1 }, list: [], plain: 'Schneeweiß', col: '#f4f6fa' }
+    /* Tiger (tigerkatze) steht mit Absicht NICHT hier: Er hat die üblichen Farbvarianten, und es gibt schon Tiger in Gold und Amethyst
+       (aus Glitzer-Eiern). Ein Eintrag ohne Varianten würde ihnen beim Laden die Farbe nehmen (js/meta.js räumt unpassende Varianten weg). */
   };
+  /* Runde 27b: Familien (kin an der Art) – Arten einer Familie paaren sich untereinander, und jedes Ei würfelt, welche Art schlüpft.
+     roll = Gewichte (zusammen 100) für die Eier, die keine Elternfarbe erben: 30 % erben Papas, 30 % Mamas Farbe (beide gleich: 75 %,
+     AA.VAR.inherit1 / inherit2), der Rest würfelt. Aus Rot × Schwarz also: Rot 43,2 %, Schwarz 43,2 %, Blaugrau 4,8 %, Smoking 4,4 %,
+     Dreifarbig 3,2 %, Schneeweiß 1,2 %. Farbfutter lässt die seltensten (Gewicht ≤ AA.FOOD2.color.rare: Dreifarbig, Schneeweiß) beim
+     Würfeln 3× so oft fallen (Dreifarbig 7,9 %, Schneeweiß 3 %). Regeln: js/katzen.js. */
+  AA.KIN = {
+    katze: { name: 'Schnorchel-Katze', many: 'Schnorchel-Katzen', young: 'Kätzchen', ico: '🐱', egg: '#e2b98c',
+      info: 'Schnorchel-Katzen paddeln mit allen vier Pfoten und haben vor Wasser kein bisschen Angst. Welche Fellfarbe das Kätzchen hat, zeigt sich erst beim Schlüpfen.',
+      roll: { katze_rot: 33, katze_schwarz: 33, katze_grau: 12, katze_smoking: 11, katze_glueck: 8, katze_weiss: 3 } }
+  };
+  AA.kinOf = function (sp) { const d = AA.FISH_BY[sp]; return (d && d.kin) || null; };
+  AA.sameKin = function (a, b) { if (a === b) return true; const k = AA.kinOf(a); return !!k && k === AA.kinOf(b); };
+  /* Runde 27b: Grönlandwal – je vollem Monat (30 Tage) im Becken `step` mehr wert, höchstens `max` Monate */
+  AA.AGE_VALUE = { month: 30 * 86400, step: 0.1, max: 30 };
   AA.VAR_BY = {};
   AA.VARIANTS.forEach(function (v) { AA.VAR_BY[v.id] = v; });
   AA.CARP_FORMS.forEach(function (v) { AA.VAR_BY[v.id] = v; });
@@ -1107,6 +1174,12 @@
       info: 'Das Märchenschloss von König Ludwig II. im Allgäu – es stand Pate für das Schloss im Disney-Logo.' },
     { id: 'diokletian', name: 'Diokletianpalast', cat: 'prop', lvl: 72, price: 9500, w: 230, sink: 5, size: [0.5, 1.8], hide: [-0.2, 0.3],
       info: 'Der Palast des römischen Kaisers Diokletian in Split, 1700 Jahre alt. Mitten in den Mauern wohnen heute noch Menschen.' },
+    /* Runde 27b: die Deko-Stücke der Level 78 und 85. spin = Teil, das sich dreht: [x0, y0, Breite, Höhe] des Rechtecks im Bild (Anteile),
+       dazu die Drehachse (Anteil der Rechteck-Breite) – das Teil liegt als deco/<id>_spin im Päckchen, im Bild selbst ist es ausgeschnitten. */
+    { id: 'pulaarena', name: 'Arena von Pula', cat: 'prop', lvl: 78, price: 12000, w: 300, sink: 6, size: [0.5, 1.8], hide: [0, 0.3],
+      info: 'Das römische Amphitheater von Pula in Kroatien, fast 2000 Jahre alt – hier halb im Sand versunken. Durch die Bögen siehst du die Fische dahinter vorbeiziehen.' },
+    { id: 'marsrover', name: 'Mars-Rover, falsch abgebogen', cat: 'prop', lvl: 85, price: 15000, w: 190, sink: 7, size: [0.5, 1.8], spin: [0.4306, 0, 0.3645, 0.3382, 0.482],
+      info: 'Eigentlich sollte er auf dem Mars nach Wasser suchen. Hat er ja jetzt gefunden. Die Antenne dreht sich noch – nur antwortet keiner.' },
     /* Runde 24: zwei Krabbler */
     { id: 'sternschnecke', name: 'Sternschnecke', cat: 'critter', lvl: 18, price: 85, w: 84, sink: 2, crawl: ['snail', 4],
       info: 'Eine Meeres-Nacktschnecke ohne Haus, dafür in Neonfarben. Der Federbusch auf ihrem Rücken sind ihre Kiemen.' },
@@ -1653,13 +1726,20 @@
     const b = AA.BIOTOPES.find(function (q) { return q.id === x[0]; }); if (!b) return;
     x[1].forEach(function (id) { if (b.walls.indexOf(id) < 0) b.walls.push(id); }); x[2].forEach(function (id) { if (b.deco.indexOf(id) < 0) b.deco.push(id); });
   });
+  /* Runde 27b: die Riesen in ihren Biotopen – dort zählen sie für die Biotop-Wertung und den Wert mit (js/eco.js). Meeres-Riesen stehen wie Orca, Blauwal und
+     die anderen Haie bei der Tiefsee. Die Regions-Sets wachsen dadurch nicht: Sie enden bei Level AA.REGION_MAX (js/themes.js). Alligatorhecht (Nordamerika)
+     und Schnorchel-Katzen gehören in kein Biotop. */
+  [['amazon', ['boto', 'anakonda']], ['adria', ['moenchsrobbe']], ['japan', ['riesensalamander']],
+   ['deep', ['teppichhai', 'riesenhai', 'lederschildkroete', 'groenlandwal', 'riesenmaulhai', 'phantomqualle', 'schlinger']]].forEach(function (x) {
+    const b = AA.BIOTOPES.find(function (q) { return q.id === x[0]; }); if (b) x[1].forEach(function (id) { if (b.fish.indexOf(id) < 0) b.fish.push(id); });
+  });
   /* Räuber (pred: true an der Art – unten gesetzt): Wird einer richtig hungrig (unter `hungry`), jagt er einen Fisch, der höchstens `ratio` so lang ist wie er selbst
      (Jungfische zählen mit ihrer aktuellen Größe; die eigene Art frisst er nie). Die Jagd dauert `chase` echte Sekunden – wer in der Zeit füttert, rettet die Beute.
      Ein gefressener Fisch macht `fill` satt. Unter `warn` gibt es vorher eine Warnung. Mit Futterautomat oder Pfleger werden Räuber nie so hungrig.
      Während du weg bist, frisst jeder Räuber höchstens `away` Fische. Abschalten: Einstellungen → „Räuber jagen“. */
   AA.PRED = { hungry: 0.3, warn: 0.45, ratio: 0.55, fill: 0.6, chase: 7, away: 1 };
   ['pike', 'wels', 'shark', 'catshark', 'piranha', 'snakehead', 'eel', 'monkfish', 'swordfish', 'arapaima', 'lion', 'angler',
-    'barracuda', 'hammerhead', 'goliath', 'thresher', 'tigershark', 'greatwhite', 'viperfish', 'fangtooth', 'dragonfish', 'frilledshark', 'goliathtigerfisch'].forEach(function (id) { AA.FISH_BY[id].pred = true; });
+    'barracuda', 'hammerhead', 'goliath', 'thresher', 'tigershark', 'greatwhite', 'viperfish', 'fangtooth', 'dragonfish', 'frilledshark', 'goliathtigerfisch', 'teppichhai', 'alligatorhecht', 'boto', 'schlinger'].forEach(function (id) { AA.FISH_BY[id].pred = true; });      // Runde 27b: + vier Riesen
   /* Runde 9: diese alten Bekannten dürfen zusätzlich ins Tiefsee-Becken (deep: 2) – mit ihrer Leuchtfarbe */
   [['angler', '#9ae8ff'], ['monkfish', '#ffd27a'], ['squid', '#d6a8ff'], ['jellyfish', '#ff9ee0']].forEach(function (x) { AA.FISH_BY[x[0]].deep = 2; AA.FISH_BY[x[0]].glow = x[1]; });
   AA.FISH_BY.galaxysquid.deep = 2;
@@ -1725,7 +1805,7 @@
     { id: 'africa', kind: 'coll', name: 'Afrika-Legenden', ico: '🌍', title: 'Afrika-Legende', fx: 'savanna',
       list: ['kribensis', 'yellowlab', 'congotetra', 'demasoni', 'lemoncichlid', 'peacock', 'julie', 'burundi', 'tropheus', 'venustus', 'livingstoni', 'calvus', 'cuckoocat', 'frontosa',
         'sunkaiser', 'zebraprincess', 'bloodparrot', 'flowerhorn'] },
-    { id: 'jellies', kind: 'coll', name: 'Quallen-Ballett', ico: '🎐', title: 'Quallen-Dirigent', fx: 'jellyglow', list: ['moonjelly', 'compass', 'jellyfish', 'boxjelly', 'irukandji', 'combjelly', 'manowar', 'lionsmane'] },
+    { id: 'jellies', kind: 'coll', name: 'Quallen-Ballett', ico: '🎐', title: 'Quallen-Dirigent', fx: 'jellyglow', spare: 1, list: ['moonjelly', 'compass', 'jellyfish', 'boxjelly', 'irukandji', 'combjelly', 'manowar', 'lionsmane', 'phantomqualle'] },      // Runde 27b: Riesen-Phantomqualle zählt mit – acht von neun reichen (spare)
     { id: 'fossil', kind: 'coll', name: 'Lebende Fossilien', ico: '🦴', title: 'Zeitreisender', fx: 'ammonite', list: ['sturgeon', 'arowana', 'beluga', 'arapaima', 'chimaera', 'frilledshark', 'coelacanth', 'horseshoe'] },
     { id: 'sharks', kind: 'coll', name: 'Haie und Rochen', ico: '🦈', title: 'Hai-Flüsterer', fx: 'shark',
       list: ['reticulatus', 'bambooshark', 'epaulette', 'leopoldi', 'ray', 'hornshark', 'catshark', 'sawfish', 'shark', 'hammerhead', 'thresher', 'tigershark', 'manta', 'greatwhite', 'frilledshark', 'whaleshark'] },

@@ -111,7 +111,13 @@
       if (F) { let tot = 0; for (const k in F.roll) tot += F.roll[k]; li.push('✨ <b>' + esc(d.name) + '</b> ist eine Zuchtform: Sie schlüpft nur aus Eiern von ' + esc(f.name) + ' – jedes Ei würfelt seine Form (' + Math.round((F.roll[v] || 0) / tot * 100) + ' %).'); }
       else li.push('✨ <b>' + esc(d.name) + '</b> schlüpft nur aus Eiern: ' + esc(f.name) + ' züchten (♂ + ♀). Eltern mit dieser Farbe geben sie oft weiter, Farbfutter 🌈 verdoppelt die Chance, und das Glitzer-Ei von der Wochenkarte hilft auch.');
     }
-    if (f.hybrid) li.push('🧬 Nur durch Kreuzen: <b>' + esc(AA.FISH_BY[f.hybrid[0]].name) + '</b> × <b>' + esc(AA.FISH_BY[f.hybrid[1]].name) + '</b> – ein erwachsenes ♂ der einen und ein ♀ der anderen Art im selben Becken, dann im Zuchtplaner kreuzen (ab Level ' + f.lvl + ').');
+    if (f.breedOnly && f.kin && AA.KIN[f.kin]) {         // Runde 27b: Schnorchel-Katzen in Blaugrau, Smoking, Dreifarbig, Schneeweiß
+      const K = AA.KIN[f.kin], boost = K.roll[f.id] <= AA.FOOD2.color.rare;
+      const pc = AA.kinChance && AA.kinPct ? function (n) { return AA.kinPct(AA.kinChance(f.id, n)); } : null;      // js/katzen.js – fehlt die Datei (alter Zwischenspeicher gleich nach einem Update), bleiben nur die Prozente weg
+      li.push(K.ico + ' Nur aus der Zucht: zwei ' + esc(K.many) + ' paaren (♂ + ♀, egal welche Farbe, ab Level ' + f.lvl + '). Jedes ' + esc(K.young) + ' würfelt seine Fellfarbe' + (pc ? ' – bei Eltern in anderen Farben werden etwa <b>' + pc(0) + '</b> so. ' +
+        'Trägt ein Elternteil diese Farbe, sind es ' + pc(1) + ', tragen sie beide, ' + pc(2) + '.' : '.') + (boost ? ' Farbfutter 🌈 hilft: Beim Würfeln fällt sie dann 3× so oft.' : '') + ' Was bei einem Paar drin ist, zeigt der Zuchtplaner.');
+    }
+    else if (f.hybrid) li.push('🧬 Nur durch Kreuzen: <b>' + esc(AA.FISH_BY[f.hybrid[0]].name) + '</b> × <b>' + esc(AA.FISH_BY[f.hybrid[1]].name) + '</b> – ein erwachsenes ♂ der einen und ein ♀ der anderen Art im selben Becken, dann im Zuchtplaner kreuzen (ab Level ' + f.lvl + ').');
     else if (f.advent) li.push('🎁 Gab es nur im Adventskalender 2026 (Türchen ' + f.advent + ') – der Kalender ist abgebaut.');      // Runde 23a
     else if (f.bday) li.push(f.present ? '🎁 Ein persönliches Geschenk – gibt es nur einmal, nirgends zu kaufen.' : '🎂 Ein Geburtstagsgeschenk – gibt es nur einmal, nirgends zu kaufen.');      // Runde 23p
     else if (f.season) li.push('🎄 Gibt es nur in der Weihnachtszeit (1. Dezember bis 6. Januar): Shop → Weihnachten.');
@@ -138,7 +144,7 @@
       return '<button class="bcard' + (b ? '' : ' unknown') + (open ? ' hasnew' : '') + (full ? ' full' : '') + '" data-act="booksp" data-id="' + f.id + '" data-q="' + esc(bnorm(f.name + ' ' + (f.hybrid ? 'hybrid' : ''))) + '">' +
         (open ? '<i class="ribbon">' + (open > 1 ? open + ' neu' : 'Neu') + '</i>' : '') + (full ? '<i class="crown" title="Set komplett: alle Farbvarianten entdeckt – jeder Fisch dieser Art ist ' + Math.round(((AA.SETBONUS || 1.1) - 1) * 100) + ' % mehr wert">👑</i>' : '') +
         '<div class="bpic' + (f.inv ? ' inv' : '') + '"><img src="' + AA.assets.thumb('fish/' + f.id + '_m', true) + '" alt=""></div><div class="bnm">' + (b ? esc(f.name) : '???') + '</div>' +
-        (b ? dots(f.id) : '<div class="blvl">' + (f.hybrid ? '🧬 ' + esc(AA.FISH_BY[f.hybrid[0]].name) + ' × ' + esc(AA.FISH_BY[f.hybrid[1]].name) : (f.advent ? '🎁 Adventskalender' : AA.WATER[AA.waterOf(f)].ico + ' ab Level ' + f.lvl)) + '</div>') + '</button>';
+        (b ? dots(f.id) : '<div class="blvl">' + (f.hybrid ? '🧬 ' + esc(AA.FISH_BY[f.hybrid[0]].name) + ' × ' + esc(AA.FISH_BY[f.hybrid[1]].name) : (f.advent ? '🎁 Adventskalender' : (f.breedOnly ? '🎲 nur aus der Zucht' : AA.WATER[AA.waterOf(f)].ico + ' ab Level ' + f.lvl))) + '</div>') + '</button>';
     }).join('');
     const TABS = [['all', 'Alle'], ['salt', '🌊 Meerwasser'], ['fresh', '🌿 Süßwasser'], ['var', '✨ Mit Varianten'], ['hyb', '🧬 Hybride'], ['sets', '🗺️ Themen-Sets'], ['titel', '🏅 Titel']];
     const ttl = AA.titleOf ? AA.titleOf() : null;
@@ -159,7 +165,15 @@
     return '<div class="ftile' + (st ? '' : ' unknown') + (UI.bookForm === (v || '') && st ? ' sel' : '') + (st === 1 ? ' hasnew' : '') + (d ? ' t' + d.tier : '') + '"' + (st ? ' data-act="bookform" data-id="' + (v || '') + '"' : '') + ' style="--vc:' + (d ? d.col : '#35c8d2') + '">' +
       '<div class="fpic"><img src="' + src + '" alt=""></div><div class="fnm">' + (d ? esc(d.name) : 'Normal') + '</div><div class="frare">' + (d ? d.rare : 'Grundform') + '</div>' +
       (st === 1 ? '<button class="btn green sm" data-act="bookclaim" data-id="' + (v || '') + '">Abholen</button><small>' + rewardTxt(r) + '</small>' :
-        (st === 2 ? '<span class="fok">✓ Im Buch</span>' : '<span class="fno">' + (d ? 'Schlüpft nur aus Eiern' : (AA.FISH_BY[sp].hybrid ? 'Nur durch Kreuzen' : 'Im Shop kaufen')) + '</span><small>' + rewardTxt(r) + '</small>')) + '</div>';
+        (st === 2 ? '<span class="fok">✓ Im Buch</span>' : '<span class="fno">' + (d ? 'Schlüpft nur aus Eiern' : (AA.FISH_BY[sp].hybrid ? 'Nur durch Kreuzen' : (AA.FISH_BY[sp].breedOnly ? 'Nur aus der Zucht' : 'Im Shop kaufen'))) + '</span><small>' + rewardTxt(r) + '</small>')) + '</div>';
+  }
+  /* der Satz unter den Formen: Farbvarianten – oder, bei Arten ohne (Runde 27b: Schnorchel-Katzen, Einzelstücke), was stattdessen gilt */
+  function varNote(sp) {
+    const f = AA.FISH_BY[sp], K = f && f.kin && AA.KIN ? AA.KIN[f.kin] : null, i1 = Math.round(AA.VAR.inherit1 * 100), i2 = Math.round(AA.VAR.inherit2 * 100);
+    if (AA.variantsOf(sp).length) return 'Farbvarianten schlüpfen nur aus Eiern. Beim Züchten: Grundchance ' + Math.round(AA.VAR.chance * 100) + ' % je Ei, mit jedem Ei ohne Mutation etwas mehr. ' +
+      'Eltern geben ihre Variante oft weiter (ein Elternteil ' + i1 + ' %, beide gleich ' + i2 + ' %).';
+    if (K) return esc(K.many) + ' haben keine Farbvarianten, dafür Fellfarben: Jedes ' + esc(K.young) + ' erbt zu ' + i1 + ' % Papas und zu ' + i1 + ' % Mamas Fellfarbe – haben beide dieselbe, zu ' + i2 + ' %. Sonst wird gewürfelt.';
+    return 'Farbvarianten gibt es bei dieser Art nicht.';
   }
   function bookDetail(sp) {
     const s = AA.state, f = AA.FISH_BY[sp], b = s.book[sp], v = UI.bookForm && b && b.v[UI.bookForm] ? UI.bookForm : '';
@@ -171,15 +185,14 @@
     let owned = 0, ownedV = 0;
     s.tanks.forEach(function (t) { t.fish.forEach(function (x) { if (x.sp === sp) { owned++; if (v && x.v === v) ownedV++; } }); });
     const hy = f.hybrid ? '🧬 Hybrid aus <b>' + esc(AA.FISH_BY[f.hybrid[0]].name) + '</b> × <b>' + esc(AA.FISH_BY[f.hybrid[1]].name) + '</b> – nur durch Kreuzen (Zuchtplaner, ab Level ' + f.lvl + '), unfruchtbar. ' : '';
-    const info = !b ? (f.hybrid ? hy + 'Noch nie gezüchtet. ' + W.ico + ' ' + W.name + '.' : 'Diese Art hast du noch nie besessen. ' + W.ico + ' ' + W.name + (f.advent ? ' · nur aus dem Adventskalender 2026.' : ' · im Shop ab Level ' + f.lvl + '.')) :
+    const info = !b ? (f.hybrid ? hy + 'Noch nie gezüchtet. ' + W.ico + ' ' + W.name + '.' : 'Diese Art hast du noch nie besessen. ' + W.ico + ' ' + W.name + (f.advent ? ' · nur aus dem Adventskalender 2026.' : (f.breedOnly ? ' · nur aus der Zucht.' : ' · im Shop ab Level ' + f.lvl + '.'))) :
       (d ? '<b>' + esc(AA.speciesName(sp, v)) + '</b> – ' + esc(d.info) + ' Gerade in deinen Becken: ' + ownedV + '.' : esc(f.info) + ' ' + hy + W.ico + ' ' + W.name + (f.advent ? ' · aus dem Adventskalender' : (f.bday ? (f.present ? ' · ein persönliches Geschenk' : ' · ein Geburtstagsgeschenk') : ' · ab Level ' + f.lvl)) + ' · gerade in deinen Becken: ' + owned + '.') + (UI.lifeBookInfo ? UI.lifeBookInfo(sp) : '');
     const tiles = [''].concat(AA.variantsOf(sp).map(function (x) { return x.id; })).map(function (x) { return formTile(sp, x); }).join('');
     const FL = AA.FISH.filter(AA.bookShows), idx = Math.max(0, FL.indexOf(f)), prev = FL[(idx - 1 + FL.length) % FL.length], next = FL[(idx + 1) % FL.length];
     return head('📖 ' + (b ? esc(f.name) : '???') + (d ? ' ' + varChip(v) : ''), '<div class="m-coins book"><button class="lnkbtn" data-act="booksp" data-id="' + prev.id + '" title="Vorherige Art">◀</button><small>' + (idx + 1) + ' / ' + FL.length + '</small><button class="lnkbtn" data-act="booksp" data-id="' + next.id + '" title="Nächste Art">▶</button></div>') +
       '<div class="bdetail"><div class="bstage' + (d ? ' t' + d.tier : '') + '">' + pics + '</div><div class="binfo">' + info + (UI.bookWhere ? whereBox(sp, v) : '') + '</div>' +
       '<div class="ftiles">' + tiles + '</div>' +
-      '<div class="bfoot"><button class="btn grey" data-act="bookback">← Zur Übersicht</button><button class="btn blue" data-act="bookwhere">' + (UI.bookWhere ? '🧭 Weg ausblenden' : '🧭 Wo bekomme ich das?') + '</button><small>Farbvarianten schlüpfen nur aus Eiern. Beim Züchten: Grundchance ' + Math.round(AA.VAR.chance * 100) + ' % je Ei, mit jedem Ei ohne Mutation etwas mehr. ' +
-      'Eltern geben ihre Variante oft weiter (ein Elternteil ' + Math.round(AA.VAR.inherit1 * 100) + ' %, beide gleich ' + Math.round(AA.VAR.inherit2 * 100) + ' %).</small></div></div>';
+      '<div class="bfoot"><button class="btn grey" data-act="bookback">← Zur Übersicht</button><button class="btn blue" data-act="bookwhere">' + (UI.bookWhere ? '🧭 Weg ausblenden' : '🧭 Wo bekomme ich das?') + '</button><small>' + varNote(sp) + '</small></div></div>';
   }
   UI.openBook = function (sp) {
     if (sp !== undefined) { if (UI.bookSp !== sp) UI.bookForm = ''; UI.bookSp = sp; }

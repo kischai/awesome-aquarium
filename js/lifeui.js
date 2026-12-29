@@ -181,8 +181,8 @@
     const vs = AA.variantsOf(id), have = vs.filter(function (v) { return b.v[v.id]; }).length, def = sp(id);
     const life = def.school ? '🐟 <b>Schwarmfisch:</b> ab ' + AA.SCHOOL.min + ' Tieren im Becken schwimmen sie im Schwarm und wachsen ' + pct(AA.SCHOOL.grow) + ' % schneller; unter ' + AA.SCHOOL.lonely + ' sind sie einsam.' :
       (def.hab === 'lurk' ? '🕳️ <b>Höhlenbewohner:</b> wohnt in einem Versteck und kommt nur kurz heraus.' : (def.hab === 'bottom' ? '⬇️ <b>Grundfisch:</b> bleibt am Boden und wartet, bis Futter herabsinkt.' : (id === 'clown' ? '🏠 <b>Anemonenfisch:</b> wohnt in der Anemone – dort klappt die Balz öfter.' : '')));
-    return (life ? '<div class="setline life">' + life + '</div>' : '') + '<div class="setline' + (have === vs.length ? ' done' : '') + '">👑 ' + (have === vs.length ? '<b>Set komplett:</b> jeder ' + esc(sp(id).name) + ' ist ' + pct(AA.SETBONUS) + ' % mehr wert.' :
-      'Set: ' + have + ' von ' + vs.length + ' Farbvarianten – komplett gibt es dauerhaft +' + pct(AA.SETBONUS) + ' % Wert für diese Art.') + '</div>';
+    return (life ? '<div class="setline life">' + life + '</div>' : '') + (!vs.length ? '' : '<div class="setline' + (have === vs.length ? ' done' : '') + '">👑 ' + (have === vs.length ? '<b>Set komplett:</b> jeder ' + esc(sp(id).name) + ' ist ' + pct(AA.SETBONUS) + ' % mehr wert.' :
+      'Set: ' + have + ' von ' + vs.length + ' Farbvarianten – komplett gibt es dauerhaft +' + pct(AA.SETBONUS) + ' % Wert für diese Art.') + '</div>');      // Runde 27b: ohne Farbvarianten (Schnorchel-Katzen, Einzelstücke) gibt es kein Set – wie AA.setComplete
   };
 
   /* ================= Futter-Leiste und „Alle füttern“ ================= */

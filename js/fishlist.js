@@ -15,7 +15,7 @@
   function S() { return AA.state; }
 
   /* ================= Schutz ================= */
-  AA.isGood = function (f) { return !!(f.v || def(f).hybrid || def(f).ultra || AA.fishClass(f).id === 'S'); };      // Runde 23a: ULTRA SELTEN ist immer geschützt
+  AA.isGood = function (f) { return !!(f.v || def(f).hybrid || def(f).ultra || def(f).gem || AA.fishClass(f).id === 'S'); };      // Runde 27b: gem = Schneeweiße Schnorchel-Katze      // Runde 23a: ULTRA SELTEN ist immer geschützt
   AA.isKept = function (f) { return !!f.keep || (!f.kp && AA.isGood(f)); };            // noch nicht geprüft und wertvoll = geschützt
   AA.autoKeep = function (f) { if (f.kp) return false; f.kp = 1; if (AA.isGood(f)) { f.keep = true; return true; } return false; };
   AA.setKeep = function (f, on) { f.kp = 1; if (on) f.keep = true; else delete f.keep; };

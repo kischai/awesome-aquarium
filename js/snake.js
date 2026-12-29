@@ -367,22 +367,27 @@
     return { tx: b.x + f.dir * s * 0.55, ty: G.top + s * 0.7, b: 1.4, r: 10 };
   }
   function startCoil(f, sn, V, tank, s) {
+    const under = !!f.def.rootcoil;                    // Runde 27b: Grüne Anakonda
     let best = null, bd = 1e9;
     for (let i = 0; i < tank.deco.length; i++) {      // ein Felsen in der Nähe (sonst andere große Deko)
       const o = tank.deco[i], dd = AA.DECO_BY[o.type];
       if (!dd || dd.crawl || dd.path || dd.flat) continue;
       const rock = dd.cat === 'rock';
       if (!rock && (dd.w || 0) < 90) continue;
-      const q = Math.abs(o.x - f.x) * (rock ? 1 : 1.7);
+      const q = under ? Math.abs(o.x - f.x) + (dd.wood ? 0 : (rock ? 1e5 : 2e5)) : Math.abs(o.x - f.x) * (rock ? 1 : 1.7);      // Anakonda: immer Holz und Wurzeln, wenn welche da sind – sonst ein Felsen, sonst große Deko
       if (q < bd) { bd = q; best = o; }
     }
     let x, z;
-    if (best) { const b = V.decoBox(best), side = best.x > AA.W / 2 ? -1 : 1; x = b.cx + side * (b.w * 0.5 + s * 0.17); z = AA.clamp(best.z + 0.05, 0.02, 1); }
+    if (best) {
+      const b = V.decoBox(best), side = best.x > AA.W / 2 ? -1 : 1;
+      if (under) { x = b.cx + side * (b.w * 0.5 - s * 0.03); z = AA.clamp(best.z - 0.05, 0.02, 1); }      // Runde 27b: halb darunter und dahinter – nur der Kopf schaut heraus
+      else { x = b.cx + side * (b.w * 0.5 + s * 0.17); z = AA.clamp(best.z + 0.05, 0.02, 1); }
+    }
     else { x = f.x + AA.rand(-160, 160); z = f.z; }
     const lim = AA.xLimits(z), m = s * 0.28;
     f.state = 'coil';
     sn.cl = { ph: 'go', t: 0, x: AA.clamp(x, lim[0] + m, lim[1] - m), z: z, sg: best ? (best.x > AA.W / 2 ? -1 : 1) : (f.dir > 0 ? 1 : -1), neck: 0.8, pts: null, rest: 0, hx: 0, hy: 0 };
-    sn.coilW = AA.rand(70, 150);
+    sn.coilW = under ? AA.rand(40, 90) : AA.rand(70, 150);      // die Anakonda ringelt sich öfter ein
   }
   /* Ringel-Form, vom Kopf aus: der Kopf liegt vorn auf dem obersten Ring und schaut hinaus; dahinter windet sich der Körper in flachen
      Ringen (von der Seite gesehen Ellipsen) nach unten und außen – oben der kleinere, unten auf dem Boden der große Ring. Zum Einringeln
@@ -436,7 +441,7 @@
     }
     if (c.ph === 'wind') {                           // einringeln: der Kopf fährt die Linie ab (in step)
       sn.D = null;
-      if (!sn.ride) { c.ph = 'rest'; c.t = 0; c.rest = night ? AA.rand(55, 100) : AA.rand(18, 42); c.hx = H.x; c.hy = H.y; }
+      if (!sn.ride) { c.ph = 'rest'; c.t = 0; c.rest = night ? AA.rand(55, 100) : (f.def.rootcoil ? AA.rand(40, 90) : AA.rand(18, 42)); c.hx = H.x; c.hy = H.y; }      // … und bleibt länger liegen
       return { tx: c.x, ty: floor - s * 0.1, b: 1, r: 4, z: c.z };
     }
     f.resting = true;                                // ruhen (nachts bis zum Morgen)

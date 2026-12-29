@@ -52,6 +52,7 @@
   AA.pickVariant = function (minTier, skip, sp) {
     let pool = AA.variantsOf(sp).filter(function (v) { return v.tier >= (minTier || 1); });
     if (!pool.length) pool = AA.variantsOf(sp).slice();
+    if (!pool.length) return '';                       // Runde 27b: Art ohne Farbvarianten (Schnorchel-Katzen, Einzelstücke) – nichts zu würfeln
     const rest = pool.filter(function (v) { return !skip || !skip[v.id]; });
     if (rest.length) pool = rest;
     let sum = 0; pool.forEach(function (v) { sum += v.w; });
@@ -228,11 +229,12 @@
   /* ---------- Glitzer-Ei: garantiert eine Variante – bevorzugt eine, die bei dieser Art im Buch noch fehlt ---------- */
   AA.glitterSpecies = function (t) {                   // Arten, die du schon entdeckt hast und die ins Wasser dieses Beckens passen
     t = t || AA.tank();
-    return AA.FISH.filter(function (f) { return !f.hybrid && AA.bookHas(f.id) && AA.livesIn(f, t); });
+    return AA.FISH.filter(function (f) { return !f.hybrid && AA.bookHas(f.id) && AA.livesIn(f, t) && AA.variantsOf(f.id).length > 0; });      // Runde 27b: nur Arten, die überhaupt Farbvarianten haben
   };
   AA.useGlitter = function (sp, big) {
     const s = S(), t = AA.tank(), def = AA.FISH_BY[sp];
     if (!def || !AA.bookHas(sp)) return 'unknown';
+    if (!AA.variantsOf(sp).length) return 'unknown';   // Runde 27b: ohne Farbvarianten gibt es nichts zu glitzern (AA.glitterSpecies bietet solche Arten gar nicht an)
     if ((big ? s.glitterBig : s.glitter) <= 0) return 'none';
     if (!AA.livesIn(def, t)) return 'water';
     if (AA.count(t) >= AA.cap(t)) return 'full';

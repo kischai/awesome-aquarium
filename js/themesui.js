@@ -45,9 +45,10 @@
   function needTxt(T, bit, p) {
     if (T.kind === 'master') return 'Alle ' + p.n + ' im Sammelbuch';
     if (T.kind === 'family') return T.info;
-    if (bit === 1) return T.kind === 'crawl' ? 'Alle ' + p.n + ' einmal besessen' : 'Alle ' + p.n + ' im Sammelbuch';
+    const all = function (b2) { return p.need[b2] !== undefined && p.need[b2] < p.n ? p.need[b2] + ' von ' + p.n : 'Alle ' + p.n; };      // Runde 27b: Sets, bei denen eins fehlen darf
+    if (bit === 1) return T.kind === 'crawl' ? 'Alle ' + p.n + ' einmal besessen' : all(1) + ' im Sammelbuch';
     if (bit === 2) return (p.need[2] < p.n ? p.need[2] + ' von ' + p.n : 'Alle ' + p.n) + ' selbst ausgebrütet (eigenes Ei geschlüpft)';
-    return 'Alle ' + p.n + ' gleichzeitig ' + (T.kind === 'crawl' ? 'in deinen Becken' : 'erwachsen in deinen Becken');
+    return all(4) + ' gleichzeitig ' + (T.kind === 'crawl' ? 'in deinen Becken' : 'erwachsen in deinen Becken');
   }
   function bar(v, n, cls) { const q = n ? Math.min(100, Math.round(v / n * 100)) : 0; return '<div class="bar q' + (cls ? ' ' + cls : '') + '"><i style="width:' + q + '%"></i><span>' + v + ' / ' + n + '</span></div>'; }
   function visible(T) {                                // Winterwunderland: in der Saison – oder wenn schon etwas davon da ist

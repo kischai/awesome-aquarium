@@ -46,7 +46,7 @@
       m.k[f.id] = Math.round(AA.clamp(0.5 * old + 0.5 * AA.rand(0.8, 1.2), M.kMin, M.kMax) * 100) / 100;
     });
     // Trend-Arten: bevorzugt welche, die du schon kennst – sonst bringt der Trend nichts
-    const lvl = s.level, known = AA.FISH.filter(function (f) { return !f.hybrid && !f.advent && !f.bday && s.book && s.book[f.id] && f.lvl <= lvl; }), open = AA.FISH.filter(function (f) { return !f.hybrid && !f.advent && !f.bday && f.lvl <= lvl + 2; });
+    const lvl = s.level, known = AA.FISH.filter(function (f) { return !f.hybrid && !f.advent && !f.bday && s.book && s.book[f.id] && f.lvl <= lvl; }), open = AA.FISH.filter(function (f) { return !f.hybrid && !f.advent && !f.bday && !f.breedOnly && f.lvl <= lvl + 2; });
     const pool = (known.length >= 3 ? known : open).slice();
     m.t = {};
     for (let i = 0; i < M.trends && pool.length; i++) { const f = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; m.t[f.id] = Math.round(AA.rand(M.tMin, M.tMax) * 100) / 100; }
@@ -112,8 +112,8 @@
   /* ---------- Kundenaufträge ---------- */
   function speciesPool() {
     const s = S(), lvl = s.level;
-    const known = AA.FISH.filter(function (f) { return !f.hybrid && !f.advent && !f.bday && s.book && s.book[f.id] && f.lvl <= lvl; });      // Runde 23a: keine Aufträge für Adventskalender-Tiere
-    return known.length ? known : AA.FISH.filter(function (f) { return !f.hybrid && !f.advent && !f.bday && f.lvl <= Math.max(1, lvl); });
+    const known = AA.FISH.filter(function (f) { return !f.hybrid && !f.advent && !f.bday && !f.breedOnly && s.book && s.book[f.id] && f.lvl <= lvl; });      // Runde 23a: keine Aufträge für Adventskalender-Tiere · Runde 27b: auch nicht für Arten, die es nur aus der Zucht gibt
+    return known.length ? known : AA.FISH.filter(function (f) { return !f.hybrid && !f.advent && !f.bday && !f.breedOnly && f.lvl <= Math.max(1, lvl); });
   }
   function makeOrder() {
     const s = S(), rl = AA.repLevel().i, R = AA.ORDERS;
@@ -125,7 +125,7 @@
     const def = sps[Math.floor(Math.random() * sps.length)];
     const o = { id: AA.uid(), c: C.id, name: C.names[Math.floor(Math.random() * C.names.length)], sp: def.id, n: Math.round(AA.rand(C.n[0], C.n[1])), got: 0,
       cls: C.cls[Math.floor(Math.random() * C.cls.length)], due: s.clock + C.days * DAY };
-    if (C.id === 'collector' && Math.random() < 0.5) { o.v = AA.pickVariant(1, null, def.id); o.cls = 'C'; }        // Sammler: entweder eine Farbvariante (jede Klasse) – oder Klasse A/S
+    if (C.id === 'collector' && AA.variantsOf(def.id).length && Math.random() < 0.5) { o.v = AA.pickVariant(1, null, def.id); o.cls = 'C'; }        // Sammler: entweder eine Farbvariante (jede Klasse) – oder Klasse A/S · Runde 27b: Arten ohne Farbvarianten (Schnorchel-Katzen) immer Klasse A/S
     o.pay = Math.max(5, Math.round(def.sell * AA.CLASSES[AA.classRank(o.cls)].mult * AA.varMult(o.v) * C.pay * (1 + R.repBonus * rl)));
     return o;
   }

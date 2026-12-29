@@ -123,7 +123,7 @@
       }
       const o = V.hitDeco(p.x, p.y), f = deco ? null : (V.hitFish(p.x, p.y) || (p.touch && !o ? V.hitFishNear(p.x, p.y, 34 * (V.ui || 1)) : null));
       if (o && !deco && AA.DECO_BY[o.type].daily && AA.state.active === 0 && AA.chestInfo().ready && !(f && f.z > o.z)) { collectChest(o); return; }
-      if (f) { V.select(f); AA.audio.play('pop'); if (f.def.find && AA.findFish) AA.findFish(f); return; }      // Runde 20b: Irukandji – gefunden!
+      if (f) { V.select(f); AA.audio.play('pop'); if (f.def.find && AA.findFish) AA.findFish(f); if (f.def.cat && AA.petCat) AA.petCat(f); return; }      // Runde 27b: Katze antippen = streicheln      // Runde 20b: Irukandji – gefunden!
       const egg = deco ? null : V.hitEgg(p.x, p.y);
       if (egg) {                                     // Runde 12: antippen = Info-Fenster, ziehen = im Becken umlegen (entschieden beim Loslassen)
         const pe = V.eggPos(egg);
@@ -147,6 +147,7 @@
         V.selectDeco(o); drag = { o: o, ox: p.x - (st ? st.x : o.x), oy: p.y - (st ? st.y : AA.floorY(o.z, o.x)), sx: p.x, sy: p.y, moved: false }; return;
       }
       V.select(null); V.selectDeco(null);
+      if (!deco && AA.laserArm) AA.laserArm();      // Runde 27b: ins freie Wasser getippt und gehalten = Laserpunkt für die Katzen (js/katzen.js)
     } else if (V.tool === 'food') { feed(p.x); holdStart('food'); }
     else if (V.tool === 'sponge') { scrub(p); holdStart('sponge'); }
     else if (V.tool === 'tap') { V.holdId++; V.knock(p.x, p.y); }
@@ -190,6 +191,7 @@
   }
   function onUp() {
     V.pointer.down = false;
+    if (AA.laserOff) AA.laserOff();
     holdStop();
     if (drag && drag.egg) {
       const egg = drag.egg;
@@ -366,7 +368,8 @@
     } else if (egg && egg.cuckoo && AA.FISH_BY[egg.cuckoo]) {      // Runde 20e: das Kuckucksei
       V.floatText(p.x, p.y - 60, '🤫 Kuckuck!', '#ffe9a8');
       UI.toast('🤫🐣 <b>Überraschung!</b> Im Maul der Mama („' + AA.esc(AA.FISH_BY[egg.cuckoo].name) + '“) ist ein <b>Kuckuckswels</b> geschlüpft – sein Ei hat er heimlich dazugeschmuggelt. Willkommen, ' + AA.esc(baby.name) + '!', 'gold');
-    } else UI.toast('🐣 Geschlüpft: Baby-' + AA.esc(AA.FISH_BY[baby.sp].name) + ' ' + AA.esc(baby.name) + ' – und sehr hungrig!');
+    } else if (AA.kinHatch && AA.kinHatch(baby, egg, p, fresh)) { /* Runde 27b: Kätzchen – die Fellfarbe zeigt sich jetzt (js/katzen.js) */ }
+    else UI.toast('🐣 Geschlüpft: Baby-' + AA.esc(AA.FISH_BY[baby.sp].name) + ' ' + AA.esc(baby.name) + ' – und sehr hungrig!');
     const cl = AA.fishClass(baby);
     if (cl.id === 'S' || cl.id === 'A') {            // Top-Gene: kleiner Auftritt
       for (let i = 0; i < (cl.id === 'S' ? 14 : 6); i++) V.twinkle(p.x + AA.rand(-50, 50), p.y + AA.rand(-70, 10), cl.col, AA.rand(9, 16));

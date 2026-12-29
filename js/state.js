@@ -8,7 +8,7 @@
   const B = AA.BAL, DAY = 86400;
   const GW = AA.ALG_W = 32, GH = AA.ALG_H = 18, GN = GW * GH;
   AA.SAVE_KEY = 'awesome-aquarium-save-v2';
-  AA.SAVE_V = 16;                                    // Stand-Nummer dieses Spiels (o.v im Spielstand); die Wolke nimmt keinen Stand von einem älteren Spiel an (Runde 23b/c: 14 – bis zu 50 Becken und Freunde-Markt; ein altes Spiel würde Becken abschneiden)      // Runde 23f: 15 – Urzeit-Becken und 15 neue Arten (ein älteres Spiel kennt sie nicht und würde sie wegwerfen)
+  AA.SAVE_V = 17;                                    // Stand-Nummer dieses Spiels (o.v im Spielstand); die Wolke nimmt keinen Stand von einem älteren Spiel an (Runde 23b/c: 14 – bis zu 50 Becken und Freunde-Markt; ein altes Spiel würde Becken abschneiden)      // Runde 23f: 15 – Urzeit-Becken und 15 neue Arten (ein älteres Spiel kennt sie nicht und würde sie wegwerfen)
   AA.quiet = false;
 
   /* ---------- Algen-Muster pro Becken (weiches Rauschen, am Rand stärker) – bestimmt, wo der Schmutz zuerst wächst ---------- */
@@ -69,7 +69,7 @@
       daily: { day: 0, chest: false, hunts: 0, gift: false },
       stats: defaultStats(), medals: {}, settings: defaultSettings(),
       lastSeen: Date.now(), created: Date.now(), intro: false,
-      r18: 1, x18: 1, r19: 1, r20e: 1, r21a: 1, r21b: 1, r22: 1, r22b: 1, r22c: 1, r27a: 1, g20: 1, favs: []      // Runde 18/19/20: ein neues Spiel hat nichts zu erstatten und braucht keine Neuigkeiten (der Reiter steht im Shop vorn)
+      r18: 1, x18: 1, r19: 1, r20e: 1, r21a: 1, r21b: 1, r22: 1, r22b: 1, r22c: 1, r27a: 1, r27b: 1, g20: 1, favs: []      // Runde 18/19/20: ein neues Spiel hat nichts zu erstatten und braucht keine Neuigkeiten (der Reiter steht im Shop vorn)
     };
     AA.metaFix(AA.state, true);                      // Sammelbuch, Aufträge, Wochenkarte (js/meta.js)
     AA.bizFix(AA.state);                             // Gene, Markt, Kunden, Kassenbuch (js/biz.js)
@@ -298,6 +298,7 @@
       if (!guest && !o.r22b) { o.r22b = 1; o.news = o.news || {}; o.news.r22b = 1; }      // Runde 22b: 31 Fische mit neuem Look
       if (!guest && !o.r22c) { o.r22c = 1; o.news = o.news || {}; o.news.r22c = 1; }      // Runde 22c: 20 Kulissen scharf, Feinschliff an den neuen Fischen
       if (!guest && !o.r27a) { o.r27a = 1; o.news = o.news || {}; o.news.r27a = 1; }      // Runde 27a: Adventskalender abgebaut, „Was braucht der?“, Jahresrückblick
+      if (!guest && !o.r27b) { o.r27b = 1; o.news = o.news || {}; o.news.r27b = 1; }      // Runde 27b: Riesen für Level 76–89, Schnorchel-Katzen
       const was = Math.max(0, Math.round(+o.level || 0));
       o.level = AA.levelFor(o.xp);
       if (!guest && !o.r16) {                          // Runde 16, einmalig: flachere Level-Kurve ab Level 31 – wer dadurch aufsteigt, bekommt je Level eine Perle wie sonst auch.
@@ -358,6 +359,7 @@
       if ((o.v | 0) < 13) { bak('-vor-runde15'); migrateTempo(o); o.news = o.news || {}; o.news.tempo = true; o.v = 13; }      // Runde 15: neues Spieltempo (AA.TEMPO)
       if ((o.v | 0) < 14) o.v = 14;                    // Runde 23b/c: nichts umzubauen – nur damit ältere Spiele diesen Stand nicht mehr überschreiben (sie kennen nur 14 Becken)
       if ((o.v | 0) < 15) o.v = 15;                    // Runde 23f: nichts umzubauen – ältere Spiele kennen Urzeit-Becken und neue Arten nicht
+      if ((o.v | 0) < 17) o.v = 17;                    // Runde 26: 16 (Level 100) · Runde 27b: 17 – 18 neue Arten (Riesen, Schnorchel-Katzen); ein älteres Spiel würde sie wegwerfen
       capPauses(o);                                    // Runde 16: Pausen höchstens 24 Std
       delete o.settings.speed;
       AA.ecoFix(o);
@@ -415,10 +417,17 @@
   AA.day = function () { return Math.floor(AA.state.clock / DAY); };
   AA.dayLeft = function () { return DAY - (AA.state.clock % DAY); };          // Spiel-Sekunden bis zum Tageswechsel
   AA.phase = function (f) { return f.adult ? 4 : Math.min(3, Math.floor(4 * f.age / AA.FISH_BY[f.sp].grow)); };
-  AA.spriteKey = function (f) { return 'fish/' + f.sp + '_' + (AA.phase(f) < 2 ? 'b' : f.sex); };
+  AA.spriteKey = function (f) {
+    const ph = AA.phase(f), d = AA.FISH_BY[f.sp];
+    if (ph >= 2 && d.fullSprite && f.fullT > AA.state.clock) return 'fish/' + d.fullSprite + '_' + f.sex;      // Runde 27b: Kugelbauch nach Lebendfutter (js/riesen.js)
+    return 'fish/' + f.sp + '_' + (ph < 2 ? 'b' : f.sex);
+  };
   AA.growLeft = function (f) { return f.adult ? 0 : Math.max(0, AA.FISH_BY[f.sp].grow - f.age); };
   AA.fedAvg = function (t) { if (!t.fish.length) return 1; let h = 0; for (let i = 0; i < t.fish.length; i++) h += t.fish[i].hunger; return h / t.fish.length; };
   AA.hungryCount = function (t) { let n = 0; for (let i = 0; i < t.fish.length; i++) if (t.fish[i].hunger < B.hungryBelow) n++; return n; };
+  /* Runde 27b: volle Monate, die ein Tier schon im Becken lebt (f.born = Spiel-Uhr bei Kauf bzw. beim Schlüpfen), und der Wert-Aufschlag daraus */
+  AA.monthsWith = function (f) { const A = AA.AGE_VALUE; return Math.max(0, Math.min(A.max, Math.floor((AA.state.clock - (+f.born || 0)) / A.month))); };
+  AA.ageBonus = function (f) { return AA.FISH_BY[f.sp].ageValue && f.born !== undefined ? AA.monthsWith(f) * AA.AGE_VALUE.step : 0; };
   /* Verkaufswert: Grundpreis (Baby weniger) × Güteklasse × Farbvariante × Tageskurs (Markt, Trend, Sättigung) – js/biz.js */
   AA.fishValue = function (f) {
     const def = AA.FISH_BY[f.sp];
@@ -426,6 +435,7 @@
     let v = def.sell * (f.adult ? 1 : B.babyValue + (1 - B.babyValue) * Math.min(1, f.age / def.grow));
     if (f.sick) v *= B.sickValue;
     v *= AA.fishClass(f).mult * AA.varMult(f.v) * AA.marketFactor(f.sp) * AA.farmMult(f);
+    if (def.ageValue) v *= 1 + AA.ageBonus(f);        // Runde 27b: Grönlandwal
     v = Math.round(v) + Math.floor(def.trainBonus * f.tricks.length / AA.TRICKS.length);
     return Math.max(1, v);
   };
@@ -462,7 +472,7 @@
   };
   AA.unlocksAt = function (lvl) {
     const out = [], s = AA.state;
-    AA.FISH.forEach(function (f) { if (f.lvl === lvl && !f.hybrid && !f.advent && !f.bday) out.push(f.name); });      // Runde 23a: Adventskalender-Sachen schaltet kein Level frei
+    AA.FISH.forEach(function (f) { if (f.lvl === lvl && !f.hybrid && !f.advent && !f.bday && !f.breedOnly) out.push(f.name); });      // Runde 23a: Adventskalender-Sachen schaltet kein Level frei
     AA.DECO.forEach(function (d) { if (d.lvl === lvl && !d.fixed && !d.advent && !d.bday && !d.trophy) out.push(d.name); });
     if (lvl > 1) {
       AA.FLOORS.forEach(function (f) { if (f.lvl === lvl) out.push(f.name); });
@@ -489,12 +499,13 @@
 
   /* ---------- Fische ---------- */
   AA.makeFish = function (sp, name, sex) {
-    return { id: AA.uid(), sp: sp, name: name || AA.pick(AA.NAMES), sex: sex || (Math.random() < 0.5 ? 'm' : 'f'),
+    const dm = AA.FISH_BY[sp] && AA.FISH_BY[sp].male;      // Runde 27b: rote Katzen sind meist Kater, Glückskatzen fast immer Mädchen
+    return { id: AA.uid(), sp: sp, name: name || AA.pick(AA.NAMES), sex: sex || (Math.random() < (dm === undefined ? 0.5 : dm) ? 'm' : 'f'),
       age: 0, adult: false, hunger: 0.3, starve: 0, sick: false, tricks: [], trainPh: -1, born: AA.state ? AA.state.clock : 0, g: AA.shopGenes() };
   };
   AA.buyFish = function (sp, name, sex, withPearls) {
     const s = AA.state, t = AA.tank(), def = AA.FISH_BY[sp];
-    if (!def || def.advent || def.bday) return 'unknown';      // Runde 23p: Geburtstags-Paket         // Runde 23a: Adventskalender-Tiere gibt es nicht zu kaufen
+    if (!def || def.advent || def.bday || def.breedOnly) return 'unknown';      // Runde 23p: Geburtstags-Paket         // Runde 23a: Adventskalender-Tiere gibt es nicht zu kaufen
     if (def.season && !AA.season()[def.season]) return 'season';      // Runde 18: Weihnachts-Arten nur in der Weihnachtszeit
     if (s.level < def.lvl) return 'level';
     if (!AA.livesIn(def, t)) return AA.whyNot(def, t);      // 'ocean', 'deep', 'nodeep', 'big' oder 'water'
@@ -585,7 +596,7 @@
   AA.mateStatus = function (sp, t) {
     const s = AA.state, def = AA.FISH_BY[sp];
     t = t || AA.tank();
-    const P = AA.pairPool(t, function (g) { return g.sp === sp; });
+    const P = AA.pairPool(t, function (g) { return AA.sameKin(g.sp, sp); });      // Runde 27b: Familie (Schnorchel-Katzen) – sonst genau diese Art
     const out = { ok: false, cost: def.mate, cd: 0, males: P.males, females: P.females };
     if (!P.anyM) out.why = 'nomale';
     else if (!P.anyF) out.why = 'nofemale';
@@ -610,7 +621,7 @@
     if (mine.indexOf(f) < 0) return st;
     if (!other.length) {                             // kein Partner frei: warum?
       if (st.ok === false && (st.why === 'nomale' || st.why === 'nofemale')) return st;
-      const P = AA.pairPool(t, function (g) { return g.sp === f.sp && g.sex !== f.sex; });
+      const P = AA.pairPool(t, function (g) { return AA.sameKin(g.sp, f.sp) && g.sex !== f.sex; });
       const k = f.sex === 'm' ? 'f' : 'm';
       if (!(f.sex === 'm' ? P.anyF : P.anyM)) return { ok: false, why: f.sex === 'm' ? 'nofemale' : 'nomale', cd: 0, males: st.males, females: st.females, cost: st.cost };
       const why = P.why[k] === 'hungry' ? 'hungry' : (P.why[k] || 'busy');
@@ -650,9 +661,11 @@
     const until = s.clock + AA.mateCooldown(t, m.sp, m.cross);
     a.mcd = until; b.mcd = until;                    // Pause je Fisch: die beiden ruhen sich aus, alle anderen dürfen weiter
     if (AA.count(t) >= AA.cap(t)) { if (!silent) AA.emit('mateNoRoom', a, b, t); return; }       // kann eigentlich nicht passieren (der Platz war reserviert)
-    const egg = { id: AA.uid(), sp: m.sp, x: 640 + AA.rand(-120, 120), z: AA.rand(0.3, 0.8), hatch: def.hatch, total: def.hatch };
+    const esp = !m.cross && def.kin && AA.kinRoll ? AA.kinRoll(a, b) : null;      // Runde 27b: Familie – das Ei würfelt, welche Art schlüpft (js/katzen.js)
+    const egg = { id: AA.uid(), sp: esp ? esp.sp : m.sp, x: 640 + AA.rand(-120, 120), z: AA.rand(0.3, 0.8), hatch: def.hatch, total: def.hatch };
+    if (esp) { egg.kin = def.kin; egg.kp = [a.sp, b.sp]; if (esp.lucky) egg.lucky = 1; }      // kin = Familie (das Ei verrät die Art nicht), kp = Arten der Eltern
     if (AA.eggSpot) AA.eggSpot(t, m.sp, egg);          // Clownfisch: neben die Anemone
-    const mut = m.cross ? AA.crossVariant(a, b, t, m.sp) : AA.rollVariant(a, b, t);   // Farbvariante? (vererbt oder spontane Mutation – js/meta.js, Hybride: js/life.js)
+    const mut = m.cross ? AA.crossVariant(a, b, t, m.sp) : (esp ? undefined : AA.rollVariant(a, b, t));   // Farbvariante? (vererbt oder spontane Mutation – js/meta.js, Hybride: js/life.js); Familien-Eier haben keine
     if (mut && AA.varFits(m.sp, mut)) { egg.v = mut; if (AA.lastLuck) egg.lucky = 1; }      // Runde 21a: Farbfutter hat geholfen (Schlüpf-Meldung)
     egg.g = AA.inheritGenes(a, b); egg.bred = 1;     // Gene der Eltern (js/biz.js)
     egg.pa = [a.name, b.name]; if (m.cross) egg.hy = [a.sp, b.sp];       // Runde 12: fürs Info-Fenster des Eis

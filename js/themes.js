@@ -6,26 +6,27 @@
 (function (AA) {
   const S = function () { return AA.state; };
   const BIT = AA.THEME_BIT = { found: 1, bred: 2, shown: 4 };
+  AA.REGION_MAX = 75;                                  // Runde 27b: Regions-Sets enden hier – die Riesen ab Level 76 zählen im Biotop mit, machen aber kein Set größer oder schwerer
   const SEASON = function (id) { const f = AA.FISH_BY[id] || AA.DECO_BY[id]; return !!(f && f.season); };
 
   /* ---------- Daten rund ums Set ---------- */
   function lvlOf(id) { const d = AA.FISH_BY[id] || AA.DECO_BY[id]; return d ? d.lvl : 0; }
-  /* Tiere eines Sets: Fisch-Arten oder Krabbler; Regionen = Biotop-Arten im Level-Band (neue Arten des Biotops kommen von selbst dazu) */
+  /* Tiere eines Sets: Fisch-Arten oder Krabbler; Regionen = Biotop-Arten im Level-Band (neue Arten des Biotops bis Level AA.REGION_MAX kommen von selbst dazu) */
   AA.themeItems = function (T) {
     if (T._items) return T._items;
     let L = [];
-    if (T.kind === 'region') L = AA.BIOTOPE_BY[T.bio].fish.filter(function (id) { const f = AA.FISH_BY[id]; return f && f.lvl >= T.lv[0] && f.lvl <= T.lv[1]; });
+    if (T.kind === 'region') L = AA.BIOTOPE_BY[T.bio].fish.filter(function (id) { const f = AA.FISH_BY[id]; return f && f.lvl >= T.lv[0] && f.lvl <= Math.min(T.lv[1], AA.REGION_MAX); });
     else if (T.list) L = T.list.filter(function (id) { return AA.FISH_BY[id] || (AA.DECO_BY[id] && AA.DECO_BY[id].crawl); });
     L = L.slice().sort(function (a, b) { return lvlOf(a) - lvlOf(b); });
     return (T._items = L);
   };
   AA.themeIsCritter = function (id) { return !AA.FISH_BY[id]; };
   AA.themeStages = function (T) { return T.kind === 'region' || T.kind === 'coll' ? [1, 2, 4] : (T.kind === 'crawl' ? [1, 4] : [1]); };
-  AA.themeNeed = function (T, bit) { const n = AA.themeItems(T).length; return bit === 2 && n >= 12 ? Math.ceil(n * 0.75) : n; };      // Gezüchtet: ab 12 Tieren reichen drei Viertel
+  AA.themeNeed = function (T, bit) { const n = AA.themeItems(T).length, all = Math.max(1, n - (T.spare | 0)); return bit === 2 && n >= 12 ? Math.min(all, Math.ceil(n * 0.75)) : all; };      // Runde 27b: spare = so viele dürfen fehlen (Quallen-Ballett: 8 von 9)      // Gezüchtet: ab 12 Tieren reichen drei Viertel
   AA.themePearls = function (T) {
     if (T.kind === 'family') return T.pearls || 0;
     if (T.kind === 'master' || T.titleId) return 0;    // Titel aus AA.TITLES bringen ihre Perlen selbst (AA.checkTitles)
-    const n = AA.themeItems(T).length;
+    const n = Math.max(1, AA.themeItems(T).length - (T.spare | 0));
     return n <= 5 ? 3 : (n <= 8 ? 4 : (n <= 11 ? 5 : (n <= 14 ? 6 : (n <= 16 ? 7 : 8))));
   };
   AA.themeLevels = function (T) { const L = AA.themeItems(T).map(lvlOf); return L.length ? [Math.min.apply(null, L), Math.max.apply(null, L)] : null; };
@@ -71,7 +72,7 @@
     const L = AA.themeItems(T); sm = sm || shownMap(s);
     let a = 0, b = 0, c = 0;
     L.forEach(function (id) { if (has(s, id)) a++; if (bred(s, id)) b++; if (sm[id]) c++; });
-    return { n: L.length, found: a, bred: b, shown: c, need: { 1: L.length, 2: AA.themeNeed(T, 2), 4: L.length }, bits: bits };
+    return { n: L.length, found: a, bred: b, shown: c, need: { 1: AA.themeNeed(T, 1), 2: AA.themeNeed(T, 2), 4: AA.themeNeed(T, 4) }, bits: bits };
   };
   AA.themeValue = function (p, bit) { return bit === 1 ? p.found : (bit === 2 ? p.bred : p.shown); };
   function reached(T, p, bit) {

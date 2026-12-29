@@ -563,11 +563,11 @@
       this.yawnW = (this.yawnW === undefined ? AA.rand(15, 40) : this.yawnW) - dt;
       if (this.yawnW <= 0 && this.state === 'wander') { this.yawnW = AA.rand(30, 70); this.yawnT = 1.6; this.say('🥱', 1.6); }
     }
-    if ((def.biter || def.id === 'bluedragon') && d.adult && !d.sick && !night && !this.ghost && !V.photoMode && this.state === 'wander') {
+    if ((def.biter || def.id === 'bluedragon' || def.nibble) && d.adult && !d.sick && !night && !this.ghost && !V.photoMode && this.state === 'wander') {      // Runde 27b: Lederschildkröte knabbert an Quallen (def.nibble)
       this.seekW = (this.seekW === undefined ? AA.rand(def.biter ? 40 : 20, def.biter ? 90 : 60) : this.seekW) - dt;
       if (this.seekW <= 0) {
         if (def.biter) { if (AA.state.settings.bite !== false && AA.biteTarget && AA.biteTarget()) { this.state = 'bite'; this.timer = 7; } else this.seekW = 12; }
-        else { const mw = AA.seaPartner ? AA.seaPartner(this, 'manowar') : null; if (mw) { this.state = 'nibble'; this.timer = 25; this.partner = mw; } else this.seekW = AA.rand(30, 60); }
+        else { const mw = def.nibble ? (AA.nibblePartner ? AA.nibblePartner(this) : null) : (AA.seaPartner ? AA.seaPartner(this, 'manowar') : null); if (mw) { this.state = 'nibble'; this.timer = 25; this.partner = mw; } else this.seekW = AA.rand(30, 60); }
       }
     }
     const hungry = d.hunger < B.hungryBelow, starving = d.hunger <= 0.001;
@@ -666,7 +666,7 @@
               const rg = this.rig(), mm = rg.mouth || NO_RIG.mouth, dirM = rg.kind === 'front' ? 1 : this.foodDir;
               tx = best.x - dirM * (mm[0] - 0.5) * s; ty = best.y - (m.y - this.y);
               burst = d.sick ? 1.6 : 2.3; this.state = 'food'; arriveR = 2;
-              if (def.lure && !d.sick && bd < 230) { burst = 7; if (!(this.snapT > 0)) this.snapT = 0.35; }      // Runde 20f: Gelber Angler – Futter vorm Maul: blitzschnell zuschnappen
+              if ((def.lure || def.snap) && !d.sick && bd < 230) { burst = 7; if (!(this.snapT > 0)) this.snapT = 0.35; }      // Runde 27b: auch der Teppichhai (snap)      // Runde 20f: Gelber Angler – Futter vorm Maul: blitzschnell zuschnappen
             }
           }
         }
@@ -681,13 +681,14 @@
           this.timer -= dt;
           if (!g || this.timer <= 0 || (bite && AA.state.settings.bite === false)) { this.state = 'wander'; this.wait = 0.3; this.seekW = AA.rand(50, 100); this.partner = null; this.biteDir = 0; tx = this.x; ty = this.y; this.tx = tx; this.ty = ty; }
           else {
-            const m = this.mouth(), gx = g.x, gy = bite ? g.y : g.y + g.size() * g.ar() * 0.12, mm = this.rig().mouth || NO_RIG.mouth;
+            const m = this.mouth(), gx = g.x, gy = bite ? g.y : g.y + g.size() * g.ar() * (def.nibble ? -0.25 : 0.12), mm = this.rig().mouth || NO_RIG.mouth;      // Qualle: am Schirm, nicht an den Armen
             // Anflugseite festhalten (wie beim Futter): sonst steht er mit der Körpermitte auf dem Ziel und dreht sich hin und her, das Maul kommt nie an
             if (!this.biteDir || (Math.abs(gx - this.x) > s * 0.9 && (gx >= this.x ? 1 : -1) !== this.biteDir)) this.biteDir = gx >= this.x ? 1 : -1;
             tx = gx - this.biteDir * (mm[0] - 0.5) * s; ty = gy - (m.y - this.y); burst = bite ? 3.4 : 1.6; arriveR = 3; this.zT = bite ? 1 : g.z;
             if (Math.hypot(gx - m.x, gy - m.y) < (bite ? 18 : 26) + s * 0.06) {
               this.chomp = 1; this.state = 'wander'; this.wait = 0.8; this.partner = null; this.biteDir = 0;
               if (bite) { this.seekW = AA.rand(180, 300); if (AA.titanBite) AA.titanBite(this, gx, gy); }      // höchstens alle 3–5 Minuten
+              else if (def.nibble) { this.seekW = AA.rand(50, 110); d.hunger = Math.min(1, d.hunger + 0.06); this.say('😋', 1.4); g.say('😳', 1.2); AA.audio.play('eat'); }      // Runde 27b: nur ein harmloser Happen
               else { this.seekW = AA.rand(45, 90); d.hunger = Math.max(d.hunger, 0.97); this.say('😋', 1.4); V.puff('spark', gx, gy, 3); AA.audio.play('eat'); }
             }
           }
